@@ -1,7 +1,7 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Complete script.js
+   Complete corrected script.js
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -558,8 +558,6 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  // FIX: Try publishing every successful mission.
-  // publishScore() now checks the latest Supabase session itself.
   if (success) {
     $("recordsStatus").textContent =
       "Mission successful. Checking login and submitting your score...";
@@ -896,11 +894,13 @@ $("signOutBtn").addEventListener("click", async () => {
   updateAuthModal();
 });
 
+/* -------------------- FIXED AUTH BUTTON -------------------- */
+
 function updateAuthButton() {
   $("signInBtn").textContent = state.user
     ? `ACCOUNT: ${(state.profileName || state.user.email.split("@")[0]).slice(0, 12)}`
     : "SIGN IN";
-});
+}
 
 /* -------------------- SUPABASE SESSION -------------------- */
 
@@ -1002,7 +1002,6 @@ async function publishScore(record) {
     throw new Error("Only successful missions can be published.");
   }
 
-  // Always get the latest session before publishing.
   const user = await getCurrentUser();
 
   if (!user) {
@@ -1020,7 +1019,6 @@ async function publishScore(record) {
     user.email?.split("@")[0] ||
     "Player";
 
-  // Ensure profile exists.
   const { error: profileError } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
@@ -1035,7 +1033,6 @@ async function publishScore(record) {
     throw new Error(`Profile save failed: ${profileError.message}`);
   }
 
-  // Insert the successful mission into the shared scores table.
   const scorePayload = {
     user_id: user.id,
     result: "SUCCESS",
