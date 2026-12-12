@@ -1,8 +1,7 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Configure Supabase URL + public/publishable key below.
-   Never put a service_role/secret key in browser code.
+   Complete script.js
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -66,7 +65,14 @@ const hasSupabaseConfig =
 if (hasSupabaseConfig && window.supabase?.createClient) {
   supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_ANON_KEY
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 }
 
@@ -74,6 +80,8 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
 
 (function initMatrix() {
   const canvas = $("matrix");
+  if (!canvas) return;
+
   const ctx = canvas.getContext("2d");
   let width = 0;
   let height = 0;
@@ -84,13 +92,18 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
+
     canvas.width = Math.floor(width * ratio);
     canvas.height = Math.floor(height * ratio);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
+
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     columns = Math.ceil(width / 17);
-    drops = Array.from({ length: columns }, () => Math.random() * height / 17);
+    drops = Array.from(
+      { length: columns },
+      () => Math.random() * height / 17
+    );
   }
 
   function draw() {
@@ -100,16 +113,20 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
 
     for (let i = 0; i < drops.length; i++) {
       const digit = Math.random() > 0.5 ? "1" : "0";
+
       ctx.fillStyle = Math.random() > 0.93
         ? "rgba(145,255,190,0.9)"
         : "rgba(38,255,126,0.52)";
+
       ctx.fillText(digit, i * 17, drops[i] * 17);
 
       if (drops[i] * 17 > height && Math.random() > 0.975) {
         drops[i] = 0;
       }
+
       drops[i] += 0.34 + Math.random() * 0.45;
     }
+
     requestAnimationFrame(draw);
   }
 
@@ -144,25 +161,31 @@ document.querySelectorAll("[data-page]").forEach((button) => {
 
 function selectedWordCount() {
   const choice = $("wordCountSetting").value;
+
   if (choice === "custom") {
     const custom = Number($("customWords").value);
+
     return Math.max(
       1,
       Math.min(5000, Number.isFinite(custom) ? Math.floor(custom) : 20)
     );
   }
+
   return Number(choice);
 }
 
 function selectedTime() {
   const choice = $("timeSetting").value;
+
   if (choice === "custom") {
     const custom = Number($("customTime").value);
+
     return Math.max(
       10,
       Math.min(3600, Number.isFinite(custom) ? Math.floor(custom) : 60)
     );
   }
+
   return Number(choice);
 }
 
@@ -272,20 +295,16 @@ function prepareMission() {
 }
 
 function renderTarget(typedText) {
-  const target = state.target;
   const fragment = document.createDocumentFragment();
 
-  for (let i = 0; i < target.length; i++) {
+  for (let i = 0; i < state.target.length; i++) {
     const span = document.createElement("span");
-    span.textContent = target[i];
+    span.textContent = state.target[i];
 
     if (i < typedText.length) {
-      const typedChar = typedText[i];
-      const targetChar = target[i];
-
       const correct = state.caseMode === "ignore"
-        ? typedChar.toLowerCase() === targetChar.toLowerCase()
-        : typedChar === targetChar;
+        ? typedText[i].toLowerCase() === state.target[i].toLowerCase()
+        : typedText[i] === state.target[i];
 
       span.className = correct ? "typed-correct" : "typed-wrong";
     } else if (
@@ -347,17 +366,13 @@ function getTyped() {
 }
 
 function compareChars(a, b) {
-  if (state.caseMode === "ignore") {
-    return a.toLowerCase() === b.toLowerCase();
-  }
-
-  return a === b;
+  return state.caseMode === "ignore"
+    ? a.toLowerCase() === b.toLowerCase()
+    : a === b;
 }
 
 function isTargetComplete(typed) {
-  if (typed.length !== state.target.length) {
-    return false;
-  }
+  if (typed.length !== state.target.length) return false;
 
   return state.caseMode === "ignore"
     ? typed.toLowerCase() === state.target.toLowerCase()
@@ -368,9 +383,7 @@ function countCorrectChars(typed) {
   let correct = 0;
 
   for (let i = 0; i < Math.min(typed.length, state.target.length); i++) {
-    if (compareChars(typed[i], state.target[i])) {
-      correct++;
-    }
+    if (compareChars(typed[i], state.target[i])) correct++;
   }
 
   return correct;
@@ -387,16 +400,16 @@ function getAccuracy() {
 
   return Math.max(
     0,
-    Math.round(((state.totalKeys - state.mistakes) / state.totalKeys) * 100)
+    Math.round(
+      ((state.totalKeys - state.mistakes) / state.totalKeys) * 100
+    )
   );
 }
 
 function getScore(wpm, accuracy, won) {
   const base = Math.round(wpm * accuracy);
 
-  return won
-    ? Math.max(0, base)
-    : Math.max(0, Math.round(base * 0.25));
+  return won ? Math.max(0, base) : Math.max(0, Math.round(base * 0.25));
 }
 
 /* -------------------- TIMER -------------------- */
@@ -417,9 +430,8 @@ function updateTimer() {
   }
 
   if (remaining <= 0) {
-    const typed = getTyped();
-    const complete = isTargetComplete(typed);
-    const success = complete && state.mistakes <= 5;
+    const success =
+      isTargetComplete(getTyped()) && state.mistakes <= 5;
 
     finishMission(
       success,
@@ -453,8 +465,6 @@ $("typingInput").addEventListener("input", () => {
   const typed = getTyped();
   const previous = state.lastTyped;
 
-  // Count each newly entered character against its expected position.
-  // Corrections do not erase mistakes already made.
   if (typed.length > previous.length) {
     for (let i = previous.length; i < typed.length; i++) {
       state.totalKeys++;
@@ -479,12 +489,10 @@ $("typingInput").addEventListener("input", () => {
   }
 
   if (isTargetComplete(typed)) {
-    const elapsed = (Date.now() - state.startTime) / 1000;
-    const remaining = state.seconds - elapsed;
+    const remaining =
+      state.seconds - (Date.now() - state.startTime) / 1000;
 
-    if (state.mistakes > 5) {
-      finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
-    } else if (remaining > 0) {
+    if (remaining > 0 && state.mistakes <= 5) {
       finishMission(true, "MISSION COMPLETE");
     } else {
       finishMission(false, "TIME EXPIRED");
@@ -550,13 +558,21 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  if (success && state.user && supabaseClient) {
+  // FIX: Try publishing every successful mission.
+  // publishScore() now checks the latest Supabase session itself.
+  if (success) {
+    $("recordsStatus").textContent =
+      "Mission successful. Checking login and submitting your score...";
+
     publishScore(record).catch((error) => {
-      console.error("Could not publish score:", error);
+      console.error("Score publishing error:", error);
 
       $("recordsStatus").textContent =
-        "Your local result was saved, but publishing to the shared leaderboard failed.";
+        `Score not published: ${error.message || "Unknown error"}`;
     });
+  } else {
+    $("recordsStatus").textContent =
+      "Mission failed. Only successful missions are published.";
   }
 }
 
@@ -617,7 +633,6 @@ function renderHistory() {
 
   if (!state.results.length) {
     const tr = document.createElement("tr");
-
     tr.innerHTML =
       '<td colspan="7" class="muted">No records yet.</td>';
 
@@ -722,8 +737,6 @@ function updateAuthModal() {
 $("signInBtn").addEventListener("click", openAuthModal);
 $("closeAuthBtn").addEventListener("click", closeAuthModal);
 
-// Google OAuth uses Supabase Auth.
-// prompt: select_account requests Google's account chooser.
 $("googleSignInBtn")?.addEventListener("click", async () => {
   if (!supabaseClient) {
     $("authMessage").textContent =
@@ -737,7 +750,8 @@ $("googleSignInBtn")?.addEventListener("click", async () => {
   $("authMessage").textContent = "Redirecting to Google sign-in...";
 
   try {
-    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const redirectTo =
+      `${window.location.origin}${window.location.pathname}`;
 
     const { error } = await supabaseClient.auth.signInWithOAuth({
       provider: "google",
@@ -760,16 +774,14 @@ $("googleSignInBtn")?.addEventListener("click", async () => {
 });
 
 $("authModal").addEventListener("click", (event) => {
-  if (event.target === $("authModal")) {
-    closeAuthModal();
-  }
+  if (event.target === $("authModal")) closeAuthModal();
 });
 
 $("authModeBtn").addEventListener("click", () => {
-  state.authMode = state.authMode === "signin" ? "signup" : "signin";
+  state.authMode =
+    state.authMode === "signin" ? "signup" : "signin";
 
   $("authMessage").textContent = "";
-
   updateAuthModal();
 });
 
@@ -779,7 +791,6 @@ $("authForm").addEventListener("submit", async (event) => {
   if (!supabaseClient) {
     $("authMessage").textContent =
       "Supabase is not configured yet. Add your project URL and public key.";
-
     return;
   }
 
@@ -810,13 +821,11 @@ $("authForm").addEventListener("submit", async (event) => {
         await saveProfile(displayName);
 
         state.profileName = displayName;
-
         $("authMessage").textContent =
           "Account created and signed in.";
       } else {
         $("authMessage").textContent =
           "Account request sent. Check your email to confirm, then sign in.";
-
         return;
       }
     } else {
@@ -891,115 +900,185 @@ function updateAuthButton() {
   $("signInBtn").textContent = state.user
     ? `ACCOUNT: ${(state.profileName || state.user.email.split("@")[0]).slice(0, 12)}`
     : "SIGN IN";
-}
+});
 
 /* -------------------- SUPABASE SESSION -------------------- */
 
-async function initAuth() {
+async function getCurrentUser() {
   if (!supabaseClient) {
-    $("recordsStatus").textContent =
-      "Shared leaderboard is not configured. Add Supabase URL/key and run the SQL setup.";
-
-    return;
+    throw new Error("Supabase client is not initialized.");
   }
 
   const { data, error } = await supabaseClient.auth.getSession();
 
-  if (error) {
-    console.warn("Could not load session:", error.message);
+  if (error) throw error;
+
+  const user = data?.session?.user || null;
+  state.user = user;
+
+  if (user) {
+    state.profileName =
+      state.profileName ||
+      user.user_metadata?.display_name ||
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "Player";
   }
 
-  if (data?.session?.user) {
-    state.user = data.session.user;
+  return user;
+}
 
-    state.profileName =
-      state.user.user_metadata?.display_name ||
-      state.user.email.split("@")[0];
+async function initAuth() {
+  if (!supabaseClient) {
+    $("recordsStatus").textContent =
+      "Shared leaderboard is not configured. Check your Supabase URL and public key.";
+    return;
+  }
 
-    try {
-      const { data: profile } = await supabaseClient
-        .from("sigma_profiles")
-        .select("display_name")
-        .eq("user_id", state.user.id)
-        .maybeSingle();
+  try {
+    const user = await getCurrentUser();
 
-      if (profile?.display_name) {
-        state.profileName = profile.display_name;
+    if (user) {
+      try {
+        const { data: profile, error } = await supabaseClient
+          .from("sigma_profiles")
+          .select("display_name")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (profile?.display_name) {
+          state.profileName = profile.display_name;
+        } else {
+          await saveProfile(state.profileName);
+        }
+      } catch (error) {
+        console.error("Profile load error:", error);
+        $("authMessage").textContent =
+          `Signed in, but profile issue: ${error.message}`;
+      }
+
+      updateAuthButton();
+      updateAuthModal();
+    }
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      state.user = session?.user || null;
+
+      if (!state.user) {
+        state.profileName = "";
       } else {
-        const googleName =
+        state.profileName =
           state.user.user_metadata?.display_name ||
           state.user.user_metadata?.full_name ||
           state.user.user_metadata?.name ||
-          state.user.email.split("@")[0];
-
-        await saveProfile(googleName);
+          state.user.email?.split("@")[0] ||
+          "Player";
       }
-    } catch (error) {
-      console.error("Could not load or save player profile:", error);
-      $("authMessage").textContent =
-        `Signed in, but the player profile could not be saved: ${error.message}`;
-    }
 
-    updateAuthButton();
-    updateAuthModal();
+      updateAuthButton();
+      updateAuthModal();
+    });
+
+    await loadLeaderboard();
+  } catch (error) {
+    console.error("Authentication initialization error:", error);
+
+    $("recordsStatus").textContent =
+      `Authentication error: ${error.message}`;
   }
-
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    state.user = session?.user || null;
-
-    if (!state.user) {
-      state.profileName = "";
-    }
-
-    updateAuthButton();
-  });
-
-  await loadLeaderboard();
 }
 
-/* -------------------- SHARED LEADERBOARD -------------------- */
+/* -------------------- SCORE PUBLISHING -------------------- */
 
 async function publishScore(record) {
-  if (!supabaseClient || !state.user) return;
+  if (!supabaseClient) {
+    throw new Error("Supabase client is not initialized.");
+  }
 
+  if (record.result !== "SUCCESS") {
+    throw new Error("Only successful missions can be published.");
+  }
+
+  // Always get the latest session before publishing.
+  const user = await getCurrentUser();
+
+  if (!user) {
+    $("recordsStatus").textContent =
+      "Mission saved locally, but you are not signed in. Sign in and try another successful mission.";
+
+    throw new Error("No active Supabase login session. Please sign in again.");
+  }
+
+  const displayName =
+    state.profileName ||
+    user.user_metadata?.display_name ||
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    user.email?.split("@")[0] ||
+    "Player";
+
+  // Ensure profile exists.
   const { error: profileError } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
-      user_id: state.user.id,
-      display_name: state.profileName || state.user.email.split("@")[0],
+      user_id: user.id,
+      display_name: displayName,
       updated_at: new Date().toISOString()
     }, {
       onConflict: "user_id"
     });
 
-  if (profileError) throw profileError;
+  if (profileError) {
+    throw new Error(`Profile save failed: ${profileError.message}`);
+  }
 
-  const { error } = await supabaseClient
+  // Insert the successful mission into the shared scores table.
+  const scorePayload = {
+    user_id: user.id,
+    result: "SUCCESS",
+    wpm: Number(record.wpm) || 0,
+    score: Number(record.score) || 0,
+    accuracy: Number(record.accuracy) || 0,
+    mistakes: Number(record.mistakes) || 0,
+    words: Number(record.words) || 0,
+    created_at: record.date || new Date().toISOString()
+  };
+
+  console.log("SIGMA KEY: Submitting score:", {
+    user_id: scorePayload.user_id,
+    wpm: scorePayload.wpm,
+    score: scorePayload.score,
+    accuracy: scorePayload.accuracy
+  });
+
+  const { data, error } = await supabaseClient
     .from("sigma_scores")
-    .insert({
-      user_id: state.user.id,
-      result: record.result,
-      wpm: record.wpm,
-      score: record.score,
-      accuracy: record.accuracy,
-      mistakes: record.mistakes,
-      words: record.words,
-      created_at: record.date
-    });
+    .insert(scorePayload)
+    .select();
 
-  if (error) throw error;
+  if (error) {
+    throw new Error(`Score insert failed: ${error.message}`);
+  }
+
+  console.log("SIGMA KEY: Score successfully published:", data);
 
   $("recordsStatus").textContent =
-    "Your result has been submitted to the shared leaderboard.";
+    "SUCCESS! Your result has been submitted to the shared leaderboard.";
 
   await loadLeaderboard();
+
+  return data;
 }
+
+/* -------------------- SHARED LEADERBOARD -------------------- */
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
     $("recordsStatus").textContent =
       "Supabase setup required. Local results are available in the Results tab.";
-
     return;
   }
 
@@ -1015,9 +1094,7 @@ async function loadLeaderboard() {
       .from("sigma_scores")
       .select("user_id, wpm, score, accuracy, created_at")
       .eq("result", "SUCCESS")
-      .order("score", {
-        ascending: false
-      })
+      .order("score", { ascending: false })
       .limit(1000);
 
     if (scoreError) throw scoreError;
@@ -1029,12 +1106,11 @@ async function loadLeaderboard() {
 
       if (
         !existing ||
-        Number(row.score) > Number(existing.score)
-      ) {
-        bestByUser.set(row.user_id, row);
-      } else if (
-        Number(row.score) === Number(existing.score) &&
-        Number(row.wpm) > Number(existing.wpm)
+        Number(row.score) > Number(existing.score) ||
+        (
+          Number(row.score) === Number(existing.score) &&
+          Number(row.wpm) > Number(existing.wpm)
+        )
       ) {
         bestByUser.set(row.user_id, row);
       }
@@ -1045,7 +1121,6 @@ async function loadLeaderboard() {
       .slice(0, 100);
 
     $("recordCount").textContent = String(ranked.length);
-
     tbody.replaceChildren();
 
     if (!ranked.length) {
@@ -1053,14 +1128,12 @@ async function loadLeaderboard() {
         '<tr><td colspan="5" class="muted">No shared successful records yet.</td></tr>';
 
       $("recordsStatus").textContent =
-        "Complete a successful mission while signed in to publish a record.";
+        "No shared records yet. Complete a successful mission while signed in.";
 
       return;
     }
 
-    const userIds = [
-      ...new Set(ranked.map((row) => row.user_id))
-    ];
+    const userIds = [...new Set(ranked.map((row) => row.user_id))];
 
     const { data: profiles, error: profileError } = await supabaseClient
       .from("sigma_profiles")
@@ -1078,7 +1151,6 @@ async function loadLeaderboard() {
 
     ranked.forEach((row, index) => {
       const tr = document.createElement("tr");
-
       const playerName = names.get(row.user_id) || "Player";
 
       tr.innerHTML = `
@@ -1098,7 +1170,7 @@ async function loadLeaderboard() {
     console.error("Leaderboard error:", error);
 
     $("recordsStatus").textContent =
-      `Could not load leaderboard: ${error.message || "check your Supabase setup and policies."}`;
+      `Could not load leaderboard: ${error.message || "Check Supabase setup and policies."}`;
 
     tbody.innerHTML =
       '<tr><td colspan="5" class="muted">Leaderboard could not be loaded.</td></tr>';
