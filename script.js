@@ -6,7 +6,7 @@
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ";
+const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
 
 const WORDS = [
   "access", "admin", "algorithm", "analyze", "anonymous", "archive",
@@ -478,12 +478,6 @@ $("typingInput").addEventListener("input", () => {
     return;
   }
 
-  /*
-    FIX:
-    Check the completed target immediately.
-    SUCCESS appears if the target is correct, time remains,
-    and the player has made no more than 5 mistakes.
-  */
   if (isTargetComplete(typed)) {
     const elapsed = (Date.now() - state.startTime) / 1000;
     const remaining = state.seconds - elapsed;
@@ -705,7 +699,6 @@ function updateAuthModal() {
   $("authModeBtn").classList.toggle("hidden", signedIn);
   $("signOutBtn").classList.toggle("hidden", !signedIn);
 
-  // Keep the Google option visible only while the player is signed out.
   $("googleSignInBtn")?.classList.toggle("hidden", signedIn);
 
   $("authTitle").innerHTML = signedIn
@@ -729,8 +722,8 @@ function updateAuthModal() {
 $("signInBtn").addEventListener("click", openAuthModal);
 $("closeAuthBtn").addEventListener("click", closeAuthModal);
 
-// Google OAuth uses Supabase Auth. After Google verifies the player,
-// Supabase redirects back to this GitHub Pages website.
+// Google OAuth uses Supabase Auth.
+// prompt: select_account requests Google's account chooser.
 $("googleSignInBtn")?.addEventListener("click", async () => {
   if (!supabaseClient) {
     $("authMessage").textContent =
@@ -745,10 +738,14 @@ $("googleSignInBtn")?.addEventListener("click", async () => {
 
   try {
     const redirectTo = `${window.location.origin}${window.location.pathname}`;
+
     const { error } = await supabaseClient.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo
+        redirectTo,
+        queryParams: {
+          prompt: "select_account"
+        }
       }
     });
 
@@ -756,6 +753,7 @@ $("googleSignInBtn")?.addEventListener("click", async () => {
   } catch (error) {
     $("authMessage").textContent =
       error.message || "Google sign-in could not be started.";
+
     googleButton.disabled = false;
     googleButton.textContent = "Sign in with Google";
   }
@@ -928,7 +926,6 @@ async function initAuth() {
       if (profile?.display_name) {
         state.profileName = profile.display_name;
       } else {
-        // First Google sign-in: create the player's persistent profile.
         const googleName =
           state.user.user_metadata?.display_name ||
           state.user.user_metadata?.full_name ||
@@ -1014,7 +1011,6 @@ async function loadLeaderboard() {
     '<tr><td colspan="5" class="muted">Loading leaderboard...</td></tr>';
 
   try {
-    // First fetch each player's highest score.
     const { data: scores, error: scoreError } = await supabaseClient
       .from("sigma_scores")
       .select("user_id, wpm, score, accuracy, created_at")
@@ -1126,4 +1122,3 @@ function initialize() {
 }
 
 initialize();
-
