@@ -1,7 +1,6 @@
-
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Complete corrected script.js
+   Updated script.js — Top 100 Shared Records
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -100,6 +99,7 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
 
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     columns = Math.ceil(width / 17);
+
     drops = Array.from(
       { length: columns },
       () => Math.random() * height / 17
@@ -424,6 +424,7 @@ function updateTimer() {
 
   updateLiveStats();
 
+  // Existing 5-mistake rule intentionally unchanged.
   if (state.mistakes > 5) {
     finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
     return;
@@ -483,6 +484,7 @@ $("typingInput").addEventListener("input", () => {
   renderTarget(typed);
   updateLiveStats();
 
+  // Existing 5-mistake rule intentionally unchanged.
   if (state.mistakes > 5) {
     finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
     return;
@@ -530,6 +532,7 @@ function finishMission(success, message) {
   overlay.classList.remove("hidden");
   overlay.classList.toggle("failed", !success);
 
+  // Existing mission result overlay is unchanged.
   $("resultWord").textContent = success ? "SUCCESS" : "FAILED";
   $("resultMessage").textContent = message;
   $("finalWpm").textContent = `${wpm} WPM`;
@@ -558,20 +561,16 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  if (success) {
-    $("recordsStatus").textContent =
-      "Mission successful. Checking login and submitting your score...";
+  // Submit BOTH successful and failed attempts.
+  $("recordsStatus").textContent =
+    "Mission record is being submitted...";
 
-    publishScore(record).catch((error) => {
-      console.error("Score publishing error:", error);
+  publishScore(record).catch((error) => {
+    console.error("Score publishing error:", error);
 
-      $("recordsStatus").textContent =
-        `Score not published: ${error.message || "Unknown error"}`;
-    });
-  } else {
     $("recordsStatus").textContent =
-      "Mission failed. Only successful missions are published.";
-  }
+      `Record not saved: ${error.message || "Unknown error"}`;
+  });
 }
 
 $("startBtn").addEventListener("click", startMission);
@@ -644,9 +643,10 @@ function renderHistory() {
 
   const latest = state.results[0];
 
+  // Result label removed from the report.
   $("latestReport").innerHTML = `
     <p class="eyebrow">// LATEST MISSION REPORT</p>
-    <h2 class="${latest.result === "SUCCESS" ? "result-success" : "result-failed"}">${latest.result}</h2>
+    <h2>MISSION REPORT</h2>
     <div class="metrics">
       <div class="metric"><small>SPEED</small><strong>${latest.wpm}<span> WPM</span></strong></div>
       <div class="metric"><small>SCORE</small><strong>${latest.score}</strong></div>
@@ -660,9 +660,9 @@ function renderHistory() {
     const tr = document.createElement("tr");
     const date = new Date(record.date).toLocaleString();
 
+    // No SUCCESS / FAILED column.
     tr.innerHTML = `
       <td>${escapeHTML(date)}</td>
-      <td class="${record.result === "SUCCESS" ? "result-success" : "result-failed"}">${record.result}</td>
       <td>${record.words}</td>
       <td class="wpm-cell">${record.wpm}</td>
       <td>${record.accuracy}%</td>
@@ -894,7 +894,7 @@ $("signOutBtn").addEventListener("click", async () => {
   updateAuthModal();
 });
 
-/* -------------------- FIXED AUTH BUTTON -------------------- */
+/* -------------------- AUTH BUTTON -------------------- */
 
 function updateAuthButton() {
   $("signInBtn").textContent = state.user
@@ -998,15 +998,12 @@ async function publishScore(record) {
     throw new Error("Supabase client is not initialized.");
   }
 
-  if (record.result !== "SUCCESS") {
-    throw new Error("Only successful missions can be published.");
-  }
-
+  // Both SUCCESS and FAILED records can now be submitted.
   const user = await getCurrentUser();
 
   if (!user) {
     $("recordsStatus").textContent =
-      "Mission saved locally, but you are not signed in. Sign in and try another successful mission.";
+      "Record saved locally, but you are not signed in. Please sign in.";
 
     throw new Error("No active Supabase login session. Please sign in again.");
   }
@@ -1035,7 +1032,11 @@ async function publishScore(record) {
 
   const scorePayload = {
     user_id: user.id,
+
+    // The result column is retained for database compatibility.
+    // It is not shown or used to filter the leaderboard.
     result: "SUCCESS",
+
     wpm: Number(record.wpm) || 0,
     score: Number(record.score) || 0,
     accuracy: Number(record.accuracy) || 0,
@@ -1044,11 +1045,13 @@ async function publishScore(record) {
     created_at: record.date || new Date().toISOString()
   };
 
-  console.log("SIGMA KEY: Submitting score:", {
+  console.log("SIGMA KEY: Submitting mission record:", {
     user_id: scorePayload.user_id,
     wpm: scorePayload.wpm,
     score: scorePayload.score,
-    accuracy: scorePayload.accuracy
+    accuracy: scorePayload.accuracy,
+    mistakes: scorePayload.mistakes,
+    words: scorePayload.words
   });
 
   const { data, error } = await supabaseClient
@@ -1060,17 +1063,17 @@ async function publishScore(record) {
     throw new Error(`Score insert failed: ${error.message}`);
   }
 
-  console.log("SIGMA KEY: Score successfully published:", data);
+  console.log("SIGMA KEY: Record successfully saved:", data);
 
   $("recordsStatus").textContent =
-    "SUCCESS! Your result has been submitted to the shared leaderboard.";
+    "Your mission record has been saved to shared records.";
 
   await loadLeaderboard();
 
   return data;
 }
 
-/* -------------------- SHARED LEADERBOARD -------------------- */
+/* -------------------- SHARED TOP 100 RECORDS -------------------- */
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
@@ -1079,68 +1082,58 @@ async function loadLeaderboard() {
     return;
   }
 
-  $("recordsStatus").textContent = "Loading shared records...";
+  $("recordsStatus").textContent = "Loading Top 100 records...";
 
   const tbody = $("recordsBody");
 
   tbody.innerHTML =
-    '<tr><td colspan="5" class="muted">Loading leaderboard...</td></tr>';
+    '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
 
   try {
-    const { data: scores, error: scoreError } = await supabaseClient
+    // Get the highest-scoring 100 individual records.
+    // No SUCCESS/FAILED filter and no grouping by player.
+    const { data: ranked, error: scoreError } = await supabaseClient
       .from("sigma_scores")
-      .select("user_id, wpm, score, accuracy, created_at")
-      .eq("result", "SUCCESS")
+      .select("user_id, wpm, score, accuracy, mistakes, words, created_at")
       .order("score", { ascending: false })
-      .limit(1000);
+      .order("wpm", { ascending: false })
+      .order("created_at", { ascending: true })
+      .limit(100);
 
     if (scoreError) throw scoreError;
 
-    const bestByUser = new Map();
-
-    (scores || []).forEach((row) => {
-      const existing = bestByUser.get(row.user_id);
-
-      if (
-        !existing ||
-        Number(row.score) > Number(existing.score) ||
-        (
-          Number(row.score) === Number(existing.score) &&
-          Number(row.wpm) > Number(existing.wpm)
-        )
-      ) {
-        bestByUser.set(row.user_id, row);
-      }
-    });
-
-    const ranked = Array.from(bestByUser.values())
-      .sort((a, b) => Number(b.score) - Number(a.score))
-      .slice(0, 100);
-
-    $("recordCount").textContent = String(ranked.length);
+    $("recordCount").textContent = String(ranked?.length || 0);
     tbody.replaceChildren();
 
-    if (!ranked.length) {
+    if (!ranked || !ranked.length) {
       tbody.innerHTML =
-        '<tr><td colspan="5" class="muted">No shared successful records yet.</td></tr>';
+        '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
 
       $("recordsStatus").textContent =
-        "No shared records yet. Complete a successful mission while signed in.";
+        "No shared records yet. Complete a mission while signed in.";
 
       return;
     }
 
-    const userIds = [...new Set(ranked.map((row) => row.user_id))];
+    const userIds = [
+      ...new Set(ranked.map((row) => row.user_id).filter(Boolean))
+    ];
 
-    const { data: profiles, error: profileError } = await supabaseClient
-      .from("sigma_profiles")
-      .select("user_id, display_name")
-      .in("user_id", userIds);
+    let profiles = [];
 
-    if (profileError) throw profileError;
+    if (userIds.length) {
+      const { data, error: profileError } = await supabaseClient
+        .from("sigma_profiles")
+        .select("user_id, display_name")
+        .in("user_id", userIds);
+
+      if (profileError) throw profileError;
+
+      profiles = data || [];
+    }
 
     const names = new Map(
-      (profiles || []).map((profile) => [
+      profiles.map((profile) => [
         profile.user_id,
         profile.display_name
       ])
@@ -1162,15 +1155,15 @@ async function loadLeaderboard() {
     });
 
     $("recordsStatus").textContent =
-      `Showing ${ranked.length} players, ranked by their highest successful score.`;
+      `Showing the Top ${ranked.length} individual records.`;
   } catch (error) {
     console.error("Leaderboard error:", error);
 
     $("recordsStatus").textContent =
-      `Could not load leaderboard: ${error.message || "Check Supabase setup and policies."}`;
+      `Could not load records: ${error.message || "Check Supabase setup and policies."}`;
 
     tbody.innerHTML =
-      '<tr><td colspan="5" class="muted">Leaderboard could not be loaded.</td></tr>';
+      '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
   }
 }
 
