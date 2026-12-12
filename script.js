@@ -1,3 +1,4 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    Configure Supabase URL + public/publishable key below.
@@ -5,7 +6,7 @@
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ";
 
 const WORDS = [
   "access", "admin", "algorithm", "analyze", "anonymous", "archive",
@@ -704,6 +705,9 @@ function updateAuthModal() {
   $("authModeBtn").classList.toggle("hidden", signedIn);
   $("signOutBtn").classList.toggle("hidden", !signedIn);
 
+  // Keep the Google option visible only while the player is signed out.
+  $("googleSignInBtn")?.classList.toggle("hidden", signedIn);
+
   $("authTitle").innerHTML = signedIn
     ? `PLAYER <span class="green">SIGNED IN</span>`
     : state.authMode === "signup"
@@ -724,6 +728,38 @@ function updateAuthModal() {
 
 $("signInBtn").addEventListener("click", openAuthModal);
 $("closeAuthBtn").addEventListener("click", closeAuthModal);
+
+// Google OAuth uses Supabase Auth. After Google verifies the player,
+// Supabase redirects back to this GitHub Pages website.
+$("googleSignInBtn")?.addEventListener("click", async () => {
+  if (!supabaseClient) {
+    $("authMessage").textContent =
+      "Supabase is not configured. Please check the project URL and public key.";
+    return;
+  }
+
+  const googleButton = $("googleSignInBtn");
+  googleButton.disabled = true;
+  googleButton.textContent = "CONNECTING TO GOOGLE...";
+  $("authMessage").textContent = "Redirecting to Google sign-in...";
+
+  try {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo
+      }
+    });
+
+    if (error) throw error;
+  } catch (error) {
+    $("authMessage").textContent =
+      error.message || "Google sign-in could not be started.";
+    googleButton.disabled = false;
+    googleButton.textContent = "Sign in with Google";
+  }
+});
 
 $("authModal").addEventListener("click", (event) => {
   if (event.target === $("authModal")) {
@@ -891,12 +927,24 @@ async function initAuth() {
 
       if (profile?.display_name) {
         state.profileName = profile.display_name;
+      } else {
+        // First Google sign-in: create the player's persistent profile.
+        const googleName =
+          state.user.user_metadata?.display_name ||
+          state.user.user_metadata?.full_name ||
+          state.user.user_metadata?.name ||
+          state.user.email.split("@")[0];
+
+        await saveProfile(googleName);
       }
     } catch (error) {
-      console.warn(error);
+      console.error("Could not load or save player profile:", error);
+      $("authMessage").textContent =
+        `Signed in, but the player profile could not be saved: ${error.message}`;
     }
 
     updateAuthButton();
+    updateAuthModal();
   }
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {
@@ -1078,3 +1126,4 @@ function initialize() {
 }
 
 initialize();
+
