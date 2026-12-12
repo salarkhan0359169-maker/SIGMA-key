@@ -1,6 +1,7 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Updated script.js — Top 100 Shared Records
+   Updated script.js — Top 100 + Google Profile Avatars
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -50,6 +51,7 @@ const state = {
   results: readLocalResults(),
   user: null,
   profileName: "",
+  avatarUrl: "",
   authMode: "signin"
 };
 
@@ -73,6 +75,79 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
       }
     }
   );
+}
+
+/* -------------------- PROFILE AVATARS -------------------- */
+
+function getUserAvatar(user) {
+  const metadata = user?.user_metadata || {};
+
+  return (
+    metadata.avatar_url ||
+    metadata.picture ||
+    metadata.photo_url ||
+    metadata.profile_image ||
+    ""
+  );
+}
+
+function getInitials(name) {
+  const words = String(name || "Player").trim().split(/\s+/);
+
+  if (words.length > 1) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  return words[0].slice(0, 2).toUpperCase();
+}
+
+function createAvatar(name, url, size = 32) {
+  const wrapper = document.createElement("span");
+
+  wrapper.className = "sigma-avatar";
+  wrapper.style.cssText = `
+    display:inline-flex;
+    flex:0 0 ${size}px;
+    width:${size}px;
+    height:${size}px;
+    min-width:${size}px;
+    border-radius:50%;
+    overflow:hidden;
+    align-items:center;
+    justify-content:center;
+    vertical-align:middle;
+    background:#092719;
+    border:1px solid var(--green);
+    color:var(--green);
+    font-size:${Math.max(10, size * 0.36)}px;
+    font-weight:bold;
+    line-height:1;
+  `;
+
+  if (url) {
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = `${name || "Player"} profile picture`;
+    img.referrerPolicy = "no-referrer";
+    img.style.cssText = `
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius:50%;
+    `;
+
+    img.onerror = () => {
+      wrapper.replaceChildren();
+      wrapper.textContent = getInitials(name);
+    };
+
+    wrapper.appendChild(img);
+  } else {
+    wrapper.textContent = getInitials(name);
+  }
+
+  return wrapper;
 }
 
 /* -------------------- MATRIX BACKGROUND -------------------- */
@@ -532,7 +607,6 @@ function finishMission(success, message) {
   overlay.classList.remove("hidden");
   overlay.classList.toggle("failed", !success);
 
-  // Existing mission result overlay is unchanged.
   $("resultWord").textContent = success ? "SUCCESS" : "FAILED";
   $("resultMessage").textContent = message;
   $("finalWpm").textContent = `${wpm} WPM`;
@@ -561,7 +635,6 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  // Submit BOTH successful and failed attempts.
   $("recordsStatus").textContent =
     "Mission record is being submitted...";
 
@@ -643,7 +716,6 @@ function renderHistory() {
 
   const latest = state.results[0];
 
-  // Result label removed from the report.
   $("latestReport").innerHTML = `
     <p class="eyebrow">// LATEST MISSION REPORT</p>
     <h2>MISSION REPORT</h2>
@@ -660,7 +732,6 @@ function renderHistory() {
     const tr = document.createElement("tr");
     const date = new Date(record.date).toLocaleString();
 
-    // No SUCCESS / FAILED column.
     tr.innerHTML = `
       <td>${escapeHTML(date)}</td>
       <td>${record.words}</td>
@@ -722,6 +793,26 @@ function updateAuthModal() {
 
   $("authSubmitBtn").textContent =
     state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+
+  // Show the signed-in user's avatar inside the account modal.
+  let modalAvatar = $("modalProfileAvatar");
+
+  if (signedIn) {
+    if (!modalAvatar) {
+      modalAvatar = document.createElement("div");
+      modalAvatar.id = "modalProfileAvatar";
+      modalAvatar.style.cssText =
+        "display:flex;justify-content:center;margin:18px 0;";
+
+      $("authTitle").insertAdjacentElement("afterend", modalAvatar);
+    }
+
+    modalAvatar.replaceChildren(
+      createAvatar(state.profileName, state.avatarUrl, 64)
+    );
+  } else if (modalAvatar) {
+    modalAvatar.remove();
+  }
 
   $("authMessage").textContent = signedIn
     ? `Signed in as ${state.profileName || state.user.email}.`
@@ -815,6 +906,7 @@ $("authForm").addEventListener("submit", async (event) => {
 
       if (data.user && data.session) {
         state.user = data.user;
+        state.avatarUrl = getUserAvatar(data.user);
 
         await saveProfile(displayName);
 
@@ -836,6 +928,7 @@ $("authForm").addEventListener("submit", async (event) => {
       if (error) throw error;
 
       state.user = data.user;
+      state.avatarUrl = getUserAvatar(data.user);
 
       state.profileName =
         data.user.user_metadata?.display_name ||
@@ -856,17 +949,25 @@ $("authForm").addEventListener("submit", async (event) => {
   }
 });
 
+/* -------------------- SAVE PLAYER PROFILE -------------------- */
+
 async function saveProfile(displayName) {
   if (!supabaseClient || !state.user) return;
 
   const safeName =
     String(displayName || "Player").trim().slice(0, 24) || "Player";
 
+  const avatarUrl =
+    getUserAvatar(state.user) ||
+    state.avatarUrl ||
+    null;
+
   const { error } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
       user_id: state.user.id,
       display_name: safeName,
+      avatar_url: avatarUrl,
       updated_at: new Date().toISOString()
     }, {
       onConflict: "user_id"
@@ -875,7 +976,10 @@ async function saveProfile(displayName) {
   if (error) throw error;
 
   state.profileName = safeName;
+  state.avatarUrl = avatarUrl || "";
 }
+
+/* -------------------- SIGN OUT -------------------- */
 
 $("signOutBtn").addEventListener("click", async () => {
   if (supabaseClient) {
@@ -889,17 +993,43 @@ $("signOutBtn").addEventListener("click", async () => {
 
   state.user = null;
   state.profileName = "";
+  state.avatarUrl = "";
 
   updateAuthButton();
   updateAuthModal();
+  await loadLeaderboard();
 });
 
 /* -------------------- AUTH BUTTON -------------------- */
 
 function updateAuthButton() {
-  $("signInBtn").textContent = state.user
-    ? `ACCOUNT: ${(state.profileName || state.user.email.split("@")[0]).slice(0, 12)}`
-    : "SIGN IN";
+  const button = $("signInBtn");
+
+  button.replaceChildren();
+
+  if (state.user) {
+    const name =
+      state.profileName ||
+      state.user.email?.split("@")[0] ||
+      "Player";
+
+    button.appendChild(
+      createAvatar(name, state.avatarUrl, 25)
+    );
+
+    const label = document.createElement("span");
+    label.textContent = `ACCOUNT: ${name.slice(0, 12)}`;
+    button.appendChild(label);
+
+    button.style.display = "inline-flex";
+    button.style.alignItems = "center";
+    button.style.justifyContent = "center";
+    button.style.gap = "8px";
+  } else {
+    button.textContent = "SIGN IN";
+    button.style.display = "";
+    button.style.gap = "";
+  }
 }
 
 /* -------------------- SUPABASE SESSION -------------------- */
@@ -924,6 +1054,11 @@ async function getCurrentUser() {
       user.user_metadata?.name ||
       user.email?.split("@")[0] ||
       "Player";
+
+    state.avatarUrl =
+      getUserAvatar(user) ||
+      state.avatarUrl ||
+      "";
   }
 
   return user;
@@ -943,7 +1078,7 @@ async function initAuth() {
       try {
         const { data: profile, error } = await supabaseClient
           .from("sigma_profiles")
-          .select("display_name")
+          .select("display_name, avatar_url")
           .eq("user_id", user.id)
           .maybeSingle();
 
@@ -951,7 +1086,15 @@ async function initAuth() {
 
         if (profile?.display_name) {
           state.profileName = profile.display_name;
-        } else {
+        }
+
+        state.avatarUrl =
+          profile?.avatar_url ||
+          getUserAvatar(user) ||
+          "";
+
+        // Save the Google picture if the profile has no avatar yet.
+        if (!profile || !profile.avatar_url || !profile.display_name) {
           await saveProfile(state.profileName);
         }
       } catch (error) {
@@ -969,6 +1112,7 @@ async function initAuth() {
 
       if (!state.user) {
         state.profileName = "";
+        state.avatarUrl = "";
       } else {
         state.profileName =
           state.user.user_metadata?.display_name ||
@@ -976,10 +1120,28 @@ async function initAuth() {
           state.user.user_metadata?.name ||
           state.user.email?.split("@")[0] ||
           "Player";
+
+        state.avatarUrl = getUserAvatar(state.user);
       }
 
       updateAuthButton();
       updateAuthModal();
+
+      // Save profile outside the auth callback to avoid blocking auth events.
+      if (state.user) {
+        Promise.resolve().then(async () => {
+          try {
+            await saveProfile(state.profileName);
+            updateAuthButton();
+            updateAuthModal();
+            await loadLeaderboard();
+          } catch (error) {
+            console.error("Profile sync error:", error);
+          }
+        });
+      } else {
+        loadLeaderboard();
+      }
     });
 
     await loadLeaderboard();
@@ -998,7 +1160,6 @@ async function publishScore(record) {
     throw new Error("Supabase client is not initialized.");
   }
 
-  // Both SUCCESS and FAILED records can now be submitted.
   const user = await getCurrentUser();
 
   if (!user) {
@@ -1016,11 +1177,17 @@ async function publishScore(record) {
     user.email?.split("@")[0] ||
     "Player";
 
+  const avatarUrl =
+    getUserAvatar(user) ||
+    state.avatarUrl ||
+    null;
+
   const { error: profileError } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
       user_id: user.id,
       display_name: displayName,
+      avatar_url: avatarUrl,
       updated_at: new Date().toISOString()
     }, {
       onConflict: "user_id"
@@ -1030,13 +1197,12 @@ async function publishScore(record) {
     throw new Error(`Profile save failed: ${profileError.message}`);
   }
 
+  state.avatarUrl = avatarUrl || "";
+  state.profileName = displayName;
+
   const scorePayload = {
     user_id: user.id,
-
-    // The result column is retained for database compatibility.
-    // It is not shown or used to filter the leaderboard.
     result: "SUCCESS",
-
     wpm: Number(record.wpm) || 0,
     score: Number(record.score) || 0,
     accuracy: Number(record.accuracy) || 0,
@@ -1090,8 +1256,6 @@ async function loadLeaderboard() {
     '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
 
   try {
-    // Get the highest-scoring 100 individual records.
-    // No SUCCESS/FAILED filter and no grouping by player.
     const { data: ranked, error: scoreError } = await supabaseClient
       .from("sigma_scores")
       .select("user_id, wpm, score, accuracy, mistakes, words, created_at")
@@ -1124,7 +1288,7 @@ async function loadLeaderboard() {
     if (userIds.length) {
       const { data, error: profileError } = await supabaseClient
         .from("sigma_profiles")
-        .select("user_id, display_name")
+        .select("user_id, display_name, avatar_url")
         .in("user_id", userIds);
 
       if (profileError) throw profileError;
@@ -1132,24 +1296,66 @@ async function loadLeaderboard() {
       profiles = data || [];
     }
 
-    const names = new Map(
+    const profileMap = new Map(
       profiles.map((profile) => [
         profile.user_id,
-        profile.display_name
+        {
+          name: profile.display_name || "Player",
+          avatar: profile.avatar_url || ""
+        }
       ])
     );
 
     ranked.forEach((row, index) => {
       const tr = document.createElement("tr");
-      const playerName = names.get(row.user_id) || "Player";
 
-      tr.innerHTML = `
-        <td>${index + 1}</td>
-        <td>${escapeHTML(playerName)}</td>
-        <td class="wpm-cell">${Number(row.wpm) || 0}</td>
-        <td class="score-cell">${Number(row.score) || 0}</td>
-        <td>${Number(row.accuracy) || 0}%</td>
+      const profile = profileMap.get(row.user_id) || {
+        name: "Player",
+        avatar: ""
+      };
+
+      const rankCell = document.createElement("td");
+      rankCell.textContent = String(index + 1);
+
+      const playerCell = document.createElement("td");
+      const playerLayout = document.createElement("div");
+
+      playerLayout.style.cssText = `
+        display:flex;
+        align-items:center;
+        gap:10px;
+        min-width:130px;
       `;
+
+      playerLayout.appendChild(
+        createAvatar(profile.name, profile.avatar, 30)
+      );
+
+      const playerName = document.createElement("span");
+      playerName.textContent = profile.name;
+      playerLayout.appendChild(playerName);
+
+      playerCell.appendChild(playerLayout);
+
+      const wpmCell = document.createElement("td");
+      wpmCell.className = "wpm-cell";
+      wpmCell.textContent = String(Number(row.wpm) || 0);
+
+      const scoreCell = document.createElement("td");
+      scoreCell.className = "score-cell";
+      scoreCell.textContent = String(Number(row.score) || 0);
+
+      const accuracyCell = document.createElement("td");
+      accuracyCell.textContent =
+        `${Number(row.accuracy) || 0}%`;
+
+      tr.append(
+        rankCell,
+        playerCell,
+        wpmCell,
+        scoreCell,
+        accuracyCell
+      );
 
       tbody.appendChild(tr);
     });
@@ -1180,7 +1386,9 @@ function initialize() {
   prepareMission();
   renderHistory();
   updateTopStats();
+  updateAuthButton();
   initAuth();
 }
 
 initialize();
+
