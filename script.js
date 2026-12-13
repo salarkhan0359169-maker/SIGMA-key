@@ -1,7 +1,8 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Updated script.js — Top 100 + Google Profile Avatars
+   Updated script.js — Typing Error Correction + Top 100
+   + Google Profile Avatars
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -48,6 +49,11 @@ const state = {
   mistakes: 0,
   totalKeys: 0,
   lastTyped: "",
+
+  // New typing error correction tracking
+  pendingErrorPositions: new Set(),
+  errorPositions: new Set(),
+
   results: readLocalResults(),
   user: null,
   profileName: "",
@@ -351,6 +357,9 @@ function prepareMission() {
   state.totalKeys = 0;
   state.lastTyped = "";
 
+  state.pendingErrorPositions.clear();
+  state.errorPositions.clear();
+
   $("typingInput").value = "";
   $("typingInput").disabled = true;
   $("inputStatus").textContent = "LOCKED";
@@ -377,11 +386,12 @@ function renderTarget(typedText) {
     span.textContent = state.target[i];
 
     if (i < typedText.length) {
-      const correct = state.caseMode === "ignore"
-        ? typedText[i].toLowerCase() === state.target[i].toLowerCase()
-        : typedText[i] === state.target[i];
-
-      span.className = correct ? "typed-correct" : "typed-wrong";
+      // Show red only AFTER the correct character is accepted.
+      if (state.errorPositions.has(i)) {
+        span.className = "typed-wrong";
+      } else {
+        span.className = "typed-correct";
+      }
     } else if (
       i === typedText.length &&
       state.started &&
@@ -535,22 +545,137 @@ function updateLiveStats() {
 
 /* -------------------- TYPING INPUT -------------------- */
 
+// Block incorrect characters BEFORE they enter the typing input.
+$("typingInput").addEventListener("keydown", (event) => {
+  if (!state.started || state.finished) return;
+
+  // Allow browser shortcuts, navigation and editing keys.
+  if (
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.isComposing
+  ) {
+    return;
+  }
+
+  // Backspace and navigation keys are not character input.
+  if (event.key === "Backspace" || event.key.startsWith("Arrow")) {
+    return;
+  }
+
+  // Only handle printable single characters.
+  if (event.key.length !== 1) return;
+
+  const input = $("typingInput");
+  const position = input.selectionStart ?? input.value.length;
+
+  // This game types forward from the current end of the input.
+  if (position !== input.value.length) return;
+
+  const expectedChar = state.target[position];
+
+  if (expectedChar === undefined) {
+    event.preventDefault();
+    return;
+  }
+
+  if (!compareChars(event.key, expectedChar)) {
+    event.preventDefault();
+
+    // Wrong key is counted, but NOT inserted into the input.
+    state.totalKeys++;
+    state.mistakes++;
+
+    // Remember this position. Red appears only after correction.
+    state.pendingErrorPositions.add(position);
+
+    updateLiveStats();
+    renderTarget(getTyped());
+
+    // Existing 5-mistake rule intentionally unchanged.
+    if (state.mistakes > 5) {
+      finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
+    }
+  }
+});
+
+// Prevent pasting text to bypass character-by-character checking.
+$("typingInput").addEventListener("paste", (event) => {
+  if (state.started && !state.finished) {
+    event.preventDefault();
+  }
+});
+
+// Handle accepted characters and mark corrected positions red.
 $("typingInput").addEventListener("input", () => {
   if (!state.started || state.finished) return;
 
+  const input = $("typingInput");
   const typed = getTyped();
   const previous = state.lastTyped;
 
+  // Handle deletion/backspace.
+  if (typed.length < previous.length) {
+    for (const position of state.errorPositions) {
+      if (position >= typed.length) {
+        state.errorPositions.delete(position);
+      }
+    }
+
+    for (const position of state.pendingErrorPositions) {
+      if (position >= typed.length) {
+        state.pendingErrorPositions.delete(position);
+      }
+    }
+
+    state.lastTyped = typed;
+
+    renderTarget(typed);
+    updateLiveStats();
+    return;
+  }
+
+  // Safety check for input methods that bypass keydown.
   if (typed.length > previous.length) {
+    let validTyped = previous;
+
     for (let i = previous.length; i < typed.length; i++) {
-      state.totalKeys++;
+      const enteredChar = typed[i];
+      const expectedChar = state.target[i];
 
       if (
-        i >= state.target.length ||
-        !compareChars(typed[i], state.target[i])
+        expectedChar === undefined ||
+        !compareChars(enteredChar, expectedChar)
       ) {
+        state.totalKeys++;
         state.mistakes++;
+        state.pendingErrorPositions.add(i);
+
+        input.value = validTyped;
+        state.lastTyped = validTyped;
+
+        renderTarget(validTyped);
+        updateLiveStats();
+
+        if (state.mistakes > 5) {
+          finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
+        }
+
+        return;
       }
+
+      // Correct character accepted.
+      state.totalKeys++;
+
+      // If this position had a previous wrong attempt,
+      // show its red indication now.
+      if (state.pendingErrorPositions.has(i)) {
+        state.errorPositions.add(i);
+        state.pendingErrorPositions.delete(i);
+      }
+
+      validTyped += enteredChar;
     }
   }
 
@@ -794,7 +919,6 @@ function updateAuthModal() {
   $("authSubmitBtn").textContent =
     state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
 
-  // Show the signed-in user's avatar inside the account modal.
   let modalAvatar = $("modalProfileAvatar");
 
   if (signedIn) {
@@ -1093,7 +1217,6 @@ async function initAuth() {
           getUserAvatar(user) ||
           "";
 
-        // Save the Google picture if the profile has no avatar yet.
         if (!profile || !profile.avatar_url || !profile.display_name) {
           await saveProfile(state.profileName);
         }
@@ -1127,7 +1250,6 @@ async function initAuth() {
       updateAuthButton();
       updateAuthModal();
 
-      // Save profile outside the auth callback to avoid blocking auth events.
       if (state.user) {
         Promise.resolve().then(async () => {
           try {
@@ -1391,4 +1513,3 @@ function initialize() {
 }
 
 initialize();
-
