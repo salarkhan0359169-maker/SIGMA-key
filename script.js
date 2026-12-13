@@ -3,14 +3,16 @@
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
-   IMAGE-BASED KEYBOARD GUIDE
-   + Uses keyboard-reference.webp
-   + Live key marker
-   + Correct QWERTY finger detection
+   GENERATED KEYBOARD SYSTEM
+   + Fully generated QWERTY keyboard
+   + Individual key highlighting
+   + Animated left and right hands
+   + Individual finger movement
+   + Correct standard touch-typing finger mapping
    + J = RIGHT INDEX
    + K = RIGHT MIDDLE
-   + No generated duplicate keyboard
-   + No generated SVG hands
+   + No image-based markers
+   + No floating green/white marker buttons
 
    GAME
    + Unlimited errors
@@ -83,34 +85,32 @@ const $ = (id) => document.getElementById(id);
 
 function on(id, event, callback) {
   const element = $(id);
-
-  if (element) {
-    element.addEventListener(event, callback);
-  }
+  if (element) element.addEventListener(event, callback);
 }
 
 function setText(id, value) {
   const element = $(id);
-
-  if (element) {
-    element.textContent = value;
-  }
+  if (element) element.textContent = value;
 }
 
 function setHTML(id, value) {
   const element = $(id);
-
-  if (element) {
-    element.innerHTML = value;
-  }
+  if (element) element.innerHTML = value;
 }
 
 function safeNumber(value, fallback = 0) {
   const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
 
-  return Number.isFinite(number)
-    ? number
-    : fallback;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
 }
 
 
@@ -121,7 +121,6 @@ function safeNumber(value, fallback = 0) {
 const state = {
   words: 50,
   seconds: 60,
-
   mode: "words",
   caseMode: "strict",
 
@@ -132,7 +131,6 @@ const state = {
 
   startTime: 0,
   endTime: 0,
-
   timerId: null,
 
   mistakes: 0,
@@ -159,12 +157,9 @@ let supabaseClient = null;
    5. SUPABASE INITIALIZATION
    ========================================================== */
 
-const hasSupabaseConfig =
-  SUPABASE_URL.startsWith("https://") &&
-  SUPABASE_ANON_KEY.length > 20;
-
 if (
-  hasSupabaseConfig &&
+  SUPABASE_URL.startsWith("https://") &&
+  SUPABASE_ANON_KEY.length > 20 &&
   window.supabase?.createClient
 ) {
   supabaseClient = window.supabase.createClient(
@@ -203,14 +198,10 @@ function getInitials(name) {
     .split(/\s+/);
 
   if (words.length > 1) {
-    return (
-      words[0][0] + words[1][0]
-    ).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
   }
 
-  return (words[0] || "P")
-    .slice(0, 2)
-    .toUpperCase();
+  return (words[0] || "P").slice(0, 2).toUpperCase();
 }
 
 function createAvatar(name, url, size = 32) {
@@ -228,13 +219,11 @@ function createAvatar(name, url, size = 32) {
     overflow:hidden;
     align-items:center;
     justify-content:center;
-    vertical-align:middle;
     background:#092719;
-    border:1px solid var(--green);
-    color:var(--green);
+    border:1px solid var(--green, #20ff82);
+    color:#20ff82;
     font-size:${Math.max(10, size * 0.36)}px;
     font-weight:bold;
-    line-height:1;
   `;
 
   if (url) {
@@ -244,12 +233,8 @@ function createAvatar(name, url, size = 32) {
     img.alt = `${name || "Player"} profile picture`;
     img.referrerPolicy = "no-referrer";
 
-    img.style.cssText = `
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      border-radius:50%;
-    `;
+    img.style.cssText =
+      "width:100%;height:100%;object-fit:cover;border-radius:50%;";
 
     img.onerror = () => {
       wrapper.replaceChildren();
@@ -271,11 +256,9 @@ function createAvatar(name, url, size = 32) {
 
 (function initMatrix() {
   const canvas = $("matrix");
-
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
-
   if (!ctx) return;
 
   let width = 0;
@@ -283,10 +266,7 @@ function createAvatar(name, url, size = 32) {
   let drops = [];
 
   function resize() {
-    const ratio = Math.min(
-      window.devicePixelRatio || 1,
-      2
-    );
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
     width = window.innerWidth;
     height = window.innerHeight;
@@ -299,10 +279,8 @@ function createAvatar(name, url, size = 32) {
 
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    const columns = Math.ceil(width / 17);
-
     drops = Array.from(
-      { length: columns },
+      { length: Math.ceil(width / 17) },
       () => Math.random() * height / 17
     );
   }
@@ -314,18 +292,17 @@ function createAvatar(name, url, size = 32) {
     ctx.font = "13px Consolas, monospace";
 
     for (let i = 0; i < drops.length; i++) {
-      const digit = Math.random() > 0.5 ? "1" : "0";
-
       ctx.fillStyle = Math.random() > 0.93
         ? "rgba(145,255,190,0.9)"
         : "rgba(38,255,126,0.52)";
 
-      ctx.fillText(digit, i * 17, drops[i] * 17);
+      ctx.fillText(
+        Math.random() > 0.5 ? "1" : "0",
+        i * 17,
+        drops[i] * 17
+      );
 
-      if (
-        drops[i] * 17 > height &&
-        Math.random() > 0.975
-      ) {
+      if (drops[i] * 17 > height && Math.random() > 0.975) {
         drops[i] = 0;
       }
 
@@ -344,7 +321,6 @@ function createAvatar(name, url, size = 32) {
 
 /* ==========================================================
    8. KEYBOARD FINGER MAP
-   Standard QWERTY touch-typing layout
    ========================================================== */
 
 const FINGER_INFO = {
@@ -417,32 +393,15 @@ const KEY_FINGER_MAP = {
 };
 
 const SHIFTED_KEYS = {
-  "!": "1",
-  "@": "2",
-  "#": "3",
-  "$": "4",
-  "%": "5",
-  "^": "6",
-  "&": "7",
-  "*": "8",
-  "(": "9",
-  ")": "0",
-  "_": "-",
-  "+": "=",
-  "{": "[",
-  "}": "]",
-  ":": ";",
-  '"': "'",
-  "<": ",",
-  ">": ".",
-  "?": "/",
-  "|": "\\"
+  "!": "1", "@": "2", "#": "3", "$": "4",
+  "%": "5", "^": "6", "&": "7", "*": "8",
+  "(": "9", ")": "0", "_": "-", "+": "=",
+  "{": "[", "}": "]", ":": ";", '"': "'",
+  "<": ",", ">": ".", "?": "/", "|": "\\"
 };
 
 function getKeyboardKey(character) {
-  if (character === " ") {
-    return "space";
-  }
+  if (character === " ") return "space";
 
   if (SHIFTED_KEYS[character]) {
     return SHIFTED_KEYS[character];
@@ -452,13 +411,9 @@ function getKeyboardKey(character) {
 }
 
 function getCharacterFinger(character) {
-  if (character === " ") {
-    return "right-thumb";
-  }
+  if (character === " ") return "right-thumb";
 
-  const key = getKeyboardKey(character);
-
-  return KEY_FINGER_MAP[key] || null;
+  return KEY_FINGER_MAP[getKeyboardKey(character)] || null;
 }
 
 function getFingerLabel(fingerName) {
@@ -467,212 +422,477 @@ function getFingerLabel(fingerName) {
 
 
 /* ==========================================================
-   9. IMAGE-BASED KEYBOARD GUIDE
+   9. GENERATED KEYBOARD
    ========================================================== */
 
-const KEY_IMAGE_POSITIONS = {
-  "`": [8.0, 48.0],
-  "1": [12.0, 48.0],
-  "2": [18.0, 48.0],
-  "3": [24.0, 48.0],
-  "4": [30.0, 48.0],
-  "5": [36.0, 48.0],
-  "6": [42.0, 48.0],
-  "7": [48.0, 48.0],
-  "8": [54.0, 48.0],
-  "9": [60.0, 48.0],
-  "0": [66.0, 48.0],
-  "-": [72.0, 48.0],
-  "=": [78.0, 48.0],
+const KEYBOARD_ROWS = [
+  [
+    { key: "`", label: "`", width: 1 },
+    { key: "1", label: "1", width: 1 },
+    { key: "2", label: "2", width: 1 },
+    { key: "3", label: "3", width: 1 },
+    { key: "4", label: "4", width: 1 },
+    { key: "5", label: "5", width: 1 },
+    { key: "6", label: "6", width: 1 },
+    { key: "7", label: "7", width: 1 },
+    { key: "8", label: "8", width: 1 },
+    { key: "9", label: "9", width: 1 },
+    { key: "0", label: "0", width: 1 },
+    { key: "-", label: "-", width: 1 },
+    { key: "=", label: "=", width: 1 },
+    { key: "Backspace", label: "BACK", width: 1.8 }
+  ],
+  [
+    { key: "Tab", label: "TAB", width: 1.5 },
+    ...["q","w","e","r","t","y","u","i","o","p","[","]","\\"]
+      .map(key => ({ key, label: key, width: 1 }))
+  ],
+  [
+    { key: "CapsLock", label: "CAPS", width: 1.8 },
+    ...["a","s","d","f","g","h","j","k","l",";","'"]
+      .map(key => ({ key, label: key, width: 1 }))
+    ,
+    { key: "Enter", label: "ENTER", width: 1.8 }
+  ],
+  [
+    { key: "ShiftLeft", label: "SHIFT", width: 2.3 },
+    ...["z","x","c","v","b","n","m",",",".","/"]
+      .map(key => ({ key, label: key, width: 1 })),
+    { key: "ShiftRight", label: "SHIFT", width: 2.3 }
+  ],
+  [
+    { key: "Ctrl", label: "CTRL", width: 1.3 },
+    { key: "Win", label: "WIN", width: 1.2 },
+    { key: "Alt", label: "ALT", width: 1.2 },
+    { key: "space", label: "", width: 6.4 },
+    { key: "AltRight", label: "ALT", width: 1.2 },
+    { key: "Menu", label: "MENU", width: 1.2 },
+    { key: "CtrlRight", label: "CTRL", width: 1.3 }
+  ]
+];
 
-  "q": [12.0, 58.0],
-  "w": [18.0, 58.0],
-  "e": [24.0, 58.0],
-  "r": [30.0, 58.0],
-  "t": [36.0, 58.0],
-  "y": [42.0, 58.0],
-  "u": [48.0, 58.0],
-  "i": [54.0, 58.0],
-  "o": [60.0, 58.0],
-  "p": [66.0, 58.0],
-  "[": [72.0, 58.0],
-  "]": [78.0, 58.0],
-  "\\": [84.0, 58.0],
-
-  "a": [14.0, 68.0],
-  "s": [20.0, 68.0],
-  "d": [26.0, 68.0],
-  "f": [32.0, 68.0],
-  "g": [38.0, 68.0],
-  "h": [44.0, 68.0],
-  "j": [50.0, 68.0],
-  "k": [56.0, 68.0],
-  "l": [62.0, 68.0],
-  ";": [68.0, 68.0],
-  "'": [74.0, 68.0],
-
-  "z": [18.0, 78.0],
-  "x": [24.0, 78.0],
-  "c": [30.0, 78.0],
-  "v": [36.0, 78.0],
-  "b": [42.0, 78.0],
-  "n": [48.0, 78.0],
-  "m": [54.0, 78.0],
-  ",": [60.0, 78.0],
-  ".": [66.0, 78.0],
-  "/": [72.0, 78.0],
-
-  "space": [50.0, 88.0]
+const keyboardElements = {
+  stage: null,
+  keyboard: null,
+  frame: null,
+  keys: new Map(),
+  fingers: new Map(),
+  hands: new Map()
 };
 
-function getGuideElements() {
-  const wrap = $("referenceArtWrap");
+function getKeyFinger(key) {
+  if (key === "space") return "right-thumb";
 
-  return {
-    wrap,
+  if (key === "ShiftLeft" || key === "CapsLock" ||
+      key === "Tab" || key === "Ctrl" || key === "Win") {
+    return "left-pinky";
+  }
 
-    stage:
-      wrap?.querySelector(".keyboard-reference-stage") ||
-      document.querySelector(".keyboard-reference-stage"),
+  if (key === "ShiftRight" || key === "Backspace" ||
+      key === "Enter" || key === "CtrlRight" ||
+      key === "Menu" || key === "AltRight") {
+    return "right-pinky";
+  }
 
-    image:
-      wrap?.querySelector("img") ||
-      document.querySelector("#referenceArtWrap img") ||
-      document.querySelector(
-        ".reference-keyboard-art.keyboard-reference-image"
-      ),
+  if (key === "Alt") return "left-thumb";
 
-    keyMarker: $("referenceKeyMarker"),
-
-    fingerMarker: $("referenceFingerMarker")
-  };
+  return KEY_FINGER_MAP[key] || null;
 }
 
-function setMarkerPosition(marker, x, y) {
-  if (!marker) return;
+function createKeyboardKey(item) {
+  const button = document.createElement("div");
 
-  marker.style.setProperty("display", "block", "important");
-  marker.style.setProperty("position", "absolute", "important");
-  marker.style.setProperty("left", `${x}%`, "important");
-  marker.style.setProperty("top", `${y}%`, "important");
+  button.className = "cyber-key";
+  button.dataset.key = item.key;
+  button.dataset.finger = getKeyFinger(item.key) || "";
 
-  marker.style.setProperty(
-    "transform",
-    "translate(-50%, -50%)",
-    "important"
-  );
+  button.textContent = item.label;
+  button.setAttribute("aria-label", item.key);
 
-  marker.style.setProperty("z-index", "20", "important");
-  marker.style.setProperty("pointer-events", "none", "important");
+  button.style.cssText = `
+    flex:${item.width} 1 0;
+    min-width:0;
+    height:clamp(27px, 3.4vw, 43px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    border:1px solid rgba(65,255,150,.24);
+    border-radius:5px;
+    background:linear-gradient(145deg,#14291f,#07130e);
+    color:#b6d9c4;
+    font-family:Consolas,monospace;
+    font-size:clamp(8px,.85vw,12px);
+    font-weight:700;
+    box-shadow:0 3px 0 #020704,0 4px 8px rgba(0,0,0,.35);
+    transition:background .12s,border-color .12s,box-shadow .12s;
+    user-select:none;
+  `;
+
+  if (item.key === "space") {
+    button.style.fontSize = "0";
+  }
+
+  keyboardElements.keys.set(item.key, button);
+
+  return button;
 }
 
-function setGuideMarkerVisibility(visible) {
-  const elements = getGuideElements();
+function buildKeyboard() {
+  const frame = $("cyberKeyboardFrame");
+  const keyboard = $("cyberKeyboard");
+  const stage = $("keyboardReferenceStage");
 
-  [
-    elements.keyMarker,
-    elements.fingerMarker
-  ].forEach((marker) => {
-    if (!marker) return;
+  if (!frame || !keyboard || !stage) {
+    console.warn("SIGMA KEY: Generated keyboard containers are missing.");
+    return;
+  }
 
-    marker.style.setProperty(
-      "display",
-      visible ? "block" : "none",
-      "important"
-    );
+  keyboardElements.frame = frame;
+  keyboardElements.keyboard = keyboard;
+  keyboardElements.stage = stage;
+
+  // Remove any old marker elements if they still exist.
+  $("referenceKeyMarker")?.remove();
+  $("referenceFingerMarker")?.remove();
+
+  frame.style.cssText = `
+    display:block !important;
+    position:relative;
+    width:100%;
+    max-width:100%;
+    margin:0 auto;
+    z-index:3;
+  `;
+
+  keyboard.style.cssText = `
+    display:flex !important;
+    flex-direction:column;
+    gap:clamp(3px,.5vw,7px);
+    width:100%;
+    box-sizing:border-box;
+    padding:clamp(7px,1.1vw,13px);
+    border:1px solid rgba(42,255,133,.22);
+    border-radius:10px;
+    background:linear-gradient(145deg,rgba(8,25,16,.96),rgba(3,10,7,.98));
+    box-shadow:0 8px 25px rgba(0,0,0,.3);
+    position:relative;
+    z-index:4;
+  `;
+
+  keyboard.replaceChildren();
+  keyboardElements.keys.clear();
+
+  KEYBOARD_ROWS.forEach((rowItems, rowIndex) => {
+    const row = document.createElement("div");
+
+    row.className = "keyboard-row";
+    row.dataset.keyRow = String(rowIndex + 1);
+
+    row.style.cssText = `
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+      gap:clamp(3px,.42vw,6px);
+      width:100%;
+    `;
+
+    rowItems.forEach(item => {
+      row.appendChild(createKeyboardKey(item));
+    });
+
+    keyboard.appendChild(row);
+  });
+
+  const spaceKey = keyboardElements.keys.get("space");
+
+  if (spaceKey) {
+    spaceKey.style.background =
+      "linear-gradient(145deg,#10291c,#07140d)";
+  }
+
+  stage.style.cssText = `
+    position:relative;
+    display:flex !important;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:0;
+    width:100%;
+    max-width:100%;
+    min-height:300px;
+    height:auto;
+    overflow:hidden;
+    padding:12px 8px 0;
+    box-sizing:border-box;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+  `;
+
+  buildHands();
+  updateKeyboardLayout();
+}
+
+
+/* ==========================================================
+   10. GENERATED HANDS AND FINGERS
+   ========================================================== */
+
+const FINGER_HOME = {
+  "left-pinky":  { x: 8,  y: 235 },
+  "left-ring":   { x: 15, y: 222 },
+  "left-middle": { x: 22, y: 215 },
+  "left-index":  { x: 29, y: 220 },
+  "left-thumb":  { x: 39, y: 257 },
+
+  "right-index":  { x: 71, y: 220 },
+  "right-middle": { x: 78, y: 215 },
+  "right-ring":   { x: 85, y: 222 },
+  "right-pinky":  { x: 92, y: 235 },
+  "right-thumb":  { x: 61, y: 257 }
+};
+
+function styleHand(hand, side) {
+  hand.style.cssText = `
+    display:block !important;
+    position:absolute;
+    width:42%;
+    height:95px;
+    bottom:0;
+    ${side === "left" ? "left:3%;" : "right:3%;"}
+    z-index:5;
+    pointer-events:none;
+    background:transparent;
+  `;
+
+  const palm = hand.querySelector(".hand-palm");
+
+  if (palm) {
+    palm.style.cssText = `
+      position:absolute;
+      width:68%;
+      height:65px;
+      bottom:0;
+      left:16%;
+      border-radius:45% 45% 28% 28%;
+      background:linear-gradient(145deg,#b77e59,#75452e 65%,#4b2c21);
+      border:1px solid rgba(255,220,185,.32);
+      box-shadow:inset 0 4px 9px rgba(255,220,185,.15),
+                 0 4px 14px rgba(0,0,0,.35);
+    `;
+  }
+}
+
+function buildHands() {
+  const stage = keyboardElements.stage;
+  if (!stage) return;
+
+  const leftHand = stage.querySelector('[data-hand="left"]');
+  const rightHand = stage.querySelector('[data-hand="right"]');
+
+  if (leftHand) {
+    styleHand(leftHand, "left");
+    keyboardElements.hands.set("left", leftHand);
+  }
+
+  if (rightHand) {
+    styleHand(rightHand, "right");
+    keyboardElements.hands.set("right", rightHand);
+  }
+
+  // Move individual finger elements directly into the stage.
+  // This allows each finger to move independently.
+  stage.querySelectorAll(".finger[data-finger]").forEach(finger => {
+    const name = finger.dataset.finger;
+
+    finger.style.cssText = `
+      position:absolute !important;
+      display:block !important;
+      width:clamp(13px,2.2vw,23px);
+      height:58px;
+      left:0;
+      top:0;
+      z-index:8;
+      border-radius:12px 12px 8px 8px;
+      background:linear-gradient(90deg,#75452e,#c18a65 48%,#8d593d);
+      border:1px solid rgba(255,220,185,.38);
+      box-shadow:inset 2px 0 3px rgba(255,255,255,.14),
+                 0 3px 7px rgba(0,0,0,.3);
+      transform:translate(-50%,-50%);
+      transform-origin:50% 90%;
+      transition:left .22s ease,top .22s ease,transform .16s ease;
+      pointer-events:none;
+    `;
+
+    const joint = finger.querySelector(".finger-joint");
+
+    if (joint) {
+      joint.style.cssText = `
+        position:absolute;
+        width:100%;
+        height:7px;
+        top:35%;
+        left:0;
+        border-top:1px solid rgba(255,220,185,.35);
+        border-bottom:1px solid rgba(45,20,10,.25);
+      `;
+    }
+
+    stage.appendChild(finger);
+    keyboardElements.fingers.set(name, finger);
+  });
+
+  // Place hands behind the keyboard.
+  if (leftHand) leftHand.style.zIndex = "2";
+  if (rightHand) rightHand.style.zIndex = "2";
+
+  // Return fingers to their home positions.
+  resetHands();
+}
+
+function resetHands() {
+  Object.entries(FINGER_HOME).forEach(([name, position]) => {
+    const finger = keyboardElements.fingers.get(name);
+    if (!finger) return;
+
+    finger.style.left = `${position.x}%`;
+    finger.style.top = `${position.y}px`;
+    finger.style.transform = "translate(-50%,-50%) rotate(0deg)";
   });
 }
 
-function prepareImageGuide() {
-  const elements = getGuideElements();
+function moveFingerToKey(character) {
+  const fingerName = getCharacterFinger(character);
+  if (!fingerName) return;
 
-  if (!elements.stage) {
-    console.warn(
-      "SIGMA KEY: Keyboard image stage was not found."
-    );
+  const finger = keyboardElements.fingers.get(fingerName);
+  const key = keyboardElements.keys.get(getKeyboardKey(character));
 
-    return;
-  }
+  if (!finger || !key) return;
 
-  elements.stage.style.position = "relative";
+  const stage = keyboardElements.stage;
+  if (!stage) return;
 
-  if (elements.image) {
-    elements.image.style.display = "block";
-    elements.image.style.width = "100%";
-    elements.image.style.maxWidth = "100%";
-    elements.image.style.height = "auto";
-  }
+  const stageRect = stage.getBoundingClientRect();
+  const keyRect = key.getBoundingClientRect();
 
-  [
-    elements.keyMarker,
-    elements.fingerMarker
-  ].forEach((marker) => {
-    if (!marker) return;
+  const centerX =
+    keyRect.left + keyRect.width / 2 - stageRect.left;
 
-    marker.style.position = "absolute";
-    marker.style.pointerEvents = "none";
-    marker.style.zIndex = "20";
-  });
+  const centerY =
+    keyRect.top + keyRect.height / 2 - stageRect.top;
 
-  setGuideMarkerVisibility(false);
+  finger.style.left =
+    `${(centerX / stageRect.width) * 100}%`;
+
+  finger.style.top = `${centerY}px`;
+
+  finger.style.transform =
+    "translate(-50%,-50%) rotate(-8deg) scale(.94)";
+
+  finger.classList.add("finger-active");
+
+  window.clearTimeout(finger._returnTimer);
+
+  finger._returnTimer = window.setTimeout(() => {
+    const home = FINGER_HOME[fingerName];
+
+    if (!home) return;
+
+    finger.style.left = `${home.x}%`;
+    finger.style.top = `${home.y}px`;
+
+    finger.style.transform =
+      "translate(-50%,-50%) rotate(0deg) scale(1)";
+
+    finger.classList.remove("finger-active");
+  }, 260);
 }
 
-function moveImageGuide(character) {
-  const elements = getGuideElements();
 
-  if (!elements.stage || !elements.keyMarker) {
-    return;
-  }
+/* ==========================================================
+   11. KEYBOARD LAYOUT AND RESIZING
+   ========================================================== */
 
-  const key = getKeyboardKey(character);
-  const position = KEY_IMAGE_POSITIONS[key];
+function updateKeyboardLayout() {
+  const stage = keyboardElements.stage;
+  if (!stage) return;
 
-  if (!position) {
-    setGuideMarkerVisibility(false);
-    return;
-  }
+  const width = stage.clientWidth;
 
-  const [x, y] = position;
+  const compact = width < 560;
 
-  setMarkerPosition(
-    elements.keyMarker,
-    x,
-    y
+  stage.style.minHeight = compact ? "255px" : "300px";
+
+  keyboardElements.keyboard?.style.setProperty(
+    "max-width",
+    "100%"
   );
 
-  if (elements.fingerMarker) {
-    const fingerName = getCharacterFinger(character);
-
-    const fingerPositions = {
-      "left-pinky": [8, 34],
-      "left-ring": [23, 29],
-      "left-middle": [34, 25],
-      "left-index": [43, 22],
-
-      "right-index": [57, 22],
-      "right-middle": [67, 25],
-      "right-ring": [78, 29],
-      "right-pinky": [91, 34],
-
-      "left-thumb": [43, 43],
-      "right-thumb": [57, 43]
-    };
-
-    const fingerPosition =
-      fingerPositions[fingerName] || [50, 35];
-
-    setMarkerPosition(
-      elements.fingerMarker,
-      fingerPosition[0],
-      fingerPosition[1]
-    );
-  }
-
-  setGuideMarkerVisibility(true);
+  keyboardElements.keyboard?.querySelectorAll(".cyber-key")
+    .forEach(key => {
+      key.style.height = compact ? "27px" : "clamp(27px,3.4vw,43px)";
+    });
 }
 
-function clearImageGuide() {
-  setGuideMarkerVisibility(false);
+let keyboardResizeObserver = null;
+
+function observeKeyboardResize() {
+  if (!keyboardElements.stage || !window.ResizeObserver) return;
+
+  if (keyboardResizeObserver) {
+    keyboardResizeObserver.disconnect();
+  }
+
+  keyboardResizeObserver = new ResizeObserver(() => {
+    updateKeyboardLayout();
+  });
+
+  keyboardResizeObserver.observe(keyboardElements.stage);
+}
+
+
+/* ==========================================================
+   12. KEY HIGHLIGHT AND LIVE GUIDE
+   ========================================================== */
+
+function clearKeyboardHighlight() {
+  keyboardElements.keys.forEach(key => {
+    key.style.background =
+      "linear-gradient(145deg,#14291f,#07130e)";
+
+    key.style.borderColor =
+      "rgba(65,255,150,.24)";
+
+    key.style.color = "#b6d9c4";
+
+    key.style.boxShadow =
+      "0 3px 0 #020704,0 4px 8px rgba(0,0,0,.35)";
+
+    key.classList.remove("target-key", "pressed-key");
+  });
+}
+
+function highlightTargetKey(character) {
+  clearKeyboardHighlight();
+
+  const key = keyboardElements.keys.get(
+    getKeyboardKey(character)
+  );
+
+  if (!key) return;
+
+  key.style.background =
+    "linear-gradient(145deg,#0b8d4b,#064c2b)";
+
+  key.style.borderColor = "#42ff9a";
+  key.style.color = "#ffffff";
+
+  key.style.boxShadow =
+    "0 0 8px rgba(34,255,130,.8),0 0 22px rgba(34,255,130,.35),0 3px 0 #032514";
+
+  key.classList.add("target-key");
 }
 
 function updateGuideText(character) {
@@ -683,13 +903,9 @@ function updateGuideText(character) {
       ? "SPACE"
       : String(character).toUpperCase();
 
-  const readableFinger =
-    getFingerLabel(fingerName);
+  const readableFinger = getFingerLabel(fingerName);
 
-  setText(
-    "keyboardGuideStatus",
-    "LIVE FINGER GUIDE ACTIVE"
-  );
+  setText("keyboardGuideStatus", "LIVE FINGER GUIDE ACTIVE");
 
   setText(
     "keyboardGuideInstruction",
@@ -699,44 +915,27 @@ function updateGuideText(character) {
   setText("nextGuideCharacter", readableKey);
   setText("nextGuideFinger", readableFinger);
 
-  setText("nextCharacter", readableKey);
-  setText("nextFinger", readableFinger);
-
-  moveImageGuide(character);
+  highlightTargetKey(character);
+  moveFingerToKey(character);
 }
 
 function updateKeyboardGuide() {
   if (!state.started || state.finished) {
-    clearImageGuide();
+    clearKeyboardHighlight();
 
     if (state.finished) {
-      setText(
-        "keyboardGuideStatus",
-        "MISSION FINISHED"
-      );
-
-      setText(
-        "keyboardGuideInstruction",
-        "Mission completed. Start a new mission to activate the live finger guide."
-      );
-
+      setText("keyboardGuideStatus", "MISSION FINISHED");
+      setText("keyboardGuideInstruction", "Mission completed. Start a new mission to activate the live finger guide.");
       setText("nextGuideCharacter", "✓");
       setText("nextGuideFinger", "Mission finished");
     } else {
-      setText(
-        "keyboardGuideStatus",
-        "WAITING FOR INPUT"
-      );
-
-      setText(
-        "keyboardGuideInstruction",
-        "Press START MISSION to activate the live finger guide."
-      );
-
+      setText("keyboardGuideStatus", "WAITING FOR INPUT");
+      setText("keyboardGuideInstruction", "Press START MISSION to activate the animated keyboard.");
       setText("nextGuideCharacter", "—");
       setText("nextGuideFinger", "Waiting for mission...");
     }
 
+    resetHands();
     return;
   }
 
@@ -744,7 +943,7 @@ function updateKeyboardGuide() {
   const nextCharacter = state.target[typed.length];
 
   if (nextCharacter === undefined) {
-    clearImageGuide();
+    clearKeyboardHighlight();
     return;
   }
 
@@ -758,7 +957,6 @@ function updateAnimatedKeyboard(character) {
     !state.started ||
     state.finished
   ) {
-    clearImageGuide();
     return;
   }
 
@@ -768,8 +966,7 @@ function updateAnimatedKeyboard(character) {
 function pressSceneKey() {
   if (!state.started || state.finished) return;
 
-  const nextCharacter =
-    state.target[getTyped().length];
+  const nextCharacter = state.target[getTyped().length];
 
   if (nextCharacter !== undefined) {
     updateAnimatedKeyboard(nextCharacter);
@@ -778,39 +975,25 @@ function pressSceneKey() {
 
 
 /* ==========================================================
-   10. NAVIGATION
+   13. NAVIGATION
    ========================================================== */
 
 function switchPage(pageName) {
-  document.querySelectorAll(".page").forEach((page) => {
-    page.classList.toggle(
-      "active",
-      page.id === `page-${pageName}`
-    );
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === `page-${pageName}`);
   });
 
-  document.querySelectorAll(".nav-btn").forEach((button) => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageName
-    );
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageName);
   });
 
-  if (pageName === "results") {
-    renderHistory();
-  }
-
-  if (pageName === "records") {
-    loadLeaderboard();
-  }
-
-  if (pageName === "learn") {
-    updateLearningScene();
-  }
+  if (pageName === "results") renderHistory();
+  if (pageName === "records") loadLeaderboard();
+  if (pageName === "learn") updateLearningScene();
 }
 
-document.querySelectorAll("[data-page]").forEach((button) => {
-  button.addEventListener("click", (event) => {
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", event => {
     event.preventDefault();
     switchPage(button.dataset.page);
   });
@@ -818,12 +1001,11 @@ document.querySelectorAll("[data-page]").forEach((button) => {
 
 
 /* ==========================================================
-   11. SETTINGS
+   14. SETTINGS
    ========================================================== */
 
 function selectedWordCount() {
   const setting = $("wordCountSetting");
-
   if (!setting) return state.words;
 
   if (setting.value === "custom") {
@@ -845,7 +1027,6 @@ function selectedWordCount() {
 
 function selectedTime() {
   const setting = $("timeSetting");
-
   if (!setting) return state.seconds;
 
   if (setting.value === "custom") {
@@ -882,7 +1063,6 @@ on("timeSetting", "change", () => {
 on("saveSettingsBtn", "click", () => {
   state.words = selectedWordCount();
   state.seconds = selectedTime();
-
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
@@ -891,27 +1071,22 @@ on("saveSettingsBtn", "click", () => {
     `Settings saved: ${state.words} words / ${state.seconds} seconds.`
   );
 
-  if (!state.started) {
-    prepareMission();
-  }
+  if (!state.started) prepareMission();
 
   updateTopStats();
 });
 
 
 /* ==========================================================
-   12. MISSION GENERATION
+   15. MISSION GENERATION
    ========================================================== */
 
 function randomItem(array) {
-  return array[
-    Math.floor(Math.random() * array.length)
-  ];
+  return array[Math.floor(Math.random() * array.length)];
 }
 
 function randomNumberToken() {
   const length = 2 + Math.floor(Math.random() * 6);
-
   let output = "";
 
   for (let i = 0; i < length; i++) {
@@ -922,9 +1097,8 @@ function randomNumberToken() {
 }
 
 function randomSymbolToken() {
-  let output = "";
-
   const length = 3 + Math.floor(Math.random() * 5);
+  let output = "";
 
   for (let i = 0; i < length; i++) {
     output += randomItem(SYMBOLS);
@@ -934,13 +1108,8 @@ function randomSymbolToken() {
 }
 
 function makeToken() {
-  if (state.mode === "numbers") {
-    return randomNumberToken();
-  }
-
-  if (state.mode === "symbols") {
-    return randomSymbolToken();
-  }
+  if (state.mode === "numbers") return randomNumberToken();
+  if (state.mode === "symbols") return randomSymbolToken();
 
   if (state.mode === "mixed") {
     const kind = Math.floor(Math.random() * 3);
@@ -963,7 +1132,7 @@ function makeTarget() {
 
 
 /* ==========================================================
-   13. PREPARE MISSION
+   16. PREPARE MISSION
    ========================================================== */
 
 function prepareMission() {
@@ -973,13 +1142,11 @@ function prepareMission() {
 
   state.started = false;
   state.finished = false;
-
   state.startTime = 0;
   state.endTime = 0;
 
   state.mistakes = 0;
   state.totalKeys = 0;
-
   state.lastTyped = "";
 
   state.pendingErrorPositions.clear();
@@ -993,17 +1160,9 @@ function prepareMission() {
   }
 
   setText("inputStatus", "LOCKED");
+  setText("missionHint", "Press START MISSION to begin.");
 
-  setText(
-    "missionHint",
-    "Press START MISSION to begin."
-  );
-
-  setHTML(
-    "timeLeft",
-    `${state.seconds}<span>s</span>`
-  );
-
+  setHTML("timeLeft", `${state.seconds}<span>s</span>`);
   setHTML("wpm", `0 <span>WPM</span>`);
   setHTML("accuracy", `100<span>%</span>`);
   setHTML("mistakes", `0 <span>ERRORS</span>`);
@@ -1027,12 +1186,11 @@ function prepareMission() {
 
 
 /* ==========================================================
-   14. TARGET TEXT RENDERING
+   17. TARGET TEXT RENDERING
    ========================================================== */
 
 function renderTarget(typedText) {
   const targetElement = $("targetText");
-
   if (!targetElement) return;
 
   const fragment = document.createDocumentFragment();
@@ -1058,13 +1216,12 @@ function renderTarget(typedText) {
   }
 
   targetElement.replaceChildren(fragment);
-
   updateKeyboardGuide();
 }
 
 
 /* ==========================================================
-   15. START MISSION
+   18. START MISSION
    ========================================================== */
 
 function startMission() {
@@ -1089,11 +1246,7 @@ function startMission() {
   }
 
   setText("inputStatus", "ACTIVE");
-
-  setText(
-    "missionHint",
-    "MISSION ACTIVE // Type the target exactly."
-  );
+  setText("missionHint", "MISSION ACTIVE // Type the target exactly.");
 
   const startButton = $("startBtn");
 
@@ -1102,10 +1255,7 @@ function startMission() {
     startButton.textContent = "MISSION RUNNING";
   }
 
-  state.timerId = window.setInterval(
-    updateTimer,
-    100
-  );
+  state.timerId = window.setInterval(updateTimer, 100);
 
   renderTarget("");
   updateLearningScene();
@@ -1113,7 +1263,7 @@ function startMission() {
 
 
 /* ==========================================================
-   16. TIMER HELPERS
+   19. TIMER HELPERS
    ========================================================== */
 
 function stopTimer() {
@@ -1126,14 +1276,9 @@ function stopTimer() {
 function elapsedSeconds() {
   if (!state.startTime) return 0;
 
-  const end = state.finished
-    ? state.endTime
-    : Date.now();
+  const end = state.finished ? state.endTime : Date.now();
 
-  return Math.max(
-    0.001,
-    (end - state.startTime) / 1000
-  );
+  return Math.max(0.001, (end - state.startTime) / 1000);
 }
 
 function getTyped() {
@@ -1147,9 +1292,7 @@ function compareChars(a, b) {
 }
 
 function isTargetComplete(typed) {
-  if (typed.length !== state.target.length) {
-    return false;
-  }
+  if (typed.length !== state.target.length) return false;
 
   return state.caseMode === "ignore"
     ? typed.toLowerCase() === state.target.toLowerCase()
@@ -1159,14 +1302,8 @@ function isTargetComplete(typed) {
 function countCorrectChars(typed) {
   let correct = 0;
 
-  for (
-    let i = 0;
-    i < Math.min(typed.length, state.target.length);
-    i++
-  ) {
-    if (compareChars(typed[i], state.target[i])) {
-      correct++;
-    }
+  for (let i = 0; i < Math.min(typed.length, state.target.length); i++) {
+    if (compareChars(typed[i], state.target[i])) correct++;
   }
 
   return correct;
@@ -1176,8 +1313,7 @@ function getWpm() {
   const correct = countCorrectChars(getTyped());
 
   return Math.round(
-    (correct / 5) /
-    (elapsedSeconds() / 60)
+    (correct / 5) / (elapsedSeconds() / 60)
   ) || 0;
 }
 
@@ -1187,10 +1323,7 @@ function getAccuracy() {
   return Math.max(
     0,
     Math.round(
-      (
-        (state.totalKeys - state.mistakes) /
-        state.totalKeys
-      ) * 100
+      ((state.totalKeys - state.mistakes) / state.totalKeys) * 100
     )
   );
 }
@@ -1198,31 +1331,21 @@ function getAccuracy() {
 function getScore(wpm, accuracy, won) {
   const base = Math.round(wpm * accuracy);
 
-  return won
-    ? Math.max(0, base)
-    : Math.max(0, Math.round(base * 0.25));
+  return won ? Math.max(0, base) : Math.max(0, Math.round(base * 0.25));
 }
 
 
 /* ==========================================================
-   17. TIMER UPDATE
+   20. TIMER UPDATE
    ========================================================== */
 
 function updateTimer() {
   if (!state.started || state.finished) return;
 
-  const elapsed =
-    (Date.now() - state.startTime) / 1000;
+  const elapsed = (Date.now() - state.startTime) / 1000;
+  const remaining = Math.max(0, state.seconds - elapsed);
 
-  const remaining = Math.max(
-    0,
-    state.seconds - elapsed
-  );
-
-  setHTML(
-    "timeLeft",
-    `${Math.ceil(remaining)}<span>s</span>`
-  );
+  setHTML("timeLeft", `${Math.ceil(remaining)}<span>s</span>`);
 
   updateLiveStats();
 
@@ -1238,7 +1361,7 @@ function updateTimer() {
 
 
 /* ==========================================================
-   18. LIVE STATISTICS
+   21. LIVE STATISTICS
    ========================================================== */
 
 function updateLiveStats() {
@@ -1253,11 +1376,7 @@ function updateLiveStats() {
 
   setHTML("wpm", `${wpm} <span>WPM</span>`);
   setHTML("accuracy", `${accuracy}<span>%</span>`);
-
-  setHTML(
-    "mistakes",
-    `${state.mistakes} <span>ERRORS</span>`
-  );
+  setHTML("mistakes", `${state.mistakes} <span>ERRORS</span>`);
 
   setText("charCount", String(typed.length));
 
@@ -1269,11 +1388,10 @@ function updateLiveStats() {
 
 
 /* ==========================================================
-   19. TYPING INPUT
-   Wrong characters are blocked immediately.
+   22. TYPING INPUT
    ========================================================== */
 
-on("typingInput", "keydown", (event) => {
+on("typingInput", "keydown", event => {
   if (!state.started || state.finished) return;
 
   if (
@@ -1281,28 +1399,20 @@ on("typingInput", "keydown", (event) => {
     event.metaKey ||
     event.altKey ||
     event.isComposing
-  ) {
-    return;
-  }
+  ) return;
 
   if (
     event.key === "Backspace" ||
     event.key.startsWith("Arrow") ||
     event.key === "Tab"
-  ) {
-    return;
-  }
+  ) return;
 
   if (event.key.length !== 1) return;
 
   const input = $("typingInput");
+  const position = input.selectionStart ?? input.value.length;
 
-  const position =
-    input.selectionStart ?? input.value.length;
-
-  if (position !== input.value.length) {
-    return;
-  }
+  if (position !== input.value.length) return;
 
   const expectedChar = state.target[position];
 
@@ -1328,12 +1438,7 @@ on("typingInput", "keydown", (event) => {
   pressSceneKey();
 });
 
-
-/* ==========================================================
-   20. DISABLE PASTE
-   ========================================================== */
-
-on("typingInput", "paste", (event) => {
+on("typingInput", "paste", event => {
   if (state.started && !state.finished) {
     event.preventDefault();
   }
@@ -1341,14 +1446,13 @@ on("typingInput", "paste", (event) => {
 
 
 /* ==========================================================
-   21. INPUT VALIDATION
+   23. INPUT VALIDATION
    ========================================================== */
 
 on("typingInput", "input", () => {
   if (!state.started || state.finished) return;
 
   const input = $("typingInput");
-
   const typed = getTyped();
   const previous = state.lastTyped;
 
@@ -1376,11 +1480,7 @@ on("typingInput", "input", () => {
   if (typed.length > previous.length) {
     let validTyped = previous;
 
-    for (
-      let i = previous.length;
-      i < typed.length;
-      i++
-    ) {
+    for (let i = previous.length; i < typed.length; i++) {
       const enteredChar = typed[i];
       const expectedChar = state.target[i];
 
@@ -1425,7 +1525,7 @@ on("typingInput", "input", () => {
 
 
 /* ==========================================================
-   22. FINISH MISSION
+   24. FINISH MISSION
    ========================================================== */
 
 function finishMission(success, message) {
@@ -1442,11 +1542,7 @@ function finishMission(success, message) {
   const wpm = getWpm();
   const accuracy = getAccuracy();
 
-  const score = getScore(
-    wpm,
-    accuracy,
-    success
-  );
+  const score = getScore(wpm, accuracy, success);
 
   const elapsed = Math.min(
     state.seconds,
@@ -1454,10 +1550,7 @@ function finishMission(success, message) {
   );
 
   const input = $("typingInput");
-
-  if (input) {
-    input.disabled = true;
-  }
+  if (input) input.disabled = true;
 
   setText("inputStatus", "LOCKED");
 
@@ -1483,13 +1576,9 @@ function finishMission(success, message) {
   updateKeyboardGuide();
 
   const record = {
-    id:
-      `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     date: new Date().toISOString(),
-
     result: success ? "SUCCESS" : "FAILED",
-
     words: state.words,
     wpm,
     accuracy,
@@ -1508,12 +1597,9 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  setText(
-    "recordsStatus",
-    "Mission record is being submitted..."
-  );
+  setText("recordsStatus", "Mission record is being submitted...");
 
-  publishScore(record).catch((error) => {
+  publishScore(record).catch(error => {
     console.error("Score publishing error:", error);
 
     setText(
@@ -1525,7 +1611,7 @@ function finishMission(success, message) {
 
 
 /* ==========================================================
-   23. MISSION BUTTONS
+   25. MISSION BUTTONS
    ========================================================== */
 
 on("startBtn", "click", startMission);
@@ -1539,7 +1625,7 @@ on("overlayRetry", "click", () => {
 
 
 /* ==========================================================
-   24. LOCAL HISTORY
+   26. LOCAL HISTORY
    ========================================================== */
 
 function readLocalResults() {
@@ -1561,71 +1647,32 @@ function writeLocalResults() {
       JSON.stringify(state.results)
     );
   } catch (error) {
-    console.warn(
-      "Local history could not be saved.",
-      error
-    );
+    console.warn("Local history could not be saved.", error);
   }
 }
 
 function bestLocal(field) {
   return state.results.reduce(
-    (best, row) => Math.max(
-      best,
-      safeNumber(row[field])
-    ),
+    (best, row) => Math.max(best, safeNumber(row[field])),
     0
   );
 }
 
 function updateTopStats() {
-  setHTML(
-    "bestWpm",
-    `${bestLocal("wpm")} <i>WPM</i>`
-  );
+  setHTML("bestWpm", `${bestLocal("wpm")} <i>WPM</i>`);
+  setText("bestScore", String(bestLocal("score")));
 
-  setText(
-    "bestScore",
-    String(bestLocal("score"))
-  );
-
-  setHTML(
-    "recordBestWpm",
-    `${bestLocal("wpm")} <span>WPM</span>`
-  );
-
-  setText(
-    "recordBestScore",
-    String(bestLocal("score"))
-  );
+  setHTML("recordBestWpm", `${bestLocal("wpm")} <span>WPM</span>`);
+  setText("recordBestScore", String(bestLocal("score")));
 }
 
 
 /* ==========================================================
-   25. HTML ESCAPE
-   ========================================================== */
-
-function escapeHTML(value) {
-  return String(value).replace(
-    /[&<>"']/g,
-    (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char])
-  );
-}
-
-
-/* ==========================================================
-   26. RENDER LOCAL HISTORY
+   27. RENDER LOCAL HISTORY
    ========================================================== */
 
 function renderHistory() {
   const tbody = $("historyBody");
-
   if (!tbody) return;
 
   tbody.replaceChildren();
@@ -1684,9 +1731,8 @@ function renderHistory() {
     `
   );
 
-  state.results.forEach((record) => {
+  state.results.forEach(record => {
     const tr = document.createElement("tr");
-
     const date = new Date(record.date).toLocaleString();
 
     tr.innerHTML = `
@@ -1705,20 +1751,15 @@ function renderHistory() {
 
 
 /* ==========================================================
-   27. LEARNING SCENE
+   28. LEARNING SCENE SUPPORT
    ========================================================== */
 
 function updateLearningScene() {
   const stage = $("learningVisualStage");
   const placeholder = $("learningVisualPlaceholder");
 
-  if (placeholder) {
-    placeholder.classList.add("hidden");
-  }
-
-  if (stage) {
-    stage.classList.remove("hidden");
-  }
+  if (placeholder) placeholder.classList.add("hidden");
+  if (stage) stage.classList.remove("hidden");
 
   const instruction = $("learningInstructionText");
 
@@ -1743,16 +1784,10 @@ function updateLearningScene() {
   }
 }
 
-
-/* ==========================================================
-   28. LEARNING LESSON CONTROLS
-   ========================================================== */
-
-document.querySelectorAll("[data-lesson]").forEach((button) => {
+document.querySelectorAll("[data-lesson]").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll("[data-lesson]").forEach((item) => {
-      item.classList.remove("active");
-      item.classList.remove("selected");
+    document.querySelectorAll("[data-lesson]").forEach(item => {
+      item.classList.remove("active", "selected");
     });
 
     button.classList.add("active");
@@ -1798,15 +1833,9 @@ function updateAuthModal() {
   );
 
   $("authForm")?.classList.toggle("hidden", signedIn);
-
   $("authModeBtn")?.classList.toggle("hidden", signedIn);
-
   $("signOutBtn")?.classList.toggle("hidden", !signedIn);
-
-  $("googleSignInBtn")?.classList.toggle(
-    "hidden",
-    signedIn
-  );
+  $("googleSignInBtn")?.classList.toggle("hidden", signedIn);
 
   setHTML(
     "authTitle",
@@ -1819,9 +1848,7 @@ function updateAuthModal() {
 
   setText(
     "authSubmitBtn",
-    state.authMode === "signup"
-      ? "CREATE ACCOUNT"
-      : "SIGN IN"
+    state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN"
   );
 
   let modalAvatar = $("modalProfileAvatar");
@@ -1829,24 +1856,16 @@ function updateAuthModal() {
   if (signedIn) {
     if (!modalAvatar) {
       modalAvatar = document.createElement("div");
-
       modalAvatar.id = "modalProfileAvatar";
 
       modalAvatar.style.cssText =
         "display:flex;justify-content:center;margin:18px 0;";
 
-      $("authTitle")?.insertAdjacentElement(
-        "afterend",
-        modalAvatar
-      );
+      $("authTitle")?.insertAdjacentElement("afterend", modalAvatar);
     }
 
     modalAvatar.replaceChildren(
-      createAvatar(
-        state.profileName,
-        state.avatarUrl,
-        64
-      )
+      createAvatar(state.profileName, state.avatarUrl, 64)
     );
   } else if (modalAvatar) {
     modalAvatar.remove();
@@ -1864,18 +1883,24 @@ function updateAuthModal() {
   );
 }
 
-
-/* ==========================================================
-   30. AUTH BUTTON EVENTS
-   ========================================================== */
-
 on("signInBtn", "click", openAuthModal);
-
 on("closeAuthBtn", "click", closeAuthModal);
 
+on("authModal", "click", event => {
+  if (event.target === $("authModal")) closeAuthModal();
+});
+
+on("authModeBtn", "click", () => {
+  state.authMode =
+    state.authMode === "signin" ? "signup" : "signin";
+
+  setText("authMessage", "");
+  updateAuthModal();
+});
+
 
 /* ==========================================================
-   31. GOOGLE SIGN IN
+   30. GOOGLE SIGN IN
    ========================================================== */
 
 on("googleSignInBtn", "click", async () => {
@@ -1884,7 +1909,6 @@ on("googleSignInBtn", "click", async () => {
       "authMessage",
       "Supabase is not configured. Please check the project URL and public key."
     );
-
     return;
   }
 
@@ -1893,10 +1917,7 @@ on("googleSignInBtn", "click", async () => {
   googleButton.disabled = true;
   googleButton.textContent = "CONNECTING TO GOOGLE...";
 
-  setText(
-    "authMessage",
-    "Redirecting to Google sign-in..."
-  );
+  setText("authMessage", "Redirecting to Google sign-in...");
 
   try {
     const redirectTo =
@@ -1928,37 +1949,10 @@ on("googleSignInBtn", "click", async () => {
 
 
 /* ==========================================================
-   32. MODAL BACKGROUND CLICK
+   31. EMAIL AUTHENTICATION
    ========================================================== */
 
-on("authModal", "click", (event) => {
-  if (event.target === $("authModal")) {
-    closeAuthModal();
-  }
-});
-
-
-/* ==========================================================
-   33. SWITCH SIGN IN / SIGN UP
-   ========================================================== */
-
-on("authModeBtn", "click", () => {
-  state.authMode =
-    state.authMode === "signin"
-      ? "signup"
-      : "signin";
-
-  setText("authMessage", "");
-
-  updateAuthModal();
-});
-
-
-/* ==========================================================
-   34. EMAIL AUTHENTICATION
-   ========================================================== */
-
-on("authForm", "submit", async (event) => {
+on("authForm", "submit", async event => {
   event.preventDefault();
 
   if (!supabaseClient) {
@@ -1966,7 +1960,6 @@ on("authForm", "submit", async (event) => {
       "authMessage",
       "Supabase is not configured yet. Add your project URL and public key."
     );
-
     return;
   }
 
@@ -1979,9 +1972,7 @@ on("authForm", "submit", async (event) => {
 
   const submitButton = $("authSubmitBtn");
 
-  if (submitButton) {
-    submitButton.disabled = true;
-  }
+  if (submitButton) submitButton.disabled = true;
 
   setText("authMessage", "Please wait...");
 
@@ -2008,18 +1999,15 @@ on("authForm", "submit", async (event) => {
 
         state.profileName = displayName;
 
-        setText(
-          "authMessage",
-          "Account created and signed in."
-        );
+        setText("authMessage", "Account created and signed in.");
       } else {
         setText(
           "authMessage",
           "Account request sent. Check your email to confirm, then sign in."
         );
-
         return;
       }
+
     } else {
       const { data, error } =
         await supabaseClient.auth.signInWithPassword({
@@ -2038,10 +2026,7 @@ on("authForm", "submit", async (event) => {
 
       await saveProfile(state.profileName);
 
-      setText(
-        "authMessage",
-        "Signed in successfully."
-      );
+      setText("authMessage", "Signed in successfully.");
     }
 
     updateAuthButton();
@@ -2056,24 +2041,20 @@ on("authForm", "submit", async (event) => {
     );
 
   } finally {
-    if (submitButton) {
-      submitButton.disabled = false;
-    }
+    if (submitButton) submitButton.disabled = false;
   }
 });
 
 
 /* ==========================================================
-   35. SAVE PLAYER PROFILE
+   32. SAVE PLAYER PROFILE
    ========================================================== */
 
 async function saveProfile(displayName) {
   if (!supabaseClient || !state.user) return;
 
   const safeName =
-    String(displayName || "Player")
-      .trim()
-      .slice(0, 24) || "Player";
+    String(displayName || "Player").trim().slice(0, 24) || "Player";
 
   const avatarUrl =
     getUserAvatar(state.user) ||
@@ -2102,13 +2083,12 @@ async function saveProfile(displayName) {
 
 
 /* ==========================================================
-   36. SIGN OUT
+   33. SIGN OUT
    ========================================================== */
 
 on("signOutBtn", "click", async () => {
   if (supabaseClient) {
-    const { error } =
-      await supabaseClient.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
       setText("authMessage", error.message);
@@ -2128,12 +2108,11 @@ on("signOutBtn", "click", async () => {
 
 
 /* ==========================================================
-   37. AUTH BUTTON DISPLAY
+   34. AUTH BUTTON DISPLAY
    ========================================================== */
 
 function updateAuthButton() {
   const button = $("signInBtn");
-
   if (!button) return;
 
   button.replaceChildren();
@@ -2149,9 +2128,7 @@ function updateAuthButton() {
     );
 
     const label = document.createElement("span");
-
-    label.textContent =
-      `ACCOUNT: ${name.slice(0, 12)}`;
+    label.textContent = `ACCOUNT: ${name.slice(0, 12)}`;
 
     button.appendChild(label);
 
@@ -2159,6 +2136,7 @@ function updateAuthButton() {
     button.style.alignItems = "center";
     button.style.justifyContent = "center";
     button.style.gap = "8px";
+
   } else {
     button.textContent = "SIGN IN";
     button.style.display = "";
@@ -2168,14 +2146,12 @@ function updateAuthButton() {
 
 
 /* ==========================================================
-   38. GET CURRENT SUPABASE USER
+   35. GET CURRENT SUPABASE USER
    ========================================================== */
 
 async function getCurrentUser() {
   if (!supabaseClient) {
-    throw new Error(
-      "Supabase client is not initialized."
-    );
+    throw new Error("Supabase client is not initialized.");
   }
 
   const { data, error } =
@@ -2207,7 +2183,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   39. INITIALIZE AUTHENTICATION
+   36. INITIALIZE AUTHENTICATION
    ========================================================== */
 
 async function initAuth() {
@@ -2216,7 +2192,6 @@ async function initAuth() {
       "recordsStatus",
       "Shared leaderboard is not configured. Check your Supabase URL and public key."
     );
-
     return;
   }
 
@@ -2225,14 +2200,12 @@ async function initAuth() {
 
     if (user) {
       try {
-        const {
-          data: profile,
-          error
-        } = await supabaseClient
-          .from("sigma_profiles")
-          .select("display_name, avatar_url")
-          .eq("user_id", user.id)
-          .maybeSingle();
+        const { data: profile, error } =
+          await supabaseClient
+            .from("sigma_profiles")
+            .select("display_name, avatar_url")
+            .eq("user_id", user.id)
+            .maybeSingle();
 
         if (error) throw error;
 
@@ -2266,53 +2239,48 @@ async function initAuth() {
       updateAuthModal();
     }
 
-    supabaseClient.auth.onAuthStateChange(
-      (_event, session) => {
-        state.user = session?.user || null;
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      state.user = session?.user || null;
 
-        if (!state.user) {
-          state.profileName = "";
-          state.avatarUrl = "";
-        } else {
-          state.profileName =
-            state.user.user_metadata?.display_name ||
-            state.user.user_metadata?.full_name ||
-            state.user.user_metadata?.name ||
-            state.user.email?.split("@")[0] ||
-            "Player";
+      if (!state.user) {
+        state.profileName = "";
+        state.avatarUrl = "";
+      } else {
+        state.profileName =
+          state.user.user_metadata?.display_name ||
+          state.user.user_metadata?.full_name ||
+          state.user.user_metadata?.name ||
+          state.user.email?.split("@")[0] ||
+          "Player";
 
-          state.avatarUrl = getUserAvatar(state.user);
-        }
-
-        updateAuthButton();
-        updateAuthModal();
-
-        if (state.user) {
-          Promise.resolve().then(async () => {
-            try {
-              await saveProfile(state.profileName);
-
-              updateAuthButton();
-              updateAuthModal();
-
-              await loadLeaderboard();
-            } catch (error) {
-              console.error("Profile sync error:", error);
-            }
-          });
-        } else {
-          loadLeaderboard();
-        }
+        state.avatarUrl = getUserAvatar(state.user);
       }
-    );
+
+      updateAuthButton();
+      updateAuthModal();
+
+      if (state.user) {
+        Promise.resolve().then(async () => {
+          try {
+            await saveProfile(state.profileName);
+
+            updateAuthButton();
+            updateAuthModal();
+
+            await loadLeaderboard();
+          } catch (error) {
+            console.error("Profile sync error:", error);
+          }
+        });
+      } else {
+        loadLeaderboard();
+      }
+    });
 
     await loadLeaderboard();
 
   } catch (error) {
-    console.error(
-      "Authentication initialization error:",
-      error
-    );
+    console.error("Authentication initialization error:", error);
 
     setText(
       "recordsStatus",
@@ -2323,14 +2291,12 @@ async function initAuth() {
 
 
 /* ==========================================================
-   40. SCORE PUBLISHING
+   37. SCORE PUBLISHING
    ========================================================== */
 
 async function publishScore(record) {
   if (!supabaseClient) {
-    throw new Error(
-      "Supabase client is not initialized."
-    );
+    throw new Error("Supabase client is not initialized.");
   }
 
   const user = await getCurrentUser();
@@ -2375,9 +2341,7 @@ async function publishScore(record) {
       );
 
   if (profileError) {
-    throw new Error(
-      `Profile save failed: ${profileError.message}`
-    );
+    throw new Error(`Profile save failed: ${profileError.message}`);
   }
 
   state.avatarUrl = avatarUrl || "";
@@ -2391,33 +2355,18 @@ async function publishScore(record) {
     accuracy: Number(record.accuracy) || 0,
     mistakes: Number(record.mistakes) || 0,
     words: Number(record.words) || 0,
-    created_at:
-      record.date || new Date().toISOString()
+    created_at: record.date || new Date().toISOString()
   };
 
-  console.log(
-    "SIGMA KEY: Submitting mission record:",
-    scorePayload
-  );
-
-  const {
-    data,
-    error
-  } = await supabaseClient
-    .from("sigma_scores")
-    .insert(scorePayload)
-    .select();
+  const { data, error } =
+    await supabaseClient
+      .from("sigma_scores")
+      .insert(scorePayload)
+      .select();
 
   if (error) {
-    throw new Error(
-      `Score insert failed: ${error.message}`
-    );
+    throw new Error(`Score insert failed: ${error.message}`);
   }
-
-  console.log(
-    "SIGMA KEY: Record successfully saved:",
-    data
-  );
 
   setText(
     "recordsStatus",
@@ -2431,7 +2380,7 @@ async function publishScore(record) {
 
 
 /* ==========================================================
-   41. SHARED TOP 100 RECORDS
+   38. SHARED TOP 100 RECORDS
    ========================================================== */
 
 async function loadLeaderboard() {
@@ -2440,14 +2389,10 @@ async function loadLeaderboard() {
       "recordsStatus",
       "Supabase setup required. Local results are available in the Results tab."
     );
-
     return;
   }
 
-  setText(
-    "recordsStatus",
-    "Loading Top 100 records..."
-  );
+  setText("recordsStatus", "Loading Top 100 records...");
 
   const tbody = $("recordsBody");
 
@@ -2457,35 +2402,22 @@ async function loadLeaderboard() {
   }
 
   try {
-    const {
-      data: ranked,
-      error: scoreError
-    } = await supabaseClient
-      .from("sigma_scores")
-      .select(
-        "user_id, result, wpm, score, accuracy, mistakes, words, created_at"
-      )
-      .order("score", {
-        ascending: false
-      })
-      .order("wpm", {
-        ascending: false
-      })
-      .order("created_at", {
-        ascending: true
-      })
-      .limit(100);
+    const { data: ranked, error: scoreError } =
+      await supabaseClient
+        .from("sigma_scores")
+        .select(
+          "user_id, result, wpm, score, accuracy, mistakes, words, created_at"
+        )
+        .order("score", { ascending: false })
+        .order("wpm", { ascending: false })
+        .order("created_at", { ascending: true })
+        .limit(100);
 
     if (scoreError) throw scoreError;
 
-    setText(
-      "recordCount",
-      String(ranked?.length || 0)
-    );
+    setText("recordCount", String(ranked?.length || 0));
 
-    if (tbody) {
-      tbody.replaceChildren();
-    }
+    if (tbody) tbody.replaceChildren();
 
     if (!ranked || !ranked.length) {
       if (tbody) {
@@ -2502,23 +2434,17 @@ async function loadLeaderboard() {
     }
 
     const userIds = [
-      ...new Set(
-        ranked
-          .map((row) => row.user_id)
-          .filter(Boolean)
-      )
+      ...new Set(ranked.map(row => row.user_id).filter(Boolean))
     ];
 
     let profiles = [];
 
     if (userIds.length) {
-      const {
-        data,
-        error: profileError
-      } = await supabaseClient
-        .from("sigma_profiles")
-        .select("user_id, display_name, avatar_url")
-        .in("user_id", userIds);
+      const { data, error: profileError } =
+        await supabaseClient
+          .from("sigma_profiles")
+          .select("user_id, display_name, avatar_url")
+          .in("user_id", userIds);
 
       if (profileError) throw profileError;
 
@@ -2526,7 +2452,7 @@ async function loadLeaderboard() {
     }
 
     const profileMap = new Map(
-      profiles.map((profile) => [
+      profiles.map(profile => [
         profile.user_id,
         {
           name: profile.display_name || "Player",
@@ -2547,49 +2473,34 @@ async function loadLeaderboard() {
         };
 
       const rankCell = document.createElement("td");
-
       rankCell.textContent = String(index + 1);
 
       const playerCell = document.createElement("td");
-
       const playerLayout = document.createElement("div");
 
-      playerLayout.style.cssText = `
-        display:flex;
-        align-items:center;
-        gap:10px;
-        min-width:130px;
-      `;
+      playerLayout.style.cssText =
+        "display:flex;align-items:center;gap:10px;min-width:130px;";
 
       playerLayout.appendChild(
-        createAvatar(
-          profile.name,
-          profile.avatar,
-          30
-        )
+        createAvatar(profile.name, profile.avatar, 30)
       );
 
       const playerName = document.createElement("span");
-
       playerName.textContent = profile.name;
 
       playerLayout.appendChild(playerName);
       playerCell.appendChild(playerLayout);
 
       const wpmCell = document.createElement("td");
-
       wpmCell.className = "wpm-cell";
       wpmCell.textContent = String(safeNumber(row.wpm));
 
       const scoreCell = document.createElement("td");
-
       scoreCell.className = "score-cell";
       scoreCell.textContent = String(safeNumber(row.score));
 
       const accuracyCell = document.createElement("td");
-
-      accuracyCell.textContent =
-        `${safeNumber(row.accuracy)}%`;
+      accuracyCell.textContent = `${safeNumber(row.accuracy)}%`;
 
       tr.append(
         rankCell,
@@ -2622,46 +2533,11 @@ async function loadLeaderboard() {
   }
 }
 
-
-/* ==========================================================
-   42. REFRESH LEADERBOARD
-   ========================================================== */
-
 on("refreshRecordsBtn", "click", loadLeaderboard);
 
 
 /* ==========================================================
-   43. IMAGE GUIDE INITIALIZATION
-   ========================================================== */
-
-function initializeImageGuide() {
-  prepareImageGuide();
-
-  const elements = getGuideElements();
-
-  if (elements.image) {
-    elements.image.addEventListener("load", () => {
-      if (state.started && !state.finished) {
-        updateKeyboardGuide();
-      }
-    });
-
-    elements.image.addEventListener("error", () => {
-      console.error(
-        "SIGMA KEY: Keyboard reference image could not be loaded. Check the image filename."
-      );
-
-      setText(
-        "keyboardGuideStatus",
-        "KEYBOARD IMAGE NOT FOUND"
-      );
-    });
-  }
-}
-
-
-/* ==========================================================
-   44. INITIALIZATION
+   39. APPLICATION INITIALIZATION
    ========================================================== */
 
 function initialize() {
@@ -2673,7 +2549,10 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  initializeImageGuide();
+  // Build the new keyboard instead of initializing image markers.
+  buildKeyboard();
+
+  observeKeyboardResize();
 
   prepareMission();
 
@@ -2688,7 +2567,7 @@ function initialize() {
 
 
 /* ==========================================================
-   45. START APPLICATION
+   40. START APPLICATION
    ========================================================== */
 
 if (document.readyState === "loading") {
