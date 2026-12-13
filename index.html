@@ -70,146 +70,50 @@
             <span class="muted">Awaiting mission initialization...</span>
           </div>
 
-          <!-- KEYBOARD & FINGER GUIDE -->
-          <section class="keyboard-guide" id="keyboardGuide" aria-label="Keyboard and finger placement guide">
+          <!-- SINGLE REFERENCE KEYBOARD & HAND GUIDE -->
+          <section class="keyboard-guide" id="keyboardGuide" aria-label="Touch typing keyboard and hand placement guide">
 
             <div class="keyboard-guide-header">
               <div>
                 <p class="eyebrow">// TOUCH TYPING SYSTEM</p>
-                <h2>KEYBOARD <span class="green">FINGER GUIDE</span></h2>
+                <h2>TOUCH TYPING <span class="green">HOME ROW FOCUS</span></h2>
               </div>
+
               <span class="keyboard-guide-status" id="keyboardGuideStatus">
                 WAITING FOR INPUT
               </span>
             </div>
 
             <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
-              Press START MISSION to activate the finger guide.
+              Press START MISSION to activate the live finger guide.
             </p>
 
-            <!-- HAND VISUALS -->
-            <div class="hands-guide" id="handsGuide">
+            <!-- REFERENCE KEYBOARD AND HAND IMAGE -->
+            <div class="reference-art-wrap" id="referenceArtWrap">
 
-              <div class="hand-unit left-hand" id="leftHand">
-                <div class="hand-label">LEFT HAND</div>
-                <div class="hand-visual">
-                  <div class="hand-palm"></div>
-                  <div class="hand-thumb"></div>
-                  <div class="hand-finger finger-pinky" data-finger="left-pinky"></div>
-                  <div class="hand-finger finger-ring" data-finger="left-ring"></div>
-                  <div class="hand-finger finger-middle" data-finger="left-middle"></div>
-                  <div class="hand-finger finger-index" data-finger="left-index"></div>
-                </div>
-                <div class="hand-caption">A S D F + SPACE</div>
-              </div>
+              <img
+                class="reference-keyboard-art"
+                src="keyboard-reference.webp"
+                alt="Futuristic keyboard with two illustrated hands in touch typing position"
+              >
 
-              <div class="hand-unit right-hand" id="rightHand">
-                <div class="hand-label">RIGHT HAND</div>
-                <div class="hand-visual">
-                  <div class="hand-palm"></div>
-                  <div class="hand-thumb"></div>
-                  <div class="hand-finger finger-index" data-finger="right-index"></div>
-                  <div class="hand-finger finger-middle" data-finger="right-middle"></div>
-                  <div class="hand-finger finger-ring" data-finger="right-ring"></div>
-                  <div class="hand-finger finger-pinky" data-finger="right-pinky"></div>
-                </div>
-                <div class="hand-caption">J K L ; + SPACE</div>
-              </div>
+              <!-- Dynamic next-key highlight -->
+              <span
+                class="reference-key-marker"
+                id="referenceKeyMarker"
+                aria-hidden="true">
+              </span>
+
+              <!-- Dynamic finger highlight -->
+              <span
+                class="reference-finger-marker"
+                id="referenceFingerMarker"
+                aria-hidden="true">
+              </span>
 
             </div>
 
-            <!-- KEYBOARD -->
-            <div class="keyboard-stage">
-              <div class="keyboard-frame">
-                <div class="keyboard-brand">
-                  <span>SIGMA KEY</span>
-                  <span>TACTILE CONTROL SYSTEM</span>
-                </div>
-
-                <div class="keyboard-layout" id="keyboardLayout">
-
-                  <div class="keyboard-row">
-                    <span class="key guide-key" data-key="`">`</span>
-                    <span class="key guide-key" data-key="1">1</span>
-                    <span class="key guide-key" data-key="2">2</span>
-                    <span class="key guide-key" data-key="3">3</span>
-                    <span class="key guide-key" data-key="4">4</span>
-                    <span class="key guide-key" data-key="5">5</span>
-                    <span class="key guide-key" data-key="6">6</span>
-                    <span class="key guide-key" data-key="7">7</span>
-                    <span class="key guide-key" data-key="8">8</span>
-                    <span class="key guide-key" data-key="9">9</span>
-                    <span class="key guide-key" data-key="0">0</span>
-                    <span class="key guide-key" data-key="-">-</span>
-                    <span class="key guide-key" data-key="=">=</span>
-                    <span class="key key-wide">BACKSPACE</span>
-                  </div>
-
-                  <div class="keyboard-row">
-                    <span class="key key-wide">TAB</span>
-                    <span class="key guide-key" data-key="q">Q</span>
-                    <span class="key guide-key" data-key="w">W</span>
-                    <span class="key guide-key" data-key="e">E</span>
-                    <span class="key guide-key" data-key="r">R</span>
-                    <span class="key guide-key" data-key="t">T</span>
-                    <span class="key guide-key" data-key="y">Y</span>
-                    <span class="key guide-key" data-key="u">U</span>
-                    <span class="key guide-key" data-key="i">I</span>
-                    <span class="key guide-key" data-key="o">O</span>
-                    <span class="key guide-key" data-key="p">P</span>
-                    <span class="key guide-key" data-key="[">[</span>
-                    <span class="key guide-key" data-key="]">]</span>
-                    <span class="key key-wide">\</span>
-                  </div>
-
-                  <div class="keyboard-row">
-                    <span class="key key-wide">CAPS</span>
-                    <span class="key guide-key" data-key="a">A</span>
-                    <span class="key guide-key" data-key="s">S</span>
-                    <span class="key guide-key" data-key="d">D</span>
-                    <span class="key guide-key home-key" data-key="f">F<span class="key-bump"></span></span>
-                    <span class="key guide-key" data-key="g">G</span>
-                    <span class="key guide-key" data-key="h">H</span>
-                    <span class="key guide-key home-key" data-key="j">J<span class="key-bump"></span></span>
-                    <span class="key guide-key" data-key="k">K</span>
-                    <span class="key guide-key" data-key="l">L</span>
-                    <span class="key guide-key" data-key=";">;</span>
-                    <span class="key guide-key" data-key="'">'</span>
-                    <span class="key key-wide">ENTER</span>
-                  </div>
-
-                  <div class="keyboard-row">
-                    <span class="key key-wide">SHIFT</span>
-                    <span class="key guide-key" data-key="z">Z</span>
-                    <span class="key guide-key" data-key="x">X</span>
-                    <span class="key guide-key" data-key="c">C</span>
-                    <span class="key guide-key" data-key="v">V</span>
-                    <span class="key guide-key" data-key="b">B</span>
-                    <span class="key guide-key" data-key="n">N</span>
-                    <span class="key guide-key" data-key="m">M</span>
-                    <span class="key guide-key" data-key=",">,</span>
-                    <span class="key guide-key" data-key=".">.</span>
-                    <span class="key guide-key" data-key="/">/</span>
-                    <span class="key key-wide">SHIFT</span>
-                  </div>
-
-                  <div class="keyboard-row space-row">
-                    <span class="key key-space guide-key" data-key=" ">SPACE</span>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
-            <!-- FINGER LEGEND -->
-            <div class="finger-legend">
-              <span><i class="legend-dot pinky"></i> LITTLE</span>
-              <span><i class="legend-dot ring"></i> RING</span>
-              <span><i class="legend-dot middle"></i> MIDDLE</span>
-              <span><i class="legend-dot index"></i> INDEX</span>
-              <span><i class="legend-dot thumb"></i> THUMB</span>
-            </div>
-
+            <!-- NEXT FINGER INFORMATION -->
             <div class="next-finger-display">
               <span class="next-finger-label">NEXT CHARACTER</span>
               <strong id="nextGuideCharacter">—</strong>
@@ -217,12 +121,19 @@
             </div>
 
           </section>
-          <!-- END KEYBOARD & FINGER GUIDE -->
+          <!-- END SINGLE KEYBOARD GUIDE -->
 
           <label class="sr-only" for="typingInput">Type the target text here</label>
-          <textarea id="typingInput" rows="2" spellcheck="false"
-            autocomplete="off" autocapitalize="off"
-            placeholder="Your typing input appears here..." disabled></textarea>
+
+          <textarea
+            id="typingInput"
+            rows="2"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder="Your typing input appears here..."
+            disabled>
+          </textarea>
 
           <div class="terminal-footer">
             <span>INPUT: <b id="inputStatus">LOCKED</b></span>
@@ -234,11 +145,13 @@
         <div class="result-overlay hidden" id="resultOverlay" aria-live="polite">
           <div class="result-word" id="resultWord">SUCCESS</div>
           <p id="resultMessage">MISSION COMPLETE</p>
+
           <div class="result-stats">
             <span>SPEED <b id="finalWpm">0 WPM</b></span>
             <span>SCORE <b id="finalScore">0</b></span>
             <span>MISTAKES <b id="finalMistakes">0</b></span>
           </div>
+
           <button class="btn btn-primary" id="overlayRetry">RUN NEW MISSION</button>
         </div>
       </div>
@@ -255,6 +168,7 @@
       </div>
     </section>
 
+    <!-- SETTINGS -->
     <section class="page" id="page-settings">
       <div class="section-heading">
         <div>
@@ -265,8 +179,13 @@
       </div>
 
       <div class="panel settings-panel">
+
         <div class="setting-row">
-          <div><h3>WORD COUNT</h3><p>Choose how many words to type.</p></div>
+          <div>
+            <h3>WORD COUNT</h3>
+            <p>Choose how many words to type.</p>
+          </div>
+
           <select id="wordCountSetting">
             <option value="20">20 WORDS</option>
             <option value="50" selected>50 WORDS</option>
@@ -276,13 +195,21 @@
             <option value="custom">CUSTOM</option>
           </select>
         </div>
+
         <div class="setting-row hidden" id="customWordsRow">
-          <div><h3>CUSTOM WORDS</h3><p>Enter a number between 1 and 5000.</p></div>
+          <div>
+            <h3>CUSTOM WORDS</h3>
+            <p>Enter a number between 1 and 5000.</p>
+          </div>
           <input id="customWords" type="number" min="1" max="5000" value="30">
         </div>
 
         <div class="setting-row">
-          <div><h3>TIME LIMIT</h3><p>How long should the mission last?</p></div>
+          <div>
+            <h3>TIME LIMIT</h3>
+            <p>How long should the mission last?</p>
+          </div>
+
           <select id="timeSetting">
             <option value="30">30 SECONDS</option>
             <option value="60" selected>60 SECONDS</option>
@@ -291,13 +218,21 @@
             <option value="custom">CUSTOM</option>
           </select>
         </div>
+
         <div class="setting-row hidden" id="customTimeRow">
-          <div><h3>CUSTOM TIME</h3><p>Enter 10 to 3600 seconds.</p></div>
+          <div>
+            <h3>CUSTOM TIME</h3>
+            <p>Enter 10 to 3600 seconds.</p>
+          </div>
           <input id="customTime" type="number" min="10" max="3600" value="90">
         </div>
 
         <div class="setting-row">
-          <div><h3>MISSION MODE</h3><p>Choose the kind of text to type.</p></div>
+          <div>
+            <h3>MISSION MODE</h3>
+            <p>Choose the kind of text to type.</p>
+          </div>
+
           <select id="modeSetting">
             <option value="words">ENGLISH WORDS</option>
             <option value="numbers">NUMBERS</option>
@@ -307,7 +242,11 @@
         </div>
 
         <div class="setting-row">
-          <div><h3>LETTER MATCHING</h3><p>Strict mode treats uppercase and lowercase as different.</p></div>
+          <div>
+            <h3>LETTER MATCHING</h3>
+            <p>Strict mode treats uppercase and lowercase as different.</p>
+          </div>
+
           <select id="caseSetting">
             <option value="strict">STRICT MATCH</option>
             <option value="ignore">IGNORE CASE</option>
@@ -319,6 +258,7 @@
       </div>
     </section>
 
+    <!-- RESULTS -->
     <section class="page" id="page-results">
       <div class="section-heading">
         <div>
@@ -327,20 +267,37 @@
           <p class="muted">Detailed reports from your completed missions on this device.</p>
         </div>
       </div>
+
       <div id="latestReport" class="panel report-panel">
         <p class="muted">No mission completed yet. Complete a mission to see your report.</p>
       </div>
+
       <div class="panel table-panel">
         <h2>LOCAL MISSION HISTORY</h2>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>DATE</th><th>RESULT</th><th>WORDS</th><th>WPM</th><th>ACCURACY</th><th>MISTAKES</th><th>SCORE</th></tr></thead>
-            <tbody id="historyBody"><tr><td colspan="7" class="muted">No records yet.</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>RESULT</th>
+                <th>WORDS</th>
+                <th>WPM</th>
+                <th>ACCURACY</th>
+                <th>MISTAKES</th>
+                <th>SCORE</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyBody">
+              <tr><td colspan="7" class="muted">No records yet.</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
     </section>
 
+    <!-- ALL RECORDS -->
     <section class="page" id="page-records">
       <div class="section-heading">
         <div>
@@ -348,25 +305,58 @@
           <h1>ALL <span class="green">RECORDS</span></h1>
           <p class="muted">Shared leaderboard ranked by highest score.</p>
         </div>
+
         <button class="btn btn-outline" id="refreshRecordsBtn">↻ REFRESH</button>
       </div>
+
       <div class="metrics leaderboard-metrics">
-        <div class="metric"><small>RANKED USERS</small><strong id="recordCount">0</strong></div>
-        <div class="metric"><small>YOUR BEST WPM</small><strong id="recordBestWpm">0 <span>WPM</span></strong></div>
-        <div class="metric"><small>YOUR BEST SCORE</small><strong id="recordBestScore">0</strong></div>
+        <div class="metric">
+          <small>RANKED USERS</small>
+          <strong id="recordCount">0</strong>
+        </div>
+
+        <div class="metric">
+          <small>YOUR BEST WPM</small>
+          <strong id="recordBestWpm">0 <span>WPM</span></strong>
+        </div>
+
+        <div class="metric">
+          <small>YOUR BEST SCORE</small>
+          <strong id="recordBestScore">0</strong>
+        </div>
       </div>
+
       <div class="panel table-panel">
-        <div class="table-title-row"><h2>TOP PLAYERS</h2><span class="green">TOP 100</span></div>
+        <div class="table-title-row">
+          <h2>TOP PLAYERS</h2>
+          <span class="green">TOP 100</span>
+        </div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th>RANK</th><th>PLAYER</th><th>SPEED (WPM)</th><th>SCORE</th><th>ACCURACY</th></tr></thead>
-            <tbody id="recordsBody"><tr><td colspan="5" class="muted">Connect Supabase to load the shared leaderboard.</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>PLAYER</th>
+                <th>SPEED (WPM)</th>
+                <th>SCORE</th>
+                <th>ACCURACY</th>
+              </tr>
+            </thead>
+
+            <tbody id="recordsBody">
+              <tr><td colspan="5" class="muted">Connect Supabase to load the shared leaderboard.</td></tr>
+            </tbody>
           </table>
         </div>
-        <p class="small muted records-note" id="recordsStatus">Shared records require sign-in and database setup.</p>
+
+        <p class="small muted records-note" id="recordsStatus">
+          Shared records require sign-in and database setup.
+        </p>
       </div>
     </section>
 
+    <!-- ONLINE -->
     <section class="page" id="page-online">
       <div class="section-heading">
         <div>
@@ -375,6 +365,7 @@
           <p class="muted">Prepare for a four-player typing competition.</p>
         </div>
       </div>
+
       <div class="panel online-panel">
         <div class="online-symbol">⌘</div>
         <h2>4-PLAYER COMPETITION</h2>
@@ -385,8 +376,10 @@
     </section>
   </main>
 
+  <!-- SEO CONTENT -->
   <section class="seo-section panel">
     <h2>ABOUT SIGMA KEY – ONLINE TYPING SPEED TEST</h2>
+
     <p>
       SIGMA KEY is a free online typing speed test and cyber
       typing practice platform. It helps users improve their
@@ -395,6 +388,7 @@
     </p>
 
     <h2>FEATURES OF SIGMA KEY</h2>
+
     <ul>
       <li>Online typing speed test with WPM tracking.</li>
       <li>Typing accuracy and mistake tracking.</li>
@@ -406,6 +400,7 @@
     </ul>
 
     <h2>HOW TO USE SIGMA KEY</h2>
+
     <p>
       Select your preferred typing settings, start a mission,
       and type the displayed text before the timer expires.
@@ -414,6 +409,7 @@
     </p>
 
     <h2>IMPROVE YOUR TYPING SKILLS</h2>
+
     <p>
       Practice regularly with SIGMA KEY to build keyboard
       confidence, improve typing accuracy and increase
@@ -421,33 +417,53 @@
     </p>
   </section>
 
-  <footer><span>SIGMA KEY</span> // TRAIN YOUR REFLEXES. MASTER THE KEYBOARD. <span class="green">[v2.0]</span></footer>
+  <footer>
+    <span>SIGMA KEY</span> // TRAIN YOUR REFLEXES. MASTER THE KEYBOARD.
+    <span class="green">[v2.0]</span>
+  </footer>
 
+  <!-- AUTHENTICATION MODAL -->
   <div class="modal-backdrop hidden" id="authModal">
     <div class="modal panel">
+
       <button class="modal-close" id="closeAuthBtn" aria-label="Close">×</button>
+
       <p class="eyebrow">// PLAYER IDENTITY</p>
       <h2 id="authTitle">SIGN <span class="green">IN</span></h2>
       <p class="muted small">Sign in to publish your results to All Records.</p>
+
       <form id="authForm">
         <label for="playerName" id="nameLabel">PLAYER NAME</label>
         <input id="playerName" type="text" maxlength="24" placeholder="Your display name">
+
         <label for="authEmail">EMAIL</label>
         <input id="authEmail" type="email" required placeholder="you@example.com">
+
         <label for="authPassword">PASSWORD</label>
         <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters">
-        <button class="btn btn-primary full-width" id="authSubmitBtn" type="submit">SIGN IN</button>
+
+        <button class="btn btn-primary full-width" id="authSubmitBtn" type="submit">
+          SIGN IN
+        </button>
       </form>
+
       <button type="button" id="googleSignInBtn" class="btn btn-outline full-width">
         Sign in with Google
       </button>
-      <button class="text-button" id="authModeBtn">Need an account? Create one</button>
+
+      <button class="text-button" id="authModeBtn">
+        Need an account? Create one
+      </button>
+
       <p class="form-message" id="authMessage"></p>
-      <button class="btn btn-outline full-width hidden" id="signOutBtn">SIGN OUT</button>
+
+      <button class="btn btn-outline full-width hidden" id="signOutBtn">
+        SIGN OUT
+      </button>
+
     </div>
   </div>
 
   <script src="script.js"></script>
 </body>
 </html>
-
