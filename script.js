@@ -3,23 +3,30 @@
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
-   FEATURES:
+   ANIMATED KEYBOARD SYSTEM:
+   + Dynamic Cyber Keyboard
+   + Arena + Learning Keyboard Support
+   + Individual SVG Finger Animation
+   + Correct Finger Detection
+   + Live Key Highlight / Press Animation
+   + Spacebar / Thumb Support
+
+   GAME FEATURES:
    + Unlimited Typing Errors
    + Wrong Character Blocking
    + Error Highlight After Correction
    + Instant Mission Results
    + Words / Numbers / Symbols / Mixed Modes
    + Custom Word Count and Timer
-   + Reference Keyboard Image
-   + Live Key and Finger Guide
-   + Smaller Centered Keyboard
    + Local Mission History
-   + Supabase Authentication
+
+   SUPABASE:
+   + Authentication
    + Google Sign In
    + Persistent Player Profiles
    + Google Profile Avatars
    + Shared Top 100 Leaderboard
-   + Correct SUCCESS / FAILED Score Records
+   + Correct SUCCESS / FAILED Records
    ========================================================== */
 
 
@@ -65,15 +72,39 @@ const WORDS = [
 const SYMBOLS = [
   "!", "@", "#", "$", "%", "^", "&", "*", "(", ")",
   "_", "-", "+", "=", "[", "]", "{", "}", ";", ":",
-  ",", ".", "?", "/", "\\"
+  ",", ".", "?", "/", "\\", "'", '"', "|", "<", ">"
 ];
 
 
 /* ==========================================================
-   3. HELPER
+   3. HELPERS
    ========================================================== */
 
 const $ = (id) => document.getElementById(id);
+
+function on(id, event, callback) {
+  const element = $(id);
+
+  if (element) {
+    element.addEventListener(event, callback);
+  }
+}
+
+function setText(id, value) {
+  const element = $(id);
+
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+function setHTML(id, value) {
+  const element = $(id);
+
+  if (element) {
+    element.innerHTML = value;
+  }
+}
 
 
 /* ==========================================================
@@ -238,6 +269,8 @@ function createAvatar(name, url, size = 32) {
 
   const ctx = canvas.getContext("2d");
 
+  if (!ctx) return;
+
   let width = 0;
   let height = 0;
   let columns = 0;
@@ -304,11 +337,12 @@ function createAvatar(name, url, size = 32) {
 
 
 /* ==========================================================
-   8. REFERENCE KEYBOARD — LIVE GUIDE
+   8. KEYBOARD LAYOUT
    ========================================================== */
 
 const KEYBOARD_ROWS = [
   [
+    ["`", "left-pinky"],
     ["1", "left-pinky"],
     ["2", "left-ring"],
     ["3", "left-middle"],
@@ -320,10 +354,12 @@ const KEYBOARD_ROWS = [
     ["9", "right-ring"],
     ["0", "right-pinky"],
     ["-", "right-pinky"],
-    ["=", "right-pinky"]
+    ["=", "right-pinky"],
+    ["Backspace", "right-pinky"]
   ],
 
   [
+    ["Tab", "left-pinky"],
     ["q", "left-pinky"],
     ["w", "left-ring"],
     ["e", "left-middle"],
@@ -340,6 +376,7 @@ const KEYBOARD_ROWS = [
   ],
 
   [
+    ["Caps", "left-pinky"],
     ["a", "left-pinky"],
     ["s", "left-ring"],
     ["d", "left-middle"],
@@ -350,10 +387,12 @@ const KEYBOARD_ROWS = [
     ["k", "right-middle"],
     ["l", "right-ring"],
     [";", "right-pinky"],
-    ["'", "right-pinky"]
+    ["'", "right-pinky"],
+    ["Enter", "right-pinky"]
   ],
 
   [
+    ["Shift", "left-pinky"],
     ["z", "left-pinky"],
     ["x", "left-ring"],
     ["c", "left-middle"],
@@ -363,21 +402,38 @@ const KEYBOARD_ROWS = [
     ["m", "right-index"],
     [",", "right-middle"],
     [".", "right-ring"],
-    ["/", "right-pinky"]
+    ["/", "right-pinky"],
+    ["Shift", "right-pinky"]
+  ],
+
+  [
+    ["Ctrl", "left-pinky"],
+    ["Win", "left-pinky"],
+    ["Alt", "left-thumb"],
+    ["SPACE", "thumbs"],
+    ["Alt", "right-thumb"],
+    ["Menu", "right-pinky"],
+    ["Ctrl", "right-pinky"]
   ]
 ];
+
 
 const FINGER_INFO = [
   { id: "left-pinky", label: "LEFT PINKY" },
   { id: "left-ring", label: "LEFT RING" },
   { id: "left-middle", label: "LEFT MIDDLE" },
   { id: "left-index", label: "LEFT INDEX" },
+  { id: "left-thumb", label: "LEFT THUMB" },
+
   { id: "right-index", label: "RIGHT INDEX" },
   { id: "right-middle", label: "RIGHT MIDDLE" },
   { id: "right-ring", label: "RIGHT RING" },
   { id: "right-pinky", label: "RIGHT PINKY" },
+  { id: "right-thumb", label: "RIGHT THUMB" },
+
   { id: "thumbs", label: "THUMBS" }
 ];
+
 
 const SHIFTED_KEYS = {
   "!": "1",
@@ -390,94 +446,26 @@ const SHIFTED_KEYS = {
   "*": "8",
   "(": "9",
   ")": "0",
+
   "_": "-",
   "+": "=",
+
   "{": "[",
   "}": "]",
+
   ":": ";",
   '"': "'",
+
   "<": ",",
   ">": ".",
   "?": "/",
+
   "|": "\\"
 };
 
 
 /* ==========================================================
-   9. KEYBOARD IMAGE POSITIONS
-   ========================================================== */
-
-const KEY_IMAGE_POSITIONS = {
-  "1": [23, 37],
-  "2": [28, 37],
-  "3": [33, 37],
-  "4": [37.5, 37],
-  "5": [42, 37],
-  "6": [47, 37],
-  "7": [51.5, 37],
-  "8": [56, 37],
-  "9": [61, 37],
-  "0": [66, 37],
-  "-": [71, 37],
-  "=": [76, 37],
-
-  "q": [26, 46],
-  "w": [30.5, 46],
-  "e": [35, 46],
-  "r": [40, 46],
-  "t": [44.5, 46],
-  "y": [49, 46],
-  "u": [53.5, 46],
-  "i": [58, 46],
-  "o": [63, 46],
-  "p": [67.5, 46],
-  "[": [72, 46],
-  "]": [76.5, 46],
-  "\\": [81, 46],
-
-  "a": [27, 55],
-  "s": [31.5, 55],
-  "d": [36, 55],
-  "f": [40.5, 55],
-  "g": [45, 55],
-  "h": [49.5, 55],
-  "j": [54, 55],
-  "k": [58.5, 55],
-  "l": [63, 55],
-  ";": [67.5, 55],
-  "'": [72, 55],
-
-  "z": [30, 64],
-  "x": [35, 64],
-  "c": [40, 64],
-  "v": [44.5, 64],
-  "b": [49, 64],
-  "n": [53.5, 64],
-  "m": [58, 64],
-  ",": [63, 64],
-  ".": [67.5, 64],
-  "/": [72, 64],
-
-  "space": [50, 74]
-};
-
-const FINGER_IMAGE_POSITIONS = {
-  "left-pinky": [29, 34],
-  "left-ring": [34, 31],
-  "left-middle": [39, 29],
-  "left-index": [44, 31],
-
-  "right-index": [55, 31],
-  "right-middle": [60, 29],
-  "right-ring": [65, 31],
-  "right-pinky": [70, 34],
-
-  "thumbs": [50, 47]
-};
-
-
-/* ==========================================================
-   10. KEYBOARD GUIDE HELPERS
+   9. KEY / FINGER DETECTION
    ========================================================== */
 
 function getKeyboardKey(character) {
@@ -490,14 +478,17 @@ function getKeyboardKey(character) {
   return String(character || "").toLowerCase();
 }
 
+
 function getCharacterFinger(character) {
-  if (character === " ") return "thumbs";
+  if (character === " ") {
+    return "thumbs";
+  }
 
   const key = getKeyboardKey(character);
 
   for (const row of KEYBOARD_ROWS) {
     const found = row.find(
-      (item) => item[0] === key
+      (item) => item[0].toLowerCase() === key
     );
 
     if (found) return found[1];
@@ -507,154 +498,316 @@ function getCharacterFinger(character) {
 }
 
 
+function getFingerLabel(fingerName) {
+  return (
+    FINGER_INFO.find(
+      (item) => item.id === fingerName
+    )?.label || "ASSIGNED FINGER"
+  );
+}
+
+
 /* ==========================================================
-   11. REFERENCE KEYBOARD STYLES
+   10. KEYBOARD GENERATION
    ========================================================== */
 
-function injectReferenceGuideStyles() {
-  if ($("sigmaReferenceGuideStyles")) return;
+function getKeyClass(label) {
+  const classes = [];
 
-  const style = document.createElement("style");
-
-  style.id = "sigmaReferenceGuideStyles";
-
-  style.textContent = `
-    #referenceArtWrap {
-      position:relative;
-      width:100%;
-      max-width:780px;
-      margin:0 auto;
-      overflow:hidden;
-      isolation:isolate;
-      line-height:0;
-    }
-
-    #referenceArtWrap .reference-keyboard-art {
-      display:block;
-      width:100%;
-      height:auto;
-      max-width:100%;
-      object-fit:contain;
-      user-select:none;
-      -webkit-user-drag:none;
-    }
-
-    #referenceKeyMarker,
-    #referenceFingerMarker {
-      position:absolute;
-      display:none;
-      pointer-events:none;
-      z-index:5;
-      transform:translate(-50%,-50%);
-      transition:
-        left .13s ease,
-        top .13s ease,
-        opacity .13s ease,
-        width .13s ease,
-        height .13s ease;
-    }
-
-    #referenceKeyMarker {
-      width:4.1%;
-      height:6.2%;
-      min-width:15px;
-      min-height:12px;
-      border:2px solid #fff0a7;
-      border-radius:7px;
-      background:rgba(255,196,69,.25);
-      box-shadow:
-        0 0 8px #ffc34b,
-        0 0 17px rgba(255,195,75,.85),
-        inset 0 0 10px rgba(255,220,130,.45);
-      animation:sigmaKeyPulse .8s ease-in-out infinite alternate;
-    }
-
-    #referenceFingerMarker {
-      width:3.2%;
-      aspect-ratio:1;
-      border:2px solid #aaffcf;
-      border-radius:50%;
-      background:rgba(49,255,136,.2);
-      box-shadow:
-        0 0 8px #31ff88,
-        0 0 18px rgba(49,255,136,.9),
-        inset 0 0 9px rgba(49,255,136,.45);
-      animation:sigmaFingerPulse .75s ease-in-out infinite alternate;
-    }
-
-    #referenceFingerMarker::after {
-      content:"";
-      position:absolute;
-      inset:25%;
-      border-radius:50%;
-      background:#baffd2;
-      box-shadow:0 0 9px #31ff88;
-    }
-
-    @keyframes sigmaKeyPulse {
-      from {
-        opacity:.72;
-        box-shadow:
-          0 0 6px #ffc34b,
-          0 0 12px rgba(255,195,75,.6);
-      }
-
-      to {
-        opacity:1;
-        box-shadow:
-          0 0 12px #ffc34b,
-          0 0 25px rgba(255,195,75,1);
-      }
-    }
-
-    @keyframes sigmaFingerPulse {
-      from {
-        transform:translate(-50%,-50%) scale(.88);
-      }
-
-      to {
-        transform:translate(-50%,-50%) scale(1.12);
-      }
-    }
-
-    @media(max-width:600px) {
-      #referenceArtWrap {
-        max-width:100%;
-      }
-
-      #referenceKeyMarker {
-        border-width:1px;
-        border-radius:4px;
-        min-width:9px;
-        min-height:8px;
-      }
-
-      #referenceFingerMarker {
-        border-width:1px;
-        min-width:9px;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-}
-
-function setGuideMarkerPosition(marker, position) {
-  if (!marker || !position) return;
-
-  marker.style.left = `${position[0]}%`;
-  marker.style.top = `${position[1]}%`;
-}
-
-function hideReferenceMarkers() {
-  const keyMarker = $("referenceKeyMarker");
-  const fingerMarker = $("referenceFingerMarker");
-
-  if (keyMarker) keyMarker.style.display = "none";
-
-  if (fingerMarker) {
-    fingerMarker.style.display = "none";
+  if (label === "SPACE") {
+    classes.push("spacebar");
   }
+
+  if ([
+    "Backspace",
+    "Tab",
+    "Caps",
+    "Enter",
+    "Shift",
+    "Ctrl",
+    "Win",
+    "Alt",
+    "Menu"
+  ].includes(label)) {
+    classes.push("special-key");
+  }
+
+  if (label === "Backspace") {
+    classes.push("backspace-key");
+  }
+
+  if (label === "Enter") {
+    classes.push("enter-key");
+  }
+
+  if (label === "Shift") {
+    classes.push("shift-key");
+  }
+
+  return classes.join(" ");
+}
+
+
+function createKeyboardKey(label, finger) {
+  const key = document.createElement("div");
+
+  key.className = "cyber-key";
+
+  const normalizedKey =
+    label === "SPACE"
+      ? "space"
+      : label.toLowerCase();
+
+  key.dataset.key = normalizedKey;
+  key.dataset.finger = finger;
+
+  const classes = getKeyClass(label);
+
+  if (classes) {
+    key.className += ` ${classes}`;
+  }
+
+  const keyLabel = document.createElement("span");
+
+  keyLabel.className = "key-label";
+
+  keyLabel.textContent = label;
+
+  key.appendChild(keyLabel);
+
+  return key;
+}
+
+
+function buildKeyboard(container) {
+  if (!container) return;
+
+  container.replaceChildren();
+
+  KEYBOARD_ROWS.forEach((rowData, rowIndex) => {
+    const row = document.createElement("div");
+
+    row.className = `keyboard-row keyboard-row-${rowIndex + 1}`;
+
+    rowData.forEach(([label, finger]) => {
+      row.appendChild(
+        createKeyboardKey(label, finger)
+      );
+    });
+
+    container.appendChild(row);
+  });
+}
+
+
+function initializeAnimatedKeyboards() {
+  document.querySelectorAll("[data-keyboard]").forEach(
+    (keyboard) => {
+      buildKeyboard(keyboard);
+    }
+  );
+}
+
+
+/* ==========================================================
+   11. ANIMATED HANDS AND KEYBOARD
+   ========================================================== */
+
+function getTypingScenes() {
+  return [
+    ...document.querySelectorAll("[data-typing-scene]")
+  ];
+}
+
+
+function clearSceneAnimation(scene) {
+  if (!scene) return;
+
+  scene.querySelectorAll(
+    ".cyber-key"
+  ).forEach((key) => {
+    key.classList.remove(
+      "key-active",
+      "key-pressed"
+    );
+  });
+
+  scene.querySelectorAll(
+    "[data-finger]"
+  ).forEach((finger) => {
+    finger.classList.remove(
+      "finger-active",
+      "finger-reaching",
+      "finger-pressing"
+    );
+  });
+}
+
+
+function clearAllKeyboardAnimations() {
+  getTypingScenes().forEach((scene) => {
+    clearSceneAnimation(scene);
+  });
+}
+
+
+function activateScene(scene, character) {
+  if (!scene) return;
+
+  clearSceneAnimation(scene);
+
+  if (character === undefined || character === null) {
+    return;
+  }
+
+  const keyName = getKeyboardKey(character);
+
+  const fingerName = getCharacterFinger(character);
+
+  if (!fingerName) return;
+
+  const keyboard = scene.querySelector("[data-keyboard]");
+
+  if (keyboard) {
+    const key = [
+      ...keyboard.querySelectorAll("[data-key]")
+    ].find((item) => {
+      return item.dataset.key === keyName;
+    });
+
+    if (key) {
+      key.classList.add("key-active");
+    }
+  }
+
+  const finger = scene.querySelector(
+    `[data-finger="${fingerName}"]`
+  );
+
+  if (finger) {
+    finger.classList.add(
+      "finger-active",
+      "finger-reaching"
+    );
+  }
+
+  const status = scene.querySelector(
+    "#learningVisualStatus, .learning-visual-status"
+  );
+
+  if (status) {
+    status.textContent =
+      `${getFingerLabel(fingerName)} // ${keyName.toUpperCase()}`;
+  }
+}
+
+
+function pressSceneKey(character) {
+  const keyName = getKeyboardKey(character);
+
+  const fingerName = getCharacterFinger(character);
+
+  getTypingScenes().forEach((scene) => {
+    const keyboard = scene.querySelector("[data-keyboard]");
+
+    if (keyboard) {
+      const key = [
+        ...keyboard.querySelectorAll("[data-key]")
+      ].find((item) => {
+        return item.dataset.key === keyName;
+      });
+
+      if (key) {
+        key.classList.add("key-pressed");
+
+        window.setTimeout(() => {
+          key.classList.remove("key-pressed");
+        }, 160);
+      }
+    }
+
+    if (fingerName) {
+      const finger = scene.querySelector(
+        `[data-finger="${fingerName}"]`
+      );
+
+      if (finger) {
+        finger.classList.add("finger-pressing");
+
+        window.setTimeout(() => {
+          finger.classList.remove("finger-pressing");
+        }, 180);
+      }
+    }
+  });
+}
+
+
+function updateAnimatedKeyboard(character) {
+  const scenes = getTypingScenes();
+
+  if (!scenes.length) return;
+
+  if (
+    character === undefined ||
+    character === null ||
+    !state.started ||
+    state.finished
+  ) {
+    clearAllKeyboardAnimations();
+    return;
+  }
+
+  scenes.forEach((scene) => {
+    activateScene(scene, character);
+  });
+
+  updateGuideText(character);
+}
+
+
+function updateGuideText(character) {
+  const keyName = getKeyboardKey(character);
+
+  const fingerName = getCharacterFinger(character);
+
+  const readableKey =
+    character === " "
+      ? "SPACE"
+      : character.toUpperCase();
+
+  const readableFinger =
+    getFingerLabel(fingerName);
+
+  setText(
+    "keyboardGuideStatus",
+    "LIVE FINGER GUIDE ACTIVE"
+  );
+
+  setText(
+    "keyboardGuideInstruction",
+    `NEXT KEY: ${readableKey} // USE: ${readableFinger}`
+  );
+
+  setText(
+    "nextGuideCharacter",
+    readableKey
+  );
+
+  setText(
+    "nextGuideFinger",
+    readableFinger
+  );
+
+  setText(
+    "nextCharacter",
+    readableKey
+  );
+
+  setText(
+    "nextFinger",
+    readableFinger
+  );
 }
 
 
@@ -663,55 +816,36 @@ function hideReferenceMarkers() {
    ========================================================== */
 
 function updateKeyboardGuide() {
-  const wrap = $("referenceArtWrap");
-
-  if (!wrap) return;
-
-  injectReferenceGuideStyles();
-
-  const status = $("keyboardGuideStatus");
-  const instruction = $("keyboardGuideInstruction");
-
-  const characterDisplay = $("nextGuideCharacter");
-  const fingerDisplay = $("nextGuideFinger");
-
   if (!state.started || state.finished) {
-    hideReferenceMarkers();
+    clearAllKeyboardAnimations();
 
     if (state.finished) {
-      if (status) {
-        status.textContent = "MISSION FINISHED";
-      }
+      setText(
+        "keyboardGuideStatus",
+        "MISSION FINISHED"
+      );
 
-      if (instruction) {
-        instruction.textContent =
-          "Mission completed. Start a new mission to activate the live finger guide.";
-      }
+      setText(
+        "keyboardGuideInstruction",
+        "Mission completed. Start a new mission to activate the live finger guide."
+      );
 
-      if (characterDisplay) {
-        characterDisplay.textContent = "✓";
-      }
+      setText("nextGuideCharacter", "✓");
+      setText("nextGuideFinger", "Mission finished");
 
-      if (fingerDisplay) {
-        fingerDisplay.textContent = "Mission finished";
-      }
     } else {
-      if (status) {
-        status.textContent = "WAITING FOR INPUT";
-      }
+      setText(
+        "keyboardGuideStatus",
+        "WAITING FOR INPUT"
+      );
 
-      if (instruction) {
-        instruction.textContent =
-          "Press START MISSION to activate the live finger guide.";
-      }
+      setText(
+        "keyboardGuideInstruction",
+        "Press START MISSION to activate the live finger guide."
+      );
 
-      if (characterDisplay) {
-        characterDisplay.textContent = "—";
-      }
-
-      if (fingerDisplay) {
-        fingerDisplay.textContent = "Waiting for mission...";
-      }
+      setText("nextGuideCharacter", "—");
+      setText("nextGuideFinger", "Waiting for mission...");
     }
 
     return;
@@ -719,64 +853,15 @@ function updateKeyboardGuide() {
 
   const typed = getTyped();
 
-  const nextCharacter = state.target[typed.length];
+  const nextCharacter =
+    state.target[typed.length];
 
   if (nextCharacter === undefined) {
-    hideReferenceMarkers();
+    clearAllKeyboardAnimations();
     return;
   }
 
-  const keyName = getKeyboardKey(nextCharacter);
-  const fingerName = getCharacterFinger(nextCharacter);
-
-  const keyPosition = KEY_IMAGE_POSITIONS[keyName];
-  const fingerPosition = FINGER_IMAGE_POSITIONS[fingerName];
-
-  const keyMarker = $("referenceKeyMarker");
-  const fingerMarker = $("referenceFingerMarker");
-
-  if (keyMarker && keyPosition) {
-    setGuideMarkerPosition(keyMarker, keyPosition);
-    keyMarker.style.display = "block";
-  } else if (keyMarker) {
-    keyMarker.style.display = "none";
-  }
-
-  if (fingerMarker && fingerPosition) {
-    setGuideMarkerPosition(fingerMarker, fingerPosition);
-    fingerMarker.style.display = "block";
-  } else if (fingerMarker) {
-    fingerMarker.style.display = "none";
-  }
-
-  const readableKey = nextCharacter === " "
-    ? "SPACE"
-    : nextCharacter.toUpperCase();
-
-  const readableFinger =
-    FINGER_INFO.find(
-      (item) => item.id === fingerName
-    )?.label || "ASSIGNED FINGER";
-
-  if (status) {
-    status.textContent = "LIVE FINGER GUIDE ACTIVE";
-  }
-
-  if (instruction) {
-    instruction.textContent =
-      `NEXT KEY: ${readableKey}  //  USE: ${readableFinger}`;
-  }
-
-  if (characterDisplay) {
-    characterDisplay.textContent =
-      nextCharacter === " "
-        ? "SPACE"
-        : nextCharacter.toUpperCase();
-  }
-
-  if (fingerDisplay) {
-    fingerDisplay.textContent = readableFinger;
-  }
+  updateAnimatedKeyboard(nextCharacter);
 }
 
 
@@ -806,7 +891,12 @@ function switchPage(pageName) {
   if (pageName === "records") {
     loadLeaderboard();
   }
+
+  if (pageName === "learn") {
+    updateLearningScene();
+  }
 }
+
 
 document.querySelectorAll("[data-page]").forEach((button) => {
   button.addEventListener("click", (event) => {
@@ -822,68 +912,88 @@ document.querySelectorAll("[data-page]").forEach((button) => {
    ========================================================== */
 
 function selectedWordCount() {
-  const choice = $("wordCountSetting").value;
+  const setting = $("wordCountSetting");
+
+  if (!setting) return state.words;
+
+  const choice = setting.value;
 
   if (choice === "custom") {
-    const custom = Number($("customWords").value);
+    const custom = Number(
+      $("customWords")?.value
+    );
 
     return Math.max(
       1,
       Math.min(
         5000,
-        Number.isFinite(custom)
+        Number.isFinite(custom) && custom > 0
           ? Math.floor(custom)
           : 20
       )
     );
   }
 
-  return Number(choice);
+  return Number(choice) || 50;
 }
 
+
 function selectedTime() {
-  const choice = $("timeSetting").value;
+  const setting = $("timeSetting");
+
+  if (!setting) return state.seconds;
+
+  const choice = setting.value;
 
   if (choice === "custom") {
-    const custom = Number($("customTime").value);
+    const custom = Number(
+      $("customTime")?.value
+    );
 
     return Math.max(
       10,
       Math.min(
         3600,
-        Number.isFinite(custom)
+        Number.isFinite(custom) && custom > 0
           ? Math.floor(custom)
           : 60
       )
     );
   }
 
-  return Number(choice);
+  return Number(choice) || 60;
 }
 
-$("wordCountSetting").addEventListener("change", () => {
-  $("customWordsRow").classList.toggle(
+
+on("wordCountSetting", "change", () => {
+  $("customWordsRow")?.classList.toggle(
     "hidden",
     $("wordCountSetting").value !== "custom"
   );
 });
 
-$("timeSetting").addEventListener("change", () => {
-  $("customTimeRow").classList.toggle(
+
+on("timeSetting", "change", () => {
+  $("customTimeRow")?.classList.toggle(
     "hidden",
     $("timeSetting").value !== "custom"
   );
 });
 
-$("saveSettingsBtn").addEventListener("click", () => {
+
+on("saveSettingsBtn", "click", () => {
   state.words = selectedWordCount();
+
   state.seconds = selectedTime();
 
-  state.mode = $("modeSetting").value;
-  state.caseMode = $("caseSetting").value;
+  state.mode = $("modeSetting")?.value || "words";
 
-  $("settingsMessage").textContent =
-    `Settings saved: ${state.words} words / ${state.seconds} seconds.`;
+  state.caseMode = $("caseSetting")?.value || "strict";
+
+  setText(
+    "settingsMessage",
+    `Settings saved: ${state.words} words / ${state.seconds} seconds.`
+  );
 
   if (!state.started) {
     prepareMission();
@@ -903,6 +1013,7 @@ function randomItem(array) {
   ];
 }
 
+
 function randomNumberToken() {
   const length = 2 + Math.floor(Math.random() * 6);
 
@@ -915,6 +1026,7 @@ function randomNumberToken() {
   return output;
 }
 
+
 function randomSymbolToken() {
   let output = "";
 
@@ -926,6 +1038,7 @@ function randomSymbolToken() {
 
   return output;
 }
+
 
 function makeToken() {
   if (state.mode === "numbers") {
@@ -948,6 +1061,7 @@ function makeToken() {
 
   return randomItem(WORDS);
 }
+
 
 function makeTarget() {
   return Array.from(
@@ -980,41 +1094,60 @@ function prepareMission() {
   state.pendingErrorPositions.clear();
   state.errorPositions.clear();
 
-  $("typingInput").value = "";
-  $("typingInput").disabled = true;
+  const input = $("typingInput");
 
-  $("inputStatus").textContent = "LOCKED";
+  if (input) {
+    input.value = "";
+    input.disabled = true;
+  }
 
-  $("missionHint").textContent =
-    "Press START MISSION to begin.";
+  setText("inputStatus", "LOCKED");
 
-  $("timeLeft").innerHTML =
-    `${state.seconds}<span>s</span>`;
+  setText(
+    "missionHint",
+    "Press START MISSION to begin."
+  );
 
-  $("wpm").innerHTML =
-    `0 <span>WPM</span>`;
+  setHTML(
+    "timeLeft",
+    `${state.seconds}<span>s</span>`
+  );
 
-  $("accuracy").innerHTML =
-    `100<span>%</span>`;
+  setHTML(
+    "wpm",
+    `0 <span>WPM</span>`
+  );
 
-  $("mistakes").innerHTML =
-    `0 <span>ERRORS</span>`;
+  setHTML(
+    "accuracy",
+    `100<span>%</span>`
+  );
 
-  $("charCount").textContent = "0";
+  setHTML(
+    "mistakes",
+    `0 <span>ERRORS</span>`
+  );
 
-  $("wordCount").textContent =
-    `0 / ${state.words}`;
+  setText("charCount", "0");
 
-  $("resultOverlay").classList.add("hidden");
+  setText(
+    "wordCount",
+    `0 / ${state.words}`
+  );
 
-  $("resultOverlay").classList.remove("failed");
+  $("resultOverlay")?.classList.add("hidden");
 
-  $("startBtn").disabled = false;
+  $("resultOverlay")?.classList.remove("failed");
 
-  $("startBtn").textContent =
-    "▶ START MISSION";
+  const startButton = $("startBtn");
+
+  if (startButton) {
+    startButton.disabled = false;
+    startButton.textContent = "▶ START MISSION";
+  }
 
   renderTarget("");
+
   updateKeyboardGuide();
 }
 
@@ -1024,6 +1157,10 @@ function prepareMission() {
    ========================================================== */
 
 function renderTarget(typedText) {
+  const targetElement = $("targetText");
+
+  if (!targetElement) return;
+
   const fragment = document.createDocumentFragment();
 
   for (let i = 0; i < state.target.length; i++) {
@@ -1037,6 +1174,7 @@ function renderTarget(typedText) {
       } else {
         span.className = "typed-correct";
       }
+
     } else if (
       i === typedText.length &&
       state.started &&
@@ -1048,7 +1186,7 @@ function renderTarget(typedText) {
     fragment.appendChild(span);
   }
 
-  $("targetText").replaceChildren(fragment);
+  targetElement.replaceChildren(fragment);
 
   updateKeyboardGuide();
 }
@@ -1062,29 +1200,39 @@ function startMission() {
   if (state.started && !state.finished) return;
 
   state.words = selectedWordCount();
+
   state.seconds = selectedTime();
 
-  state.mode = $("modeSetting").value;
-  state.caseMode = $("caseSetting").value;
+  state.mode = $("modeSetting")?.value || "words";
+
+  state.caseMode = $("caseSetting")?.value || "strict";
 
   prepareMission();
 
   state.started = true;
+
   state.startTime = Date.now();
 
-  $("typingInput").disabled = false;
+  const input = $("typingInput");
 
-  $("typingInput").focus();
+  if (input) {
+    input.disabled = false;
+    input.focus();
+  }
 
-  $("inputStatus").textContent = "ACTIVE";
+  setText("inputStatus", "ACTIVE");
 
-  $("missionHint").textContent =
-    "MISSION ACTIVE // Type the target exactly.";
+  setText(
+    "missionHint",
+    "MISSION ACTIVE // Type the target exactly."
+  );
 
-  $("startBtn").disabled = true;
+  const startButton = $("startBtn");
 
-  $("startBtn").textContent =
-    "MISSION RUNNING";
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.textContent = "MISSION RUNNING";
+  }
 
   state.timerId = window.setInterval(
     updateTimer,
@@ -1092,6 +1240,8 @@ function startMission() {
   );
 
   renderTarget("");
+
+  updateLearningScene();
 }
 
 
@@ -1107,6 +1257,7 @@ function stopTimer() {
   }
 }
 
+
 function elapsedSeconds() {
   if (!state.startTime) return 0;
 
@@ -1120,15 +1271,18 @@ function elapsedSeconds() {
   );
 }
 
+
 function getTyped() {
-  return $("typingInput").value;
+  return $("typingInput")?.value || "";
 }
+
 
 function compareChars(a, b) {
   return state.caseMode === "ignore"
     ? a.toLowerCase() === b.toLowerCase()
     : a === b;
 }
+
 
 function isTargetComplete(typed) {
   if (typed.length !== state.target.length) {
@@ -1139,6 +1293,7 @@ function isTargetComplete(typed) {
     ? typed.toLowerCase() === state.target.toLowerCase()
     : typed === state.target;
 }
+
 
 function countCorrectChars(typed) {
   let correct = 0;
@@ -1156,6 +1311,7 @@ function countCorrectChars(typed) {
   return correct;
 }
 
+
 function getWpm() {
   const correct = countCorrectChars(getTyped());
 
@@ -1164,6 +1320,7 @@ function getWpm() {
     (elapsedSeconds() / 60)
   );
 }
+
 
 function getAccuracy() {
   if (state.totalKeys === 0) return 100;
@@ -1178,6 +1335,7 @@ function getAccuracy() {
     )
   );
 }
+
 
 function getScore(wpm, accuracy, won) {
   const base = Math.round(wpm * accuracy);
@@ -1203,8 +1361,10 @@ function updateTimer() {
     state.seconds - elapsed
   );
 
-  $("timeLeft").innerHTML =
-    `${Math.ceil(remaining)}<span>s</span>`;
+  setHTML(
+    "timeLeft",
+    `${Math.ceil(remaining)}<span>s</span>`
+  );
 
   updateLiveStats();
 
@@ -1229,26 +1389,37 @@ function updateLiveStats() {
   const typed = getTyped();
 
   const wpm = getWpm();
+
   const accuracy = getAccuracy();
 
   const completedWords = typed.trim()
     ? typed.trim().split(/\s+/).length
     : 0;
 
-  $("wpm").innerHTML =
-    `${wpm} <span>WPM</span>`;
+  setHTML(
+    "wpm",
+    `${wpm} <span>WPM</span>`
+  );
 
-  $("accuracy").innerHTML =
-    `${accuracy}<span>%</span>`;
+  setHTML(
+    "accuracy",
+    `${accuracy}<span>%</span>`
+  );
 
-  $("mistakes").innerHTML =
-    `${state.mistakes} <span>ERRORS</span>`;
+  setHTML(
+    "mistakes",
+    `${state.mistakes} <span>ERRORS</span>`
+  );
 
-  $("charCount").textContent =
-    String(typed.length);
+  setText(
+    "charCount",
+    String(typed.length)
+  );
 
-  $("wordCount").textContent =
-    `${Math.min(completedWords, state.words)} / ${state.words}`;
+  setText(
+    "wordCount",
+    `${Math.min(completedWords, state.words)} / ${state.words}`
+  );
 }
 
 
@@ -1257,7 +1428,7 @@ function updateLiveStats() {
    Unlimited errors. Wrong characters are blocked.
    ========================================================== */
 
-$("typingInput").addEventListener("keydown", (event) => {
+on("typingInput", "keydown", (event) => {
   if (!state.started || state.finished) return;
 
   if (
@@ -1271,7 +1442,8 @@ $("typingInput").addEventListener("keydown", (event) => {
 
   if (
     event.key === "Backspace" ||
-    event.key.startsWith("Arrow")
+    event.key.startsWith("Arrow") ||
+    event.key === "Tab"
   ) {
     return;
   }
@@ -1296,13 +1468,21 @@ $("typingInput").addEventListener("keydown", (event) => {
     event.preventDefault();
 
     state.totalKeys++;
+
     state.mistakes++;
 
     state.pendingErrorPositions.add(position);
 
+    pressSceneKey(event.key);
+
     updateLiveStats();
+
     renderTarget(getTyped());
+
+    return;
   }
+
+  pressSceneKey(event.key);
 });
 
 
@@ -1310,7 +1490,7 @@ $("typingInput").addEventListener("keydown", (event) => {
    23. DISABLE PASTE
    ========================================================== */
 
-$("typingInput").addEventListener("paste", (event) => {
+on("typingInput", "paste", (event) => {
   if (state.started && !state.finished) {
     event.preventDefault();
   }
@@ -1321,15 +1501,17 @@ $("typingInput").addEventListener("paste", (event) => {
    24. INPUT VALIDATION
    ========================================================== */
 
-$("typingInput").addEventListener("input", () => {
+on("typingInput", "input", () => {
   if (!state.started || state.finished) return;
 
   const input = $("typingInput");
 
   const typed = getTyped();
+
   const previous = state.lastTyped;
 
   // BACKSPACE / DELETION
+
   if (typed.length < previous.length) {
     for (const position of state.errorPositions) {
       if (position >= typed.length) {
@@ -1346,12 +1528,14 @@ $("typingInput").addEventListener("input", () => {
     state.lastTyped = typed;
 
     renderTarget(typed);
+
     updateLiveStats();
 
     return;
   }
 
   // NEW CHARACTER
+
   if (typed.length > previous.length) {
     let validTyped = previous;
 
@@ -1369,6 +1553,7 @@ $("typingInput").addEventListener("input", () => {
         !compareChars(enteredChar, expectedChar)
       ) {
         state.totalKeys++;
+
         state.mistakes++;
 
         state.pendingErrorPositions.add(i);
@@ -1378,6 +1563,7 @@ $("typingInput").addEventListener("input", () => {
         state.lastTyped = validTyped;
 
         renderTarget(validTyped);
+
         updateLiveStats();
 
         return;
@@ -1398,6 +1584,7 @@ $("typingInput").addEventListener("input", () => {
   state.lastTyped = typed;
 
   renderTarget(typed);
+
   updateLiveStats();
 
   if (isTargetComplete(typed)) {
@@ -1427,6 +1614,7 @@ function finishMission(success, message) {
   const typed = getTyped();
 
   const wpm = getWpm();
+
   const accuracy = getAccuracy();
 
   const score = getScore(
@@ -1440,37 +1628,47 @@ function finishMission(success, message) {
     Math.round(elapsedSeconds())
   );
 
-  $("typingInput").disabled = true;
+  const input = $("typingInput");
 
-  $("inputStatus").textContent = "LOCKED";
+  if (input) {
+    input.disabled = true;
+  }
 
-  $("startBtn").disabled = false;
+  setText("inputStatus", "LOCKED");
 
-  $("startBtn").textContent =
-    "▶ START NEW MISSION";
+  const startButton = $("startBtn");
+
+  if (startButton) {
+    startButton.disabled = false;
+
+    startButton.textContent =
+      "▶ START NEW MISSION";
+  }
 
   const overlay = $("resultOverlay");
 
-  overlay.classList.remove("hidden");
+  overlay?.classList.remove("hidden");
 
-  overlay.classList.toggle(
+  overlay?.classList.toggle(
     "failed",
     !success
   );
 
-  $("resultWord").textContent =
-    success ? "SUCCESS" : "FAILED";
+  setText(
+    "resultWord",
+    success ? "SUCCESS" : "FAILED"
+  );
 
-  $("resultMessage").textContent = message;
+  setText("resultMessage", message);
 
-  $("finalWpm").textContent =
-    `${wpm} WPM`;
+  setText("finalWpm", `${wpm} WPM`);
 
-  $("finalScore").textContent =
-    String(score);
+  setText("finalScore", String(score));
 
-  $("finalMistakes").textContent =
-    String(state.mistakes);
+  setText(
+    "finalMistakes",
+    String(state.mistakes)
+  );
 
   updateKeyboardGuide();
 
@@ -1511,8 +1709,10 @@ function finishMission(success, message) {
 
   updateTopStats();
 
-  $("recordsStatus").textContent =
-    "Mission record is being submitted...";
+  setText(
+    "recordsStatus",
+    "Mission record is being submitted..."
+  );
 
   publishScore(record).catch((error) => {
     console.error(
@@ -1520,8 +1720,10 @@ function finishMission(success, message) {
       error
     );
 
-    $("recordsStatus").textContent =
-      `Record not saved: ${error.message || "Unknown error"}`;
+    setText(
+      "recordsStatus",
+      `Record not saved: ${error.message || "Unknown error"}`
+    );
   });
 }
 
@@ -1530,18 +1732,13 @@ function finishMission(success, message) {
    26. MISSION BUTTONS
    ========================================================== */
 
-$("startBtn").addEventListener(
-  "click",
-  startMission
-);
+on("startBtn", "click", startMission);
 
-$("resetBtn").addEventListener(
-  "click",
-  prepareMission
-);
+on("resetBtn", "click", prepareMission);
 
-$("overlayRetry").addEventListener("click", () => {
+on("overlayRetry", "click", () => {
   prepareMission();
+
   startMission();
 });
 
@@ -1559,10 +1756,12 @@ function readLocalResults() {
     return Array.isArray(saved)
       ? saved
       : [];
+
   } catch {
     return [];
   }
 }
+
 
 function writeLocalResults() {
   try {
@@ -1570,6 +1769,7 @@ function writeLocalResults() {
       "sigmaKeyResults",
       JSON.stringify(state.results)
     );
+
   } catch (error) {
     console.warn(
       "Local history could not be saved.",
@@ -1577,6 +1777,7 @@ function writeLocalResults() {
     );
   }
 }
+
 
 function bestLocal(field) {
   return state.results.reduce(
@@ -1588,18 +1789,27 @@ function bestLocal(field) {
   );
 }
 
+
 function updateTopStats() {
-  $("bestWpm").innerHTML =
-    `${bestLocal("wpm")} <i>WPM</i>`;
+  setHTML(
+    "bestWpm",
+    `${bestLocal("wpm")} <i>WPM</i>`
+  );
 
-  $("bestScore").textContent =
-    String(bestLocal("score"));
+  setText(
+    "bestScore",
+    String(bestLocal("score"))
+  );
 
-  $("recordBestWpm").innerHTML =
-    `${bestLocal("wpm")} <span>WPM</span>`;
+  setHTML(
+    "recordBestWpm",
+    `${bestLocal("wpm")} <span>WPM</span>`
+  );
 
-  $("recordBestScore").textContent =
-    String(bestLocal("score"));
+  setText(
+    "recordBestScore",
+    String(bestLocal("score"))
+  );
 }
 
 
@@ -1628,6 +1838,8 @@ function escapeHTML(value) {
 function renderHistory() {
   const tbody = $("historyBody");
 
+  if (!tbody) return;
+
   tbody.replaceChildren();
 
   if (!state.results.length) {
@@ -1638,49 +1850,54 @@ function renderHistory() {
 
     tbody.appendChild(tr);
 
-    $("latestReport").innerHTML =
-      '<p class="muted">No mission completed yet. Complete a mission to see your report.</p>';
+    setHTML(
+      "latestReport",
+      '<p class="muted">No mission completed yet. Complete a mission to see your report.</p>'
+    );
 
     return;
   }
 
   const latest = state.results[0];
 
-  $("latestReport").innerHTML = `
-    <p class="eyebrow">// LATEST MISSION REPORT</p>
+  setHTML(
+    "latestReport",
+    `
+      <p class="eyebrow">// LATEST MISSION REPORT</p>
 
-    <h2>MISSION REPORT</h2>
+      <h2>MISSION REPORT</h2>
 
-    <div class="metrics">
+      <div class="metrics">
 
-      <div class="metric">
-        <small>SPEED</small>
-        <strong>${Number(latest.wpm) || 0}<span> WPM</span></strong>
+        <div class="metric">
+          <small>SPEED</small>
+          <strong>${Number(latest.wpm) || 0}<span> WPM</span></strong>
+        </div>
+
+        <div class="metric">
+          <small>SCORE</small>
+          <strong>${Number(latest.score) || 0}</strong>
+        </div>
+
+        <div class="metric">
+          <small>ACCURACY</small>
+          <strong>${Number(latest.accuracy) || 0}<span>%</span></strong>
+        </div>
+
+        <div class="metric">
+          <small>MISTAKES</small>
+          <strong>${Number(latest.mistakes) || 0}</strong>
+        </div>
+
       </div>
 
-      <div class="metric">
-        <small>SCORE</small>
-        <strong>${Number(latest.score) || 0}</strong>
-      </div>
-
-      <div class="metric">
-        <small>ACCURACY</small>
-        <strong>${Number(latest.accuracy) || 0}<span>%</span></strong>
-      </div>
-
-      <div class="metric">
-        <small>MISTAKES</small>
-        <strong>${Number(latest.mistakes) || 0}</strong>
-      </div>
-
-    </div>
-
-    <p class="muted small">
-      Words configured: ${Number(latest.words) || 0}
-      · Time used: ${Number(latest.seconds) || 0}s
-      · Mode: ${escapeHTML(latest.mode)}
-    </p>
-  `;
+      <p class="muted small">
+        Words configured: ${Number(latest.words) || 0}
+        · Time used: ${Number(latest.seconds) || 0}s
+        · Mode: ${escapeHTML(latest.mode)}
+      </p>
+    `
+  );
 
   state.results.forEach((record) => {
     const tr = document.createElement("tr");
@@ -1719,43 +1936,123 @@ function renderHistory() {
 
 
 /* ==========================================================
-   30. AUTHENTICATION MODAL
+   30. LEARNING KEYBOARD SCENE
+   ========================================================== */
+
+function updateLearningScene() {
+  const scene = document.querySelector(
+    '[data-typing-scene="learning"]'
+  );
+
+  if (!scene) return;
+
+  const stage = $("learningVisualStage");
+
+  const placeholder = $("learningVisualPlaceholder");
+
+  if (placeholder) {
+    placeholder.classList.add("hidden");
+  }
+
+  if (stage) {
+    stage.classList.remove("hidden");
+  }
+
+  const instruction = $("learningInstructionText");
+
+  if (instruction && !instruction.textContent.trim()) {
+    instruction.textContent =
+      "Follow the highlighted key and use the assigned finger.";
+  }
+
+  const activeKey = document.querySelector(
+    ".lesson-card.active, .lesson-card.selected, [data-lesson].active"
+  );
+
+  if (activeKey) {
+    const lessonName =
+      activeKey.dataset.lesson ||
+      activeKey.textContent.trim();
+
+    setText(
+      "learningVisualStatus",
+      `TRAINING MODE // ${lessonName.toUpperCase()}`
+    );
+  }
+}
+
+
+/* ==========================================================
+   31. LEARNING LESSON CONTROLS
+   ========================================================== */
+
+document.querySelectorAll(
+  "[data-lesson]"
+).forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(
+      "[data-lesson]"
+    ).forEach((item) => {
+      item.classList.remove("active");
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("active");
+
+    updateLearningScene();
+
+    const lesson = button.dataset.lesson;
+
+    if (lesson) {
+      setText(
+        "learningInstructionText",
+        `Practice the ${lesson} lesson. Follow the highlighted keys and assigned fingers.`
+      );
+    }
+  });
+});
+
+
+/* ==========================================================
+   32. AUTHENTICATION MODAL
    ========================================================== */
 
 function openAuthModal() {
-  $("authModal").classList.remove("hidden");
+  $("authModal")?.classList.remove("hidden");
 
   updateAuthModal();
 }
 
+
 function closeAuthModal() {
-  $("authModal").classList.add("hidden");
+  $("authModal")?.classList.add("hidden");
 }
+
 
 function updateAuthModal() {
   const signedIn = Boolean(state.user);
 
-  $("nameLabel").classList.toggle(
+  $("nameLabel")?.classList.toggle(
     "hidden",
     state.authMode !== "signup" || signedIn
   );
 
-  $("playerName").classList.toggle(
+  $("playerName")?.classList.toggle(
     "hidden",
     state.authMode !== "signup" || signedIn
   );
 
-  $("authForm").classList.toggle(
+  $("authForm")?.classList.toggle(
     "hidden",
     signedIn
   );
 
-  $("authModeBtn").classList.toggle(
+  $("authModeBtn")?.classList.toggle(
     "hidden",
     signedIn
   );
 
-  $("signOutBtn").classList.toggle(
+  $("signOutBtn")?.classList.toggle(
     "hidden",
     !signedIn
   );
@@ -1765,16 +2062,21 @@ function updateAuthModal() {
     signedIn
   );
 
-  $("authTitle").innerHTML = signedIn
-    ? `PLAYER <span class="green">SIGNED IN</span>`
-    : state.authMode === "signup"
-      ? `CREATE <span class="green">ACCOUNT</span>`
-      : `SIGN <span class="green">IN</span>`;
+  setHTML(
+    "authTitle",
+    signedIn
+      ? `PLAYER <span class="green">SIGNED IN</span>`
+      : state.authMode === "signup"
+        ? `CREATE <span class="green">ACCOUNT</span>`
+        : `SIGN <span class="green">IN</span>`
+  );
 
-  $("authSubmitBtn").textContent =
+  setText(
+    "authSubmitBtn",
     state.authMode === "signup"
       ? "CREATE ACCOUNT"
-      : "SIGN IN";
+      : "SIGN IN"
+  );
 
   let modalAvatar = $("modalProfileAvatar");
 
@@ -1787,250 +2089,258 @@ function updateAuthModal() {
       modalAvatar.style.cssText =
         "display:flex;justify-content:center;margin:18px 0;";
 
-      $("authTitle").insertAdjacentElement(
+      $("authTitle")?.insertAdjacentElement(
         "afterend",
         modalAvatar
       );
     }
 
-    modalAvatar.replaceChildren(
-      createAvatar(
-        state.profileName,
-        state.avatarUrl,
-        64
-      )
-    );
+    if (modalAvatar) {
+      modalAvatar.replaceChildren(
+        createAvatar(
+          state.profileName,
+          state.avatarUrl,
+          64
+        )
+      );
+    }
+
   } else if (modalAvatar) {
     modalAvatar.remove();
   }
 
-  $("authMessage").textContent = signedIn
-    ? `Signed in as ${state.profileName || state.user.email}.`
-    : (
-      supabaseClient
-        ? ""
-        : "Add your Supabase URL and public key in script.js first."
-    );
+  setText(
+    "authMessage",
+    signedIn
+      ? `Signed in as ${state.profileName || state.user.email}.`
+      : (
+        supabaseClient
+          ? ""
+          : "Add your Supabase URL and public key in script.js first."
+      )
+  );
 }
 
 
 /* ==========================================================
-   31. AUTH BUTTON EVENTS
+   33. AUTH BUTTON EVENTS
    ========================================================== */
 
-$("signInBtn").addEventListener(
-  "click",
-  openAuthModal
-);
+on("signInBtn", "click", openAuthModal);
 
-$("closeAuthBtn").addEventListener(
-  "click",
-  closeAuthModal
-);
+on("closeAuthBtn", "click", closeAuthModal);
 
 
 /* ==========================================================
-   32. GOOGLE SIGN IN
+   34. GOOGLE SIGN IN
    ========================================================== */
 
-$("googleSignInBtn")?.addEventListener(
-  "click",
-  async () => {
-    if (!supabaseClient) {
-      $("authMessage").textContent =
-        "Supabase is not configured. Please check the project URL and public key.";
+on("googleSignInBtn", "click", async () => {
+  if (!supabaseClient) {
+    setText(
+      "authMessage",
+      "Supabase is not configured. Please check the project URL and public key."
+    );
 
-      return;
-    }
+    return;
+  }
 
-    const googleButton = $("googleSignInBtn");
+  const googleButton = $("googleSignInBtn");
 
-    googleButton.disabled = true;
+  googleButton.disabled = true;
+
+  googleButton.textContent =
+    "CONNECTING TO GOOGLE...";
+
+  setText(
+    "authMessage",
+    "Redirecting to Google sign-in..."
+  );
+
+  try {
+    const redirectTo =
+      `${window.location.origin}${window.location.pathname}`;
+
+    const { error } =
+      await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+
+        options: {
+          redirectTo,
+
+          queryParams: {
+            prompt: "select_account"
+          }
+        }
+      });
+
+    if (error) throw error;
+
+  } catch (error) {
+    setText(
+      "authMessage",
+      error.message ||
+      "Google sign-in could not be started."
+    );
+
+    googleButton.disabled = false;
 
     googleButton.textContent =
-      "CONNECTING TO GOOGLE...";
+      "Sign in with Google";
+  }
+});
 
-    $("authMessage").textContent =
-      "Redirecting to Google sign-in...";
 
-    try {
-      const redirectTo =
-        `${window.location.origin}${window.location.pathname}`;
+/* ==========================================================
+   35. MODAL BACKGROUND CLICK
+   ========================================================== */
 
-      const { error } =
-        await supabaseClient.auth.signInWithOAuth({
-          provider: "google",
+on("authModal", "click", (event) => {
+  if (event.target === $("authModal")) {
+    closeAuthModal();
+  }
+});
+
+
+/* ==========================================================
+   36. SWITCH SIGN IN / SIGN UP
+   ========================================================== */
+
+on("authModeBtn", "click", () => {
+  state.authMode =
+    state.authMode === "signin"
+      ? "signup"
+      : "signin";
+
+  setText("authMessage", "");
+
+  updateAuthModal();
+});
+
+
+/* ==========================================================
+   37. EMAIL AUTHENTICATION
+   ========================================================== */
+
+on("authForm", "submit", async (event) => {
+  event.preventDefault();
+
+  if (!supabaseClient) {
+    setText(
+      "authMessage",
+      "Supabase is not configured yet. Add your project URL and public key."
+    );
+
+    return;
+  }
+
+  const email =
+    $("authEmail")?.value.trim() || "";
+
+  const password =
+    $("authPassword")?.value || "";
+
+  const displayName =
+    $("playerName")?.value.trim() ||
+    email.split("@")[0];
+
+  const submitButton = $("authSubmitBtn");
+
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
+
+  setText("authMessage", "Please wait...");
+
+  try {
+    if (state.authMode === "signup") {
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+          email,
+          password,
 
           options: {
-            redirectTo,
-
-            queryParams: {
-              prompt: "select_account"
+            data: {
+              display_name: displayName
             }
           }
         });
 
       if (error) throw error;
 
-    } catch (error) {
-      $("authMessage").textContent =
-        error.message ||
-        "Google sign-in could not be started.";
-
-      googleButton.disabled = false;
-
-      googleButton.textContent =
-        "Sign in with Google";
-    }
-  }
-);
-
-
-/* ==========================================================
-   33. MODAL BACKGROUND CLICK
-   ========================================================== */
-
-$("authModal").addEventListener(
-  "click",
-  (event) => {
-    if (event.target === $("authModal")) {
-      closeAuthModal();
-    }
-  }
-);
-
-
-/* ==========================================================
-   34. SWITCH SIGN IN / SIGN UP
-   ========================================================== */
-
-$("authModeBtn").addEventListener(
-  "click",
-  () => {
-    state.authMode =
-      state.authMode === "signin"
-        ? "signup"
-        : "signin";
-
-    $("authMessage").textContent = "";
-
-    updateAuthModal();
-  }
-);
-
-
-/* ==========================================================
-   35. EMAIL AUTHENTICATION
-   ========================================================== */
-
-$("authForm").addEventListener(
-  "submit",
-  async (event) => {
-    event.preventDefault();
-
-    if (!supabaseClient) {
-      $("authMessage").textContent =
-        "Supabase is not configured yet. Add your project URL and public key.";
-
-      return;
-    }
-
-    const email =
-      $("authEmail").value.trim();
-
-    const password =
-      $("authPassword").value;
-
-    const displayName =
-      $("playerName").value.trim() ||
-      email.split("@")[0];
-
-    const submitButton = $("authSubmitBtn");
-
-    submitButton.disabled = true;
-
-    $("authMessage").textContent =
-      "Please wait...";
-
-    try {
-      if (state.authMode === "signup") {
-        const { data, error } =
-          await supabaseClient.auth.signUp({
-            email,
-            password,
-
-            options: {
-              data: {
-                display_name: displayName
-              }
-            }
-          });
-
-        if (error) throw error;
-
-        if (data.user && data.session) {
-          state.user = data.user;
-
-          state.avatarUrl =
-            getUserAvatar(data.user);
-
-          await saveProfile(displayName);
-
-          state.profileName = displayName;
-
-          $("authMessage").textContent =
-            "Account created and signed in.";
-        } else {
-          $("authMessage").textContent =
-            "Account request sent. Check your email to confirm, then sign in.";
-
-          return;
-        }
-
-      } else {
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) throw error;
-
+      if (data.user && data.session) {
         state.user = data.user;
 
         state.avatarUrl =
           getUserAvatar(data.user);
 
-        state.profileName =
-          data.user.user_metadata?.display_name ||
-          data.user.email.split("@")[0];
+        await saveProfile(displayName);
 
-        await saveProfile(state.profileName);
+        state.profileName = displayName;
 
-        $("authMessage").textContent =
-          "Signed in successfully.";
+        setText(
+          "authMessage",
+          "Account created and signed in."
+        );
+
+      } else {
+        setText(
+          "authMessage",
+          "Account request sent. Check your email to confirm, then sign in."
+        );
+
+        return;
       }
 
-      updateAuthButton();
+    } else {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
-      updateAuthModal();
+      if (error) throw error;
 
-      await loadLeaderboard();
+      state.user = data.user;
 
-    } catch (error) {
-      $("authMessage").textContent =
-        error.message ||
-        "Authentication failed.";
+      state.avatarUrl =
+        getUserAvatar(data.user);
 
-    } finally {
+      state.profileName =
+        data.user.user_metadata?.display_name ||
+        data.user.email.split("@")[0];
+
+      await saveProfile(state.profileName);
+
+      setText(
+        "authMessage",
+        "Signed in successfully."
+      );
+    }
+
+    updateAuthButton();
+
+    updateAuthModal();
+
+    await loadLeaderboard();
+
+  } catch (error) {
+    setText(
+      "authMessage",
+      error.message ||
+      "Authentication failed."
+    );
+
+  } finally {
+    if (submitButton) {
       submitButton.disabled = false;
     }
   }
-);
+});
 
 
 /* ==========================================================
-   36. SAVE PLAYER PROFILE
+   38. SAVE PLAYER PROFILE
    ========================================================== */
 
 async function saveProfile(displayName) {
@@ -2072,45 +2382,46 @@ async function saveProfile(displayName) {
 
 
 /* ==========================================================
-   37. SIGN OUT
+   39. SIGN OUT
    ========================================================== */
 
-$("signOutBtn").addEventListener(
-  "click",
-  async () => {
-    if (supabaseClient) {
-      const { error } =
-        await supabaseClient.auth.signOut();
+on("signOutBtn", "click", async () => {
+  if (supabaseClient) {
+    const { error } =
+      await supabaseClient.auth.signOut();
 
-      if (error) {
-        $("authMessage").textContent =
-          error.message;
+    if (error) {
+      setText(
+        "authMessage",
+        error.message
+      );
 
-        return;
-      }
+      return;
     }
-
-    state.user = null;
-
-    state.profileName = "";
-
-    state.avatarUrl = "";
-
-    updateAuthButton();
-
-    updateAuthModal();
-
-    await loadLeaderboard();
   }
-);
+
+  state.user = null;
+
+  state.profileName = "";
+
+  state.avatarUrl = "";
+
+  updateAuthButton();
+
+  updateAuthModal();
+
+  await loadLeaderboard();
+});
 
 
 /* ==========================================================
-   38. AUTH BUTTON DISPLAY
+   40. AUTH BUTTON DISPLAY
    ========================================================== */
 
 function updateAuthButton() {
   const button = $("signInBtn");
+
+  if (!button) return;
 
   button.replaceChildren();
 
@@ -2154,7 +2465,7 @@ function updateAuthButton() {
 
 
 /* ==========================================================
-   39. GET CURRENT SUPABASE USER
+   41. GET CURRENT SUPABASE USER
    ========================================================== */
 
 async function getCurrentUser() {
@@ -2194,13 +2505,15 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   40. INITIALIZE AUTHENTICATION
+   42. INITIALIZE AUTHENTICATION
    ========================================================== */
 
 async function initAuth() {
   if (!supabaseClient) {
-    $("recordsStatus").textContent =
-      "Shared leaderboard is not configured. Check your Supabase URL and public key.";
+    setText(
+      "recordsStatus",
+      "Shared leaderboard is not configured. Check your Supabase URL and public key."
+    );
 
     return;
   }
@@ -2245,8 +2558,10 @@ async function initAuth() {
           error
         );
 
-        $("authMessage").textContent =
-          `Signed in, but profile issue: ${error.message}`;
+        setText(
+          "authMessage",
+          `Signed in, but profile issue: ${error.message}`
+        );
       }
 
       updateAuthButton();
@@ -2315,14 +2630,16 @@ async function initAuth() {
       error
     );
 
-    $("recordsStatus").textContent =
-      `Authentication error: ${error.message}`;
+    setText(
+      "recordsStatus",
+      `Authentication error: ${error.message}`
+    );
   }
 }
 
 
 /* ==========================================================
-   41. SCORE PUBLISHING
+   43. SCORE PUBLISHING
    ========================================================== */
 
 async function publishScore(record) {
@@ -2335,8 +2652,10 @@ async function publishScore(record) {
   const user = await getCurrentUser();
 
   if (!user) {
-    $("recordsStatus").textContent =
-      "Record saved locally, but you are not signed in. Please sign in.";
+    setText(
+      "recordsStatus",
+      "Record saved locally, but you are not signed in. Please sign in."
+    );
 
     throw new Error(
       "No active Supabase login session. Please sign in again."
@@ -2387,8 +2706,6 @@ async function publishScore(record) {
   const scorePayload = {
     user_id: user.id,
 
-    // FIX: Save the actual mission result.
-    // Failed missions are no longer marked SUCCESS.
     result: record.result,
 
     wpm: Number(record.wpm) || 0,
@@ -2429,8 +2746,10 @@ async function publishScore(record) {
     data
   );
 
-  $("recordsStatus").textContent =
-    "Your mission record has been saved to shared records.";
+  setText(
+    "recordsStatus",
+    "Your mission record has been saved to shared records."
+  );
 
   await loadLeaderboard();
 
@@ -2439,24 +2758,30 @@ async function publishScore(record) {
 
 
 /* ==========================================================
-   42. SHARED TOP 100 RECORDS
+   44. SHARED TOP 100 RECORDS
    ========================================================== */
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
-    $("recordsStatus").textContent =
-      "Supabase setup required. Local results are available in the Results tab.";
+    setText(
+      "recordsStatus",
+      "Supabase setup required. Local results are available in the Results tab."
+    );
 
     return;
   }
 
-  $("recordsStatus").textContent =
-    "Loading Top 100 records...";
+  setText(
+    "recordsStatus",
+    "Loading Top 100 records..."
+  );
 
   const tbody = $("recordsBody");
 
-  tbody.innerHTML =
-    '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
+  if (tbody) {
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
+  }
 
   try {
     const {
@@ -2480,17 +2805,25 @@ async function loadLeaderboard() {
 
     if (scoreError) throw scoreError;
 
-    $("recordCount").textContent =
-      String(ranked?.length || 0);
+    setText(
+      "recordCount",
+      String(ranked?.length || 0)
+    );
 
-    tbody.replaceChildren();
+    if (tbody) {
+      tbody.replaceChildren();
+    }
 
     if (!ranked || !ranked.length) {
-      tbody.innerHTML =
-        '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
+      if (tbody) {
+        tbody.innerHTML =
+          '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
+      }
 
-      $("recordsStatus").textContent =
-        "No shared records yet. Complete a mission while signed in.";
+      setText(
+        "recordsStatus",
+        "No shared records yet. Complete a mission while signed in."
+      );
 
       return;
     }
@@ -2535,6 +2868,8 @@ async function loadLeaderboard() {
     );
 
     ranked.forEach((row, index) => {
+      if (!tbody) return;
+
       const tr = document.createElement("tr");
 
       const profile =
@@ -2613,8 +2948,10 @@ async function loadLeaderboard() {
       tbody.appendChild(tr);
     });
 
-    $("recordsStatus").textContent =
-      `Showing the Top ${ranked.length} individual records.`;
+    setText(
+      "recordsStatus",
+      `Showing the Top ${ranked.length} individual records.`
+    );
 
   } catch (error) {
     console.error(
@@ -2622,27 +2959,28 @@ async function loadLeaderboard() {
       error
     );
 
-    $("recordsStatus").textContent =
-      `Could not load records: ${error.message || "Check Supabase setup and policies."}`;
+    setText(
+      "recordsStatus",
+      `Could not load records: ${error.message || "Check Supabase setup and policies."}`
+    );
 
-    tbody.innerHTML =
-      '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
+    if (tbody) {
+      tbody.innerHTML =
+        '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
+    }
   }
 }
 
 
 /* ==========================================================
-   43. REFRESH LEADERBOARD
+   45. REFRESH LEADERBOARD
    ========================================================== */
 
-$("refreshRecordsBtn").addEventListener(
-  "click",
-  loadLeaderboard
-);
+on("refreshRecordsBtn", "click", loadLeaderboard);
 
 
 /* ==========================================================
-   44. INITIALIZATION
+   46. INITIALIZATION
    ========================================================== */
 
 function initialize() {
@@ -2650,22 +2988,39 @@ function initialize() {
 
   state.seconds = selectedTime();
 
-  state.mode = $("modeSetting").value;
+  state.mode = $("modeSetting")?.value || "words";
 
-  state.caseMode = $("caseSetting").value;
+  state.caseMode = $("caseSetting")?.value || "strict";
 
-  injectReferenceGuideStyles();
+  // Generate keyboard in Arena and Learning.
+
+  initializeAnimatedKeyboards();
+
+  // Prepare typing mission.
 
   prepareMission();
 
+  // Render local records.
+
   renderHistory();
+
+  // Update player statistics.
 
   updateTopStats();
 
+  // Initialize authentication button.
+
   updateAuthButton();
+
+  // Initialize learning scene.
+
+  updateLearningScene();
+
+  // Initialize Supabase authentication.
 
   initAuth();
 }
+
 
 initialize();
 
