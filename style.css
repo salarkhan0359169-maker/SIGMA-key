@@ -806,8 +806,8 @@ footer span:first-child { color: var(--text); }
 }
 
 /* ==========================================================
-   SIGMA KEY — REFERENCE KEYBOARD ART
-   One image only: reference keyboard + illustrated hands.
+   SIGMA KEY — REFERENCE KEYBOARD AND HAND GUIDE
+   One image containing keyboard and both illustrated hands.
    ========================================================== */
 
 .keyboard-guide {
@@ -882,12 +882,12 @@ footer span:first-child { color: var(--text); }
   font-size: 10px;
 }
 
-/* Reference image contains the complete keyboard and both hands. */
+/* Centered, responsive keyboard image with both hands. */
 
 .reference-art-wrap {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: 780px;
   margin: 0 auto;
   overflow: hidden;
   border: 1px solid rgba(141, 234, 255, .20);
@@ -910,7 +910,7 @@ footer span:first-child { color: var(--text); }
   -webkit-user-drag: none;
 }
 
-/* Live indicator positions are controlled by script.js. */
+/* Live key and finger markers controlled by script.js. */
 
 .reference-key-marker,
 .reference-finger-marker {
