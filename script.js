@@ -1,8 +1,8 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Updated script.js — Typing Error Correction + Top 100
-   + Google Profile Avatars
+   Updated script.js — Unlimited Errors + Typing Correction
+   + Top 100 + Google Profile Avatars
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -49,11 +49,8 @@ const state = {
   mistakes: 0,
   totalKeys: 0,
   lastTyped: "",
-
-  // New typing error correction tracking
   pendingErrorPositions: new Set(),
   errorPositions: new Set(),
-
   results: readLocalResults(),
   user: null,
   profileName: "",
@@ -367,7 +364,7 @@ function prepareMission() {
   $("timeLeft").innerHTML = `${state.seconds}<span>s</span>`;
   $("wpm").innerHTML = `0 <span>WPM</span>`;
   $("accuracy").innerHTML = `100<span>%</span>`;
-  $("mistakes").innerHTML = `0 <span>/ 5 MAX</span>`;
+  $("mistakes").innerHTML = `0 <span>ERRORS</span>`;
   $("charCount").textContent = "0";
   $("wordCount").textContent = `0 / ${state.words}`;
   $("resultOverlay").classList.add("hidden");
@@ -386,7 +383,6 @@ function renderTarget(typedText) {
     span.textContent = state.target[i];
 
     if (i < typedText.length) {
-      // Show red only AFTER the correct character is accepted.
       if (state.errorPositions.has(i)) {
         span.className = "typed-wrong";
       } else {
@@ -509,15 +505,10 @@ function updateTimer() {
 
   updateLiveStats();
 
-  // Existing 5-mistake rule intentionally unchanged.
-  if (state.mistakes > 5) {
-    finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
-    return;
-  }
-
+  // Mistakes ki koi limit nahi hai.
+  // Timer ab sirf time complete hone par mission finish karega.
   if (remaining <= 0) {
-    const success =
-      isTargetComplete(getTyped()) && state.mistakes <= 5;
+    const success = isTargetComplete(getTyped());
 
     finishMission(
       success,
@@ -537,7 +528,7 @@ function updateLiveStats() {
 
   $("wpm").innerHTML = `${wpm} <span>WPM</span>`;
   $("accuracy").innerHTML = `${accuracy}<span>%</span>`;
-  $("mistakes").innerHTML = `${state.mistakes} <span>/ 5 MAX</span>`;
+  $("mistakes").innerHTML = `${state.mistakes} <span>ERRORS</span>`;
   $("charCount").textContent = String(typed.length);
   $("wordCount").textContent =
     `${Math.min(completedWords, state.words)} / ${state.words}`;
@@ -545,11 +536,11 @@ function updateLiveStats() {
 
 /* -------------------- TYPING INPUT -------------------- */
 
-// Block incorrect characters BEFORE they enter the typing input.
+// Wrong characters are blocked and counted.
+// There is NO mistake limit.
 $("typingInput").addEventListener("keydown", (event) => {
   if (!state.started || state.finished) return;
 
-  // Allow browser shortcuts, navigation and editing keys.
   if (
     event.ctrlKey ||
     event.metaKey ||
@@ -559,18 +550,15 @@ $("typingInput").addEventListener("keydown", (event) => {
     return;
   }
 
-  // Backspace and navigation keys are not character input.
   if (event.key === "Backspace" || event.key.startsWith("Arrow")) {
     return;
   }
 
-  // Only handle printable single characters.
   if (event.key.length !== 1) return;
 
   const input = $("typingInput");
   const position = input.selectionStart ?? input.value.length;
 
-  // This game types forward from the current end of the input.
   if (position !== input.value.length) return;
 
   const expectedChar = state.target[position];
@@ -583,31 +571,25 @@ $("typingInput").addEventListener("keydown", (event) => {
   if (!compareChars(event.key, expectedChar)) {
     event.preventDefault();
 
-    // Wrong key is counted, but NOT inserted into the input.
     state.totalKeys++;
     state.mistakes++;
 
-    // Remember this position. Red appears only after correction.
     state.pendingErrorPositions.add(position);
 
     updateLiveStats();
     renderTarget(getTyped());
 
-    // Existing 5-mistake rule intentionally unchanged.
-    if (state.mistakes > 5) {
-      finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
-    }
+    // No finishMission call here.
+    // User can make unlimited mistakes.
   }
 });
 
-// Prevent pasting text to bypass character-by-character checking.
 $("typingInput").addEventListener("paste", (event) => {
   if (state.started && !state.finished) {
     event.preventDefault();
   }
 });
 
-// Handle accepted characters and mark corrected positions red.
 $("typingInput").addEventListener("input", () => {
   if (!state.started || state.finished) return;
 
@@ -615,7 +597,6 @@ $("typingInput").addEventListener("input", () => {
   const typed = getTyped();
   const previous = state.lastTyped;
 
-  // Handle deletion/backspace.
   if (typed.length < previous.length) {
     for (const position of state.errorPositions) {
       if (position >= typed.length) {
@@ -636,7 +617,6 @@ $("typingInput").addEventListener("input", () => {
     return;
   }
 
-  // Safety check for input methods that bypass keydown.
   if (typed.length > previous.length) {
     let validTyped = previous;
 
@@ -658,18 +638,12 @@ $("typingInput").addEventListener("input", () => {
         renderTarget(validTyped);
         updateLiveStats();
 
-        if (state.mistakes > 5) {
-          finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
-        }
-
+        // Wrong input is blocked, but mistakes never stop the mission.
         return;
       }
 
-      // Correct character accepted.
       state.totalKeys++;
 
-      // If this position had a previous wrong attempt,
-      // show its red indication now.
       if (state.pendingErrorPositions.has(i)) {
         state.errorPositions.add(i);
         state.pendingErrorPositions.delete(i);
@@ -684,17 +658,12 @@ $("typingInput").addEventListener("input", () => {
   renderTarget(typed);
   updateLiveStats();
 
-  // Existing 5-mistake rule intentionally unchanged.
-  if (state.mistakes > 5) {
-    finishMission(false, "FAILED: MORE THAN 5 MISTAKES");
-    return;
-  }
-
+  // Completion condition no longer checks mistake count.
   if (isTargetComplete(typed)) {
     const remaining =
       state.seconds - (Date.now() - state.startTime) / 1000;
 
-    if (remaining > 0 && state.mistakes <= 5) {
+    if (remaining > 0) {
       finishMission(true, "MISSION COMPLETE");
     } else {
       finishMission(false, "TIME EXPIRED");
