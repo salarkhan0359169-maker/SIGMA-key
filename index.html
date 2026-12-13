@@ -99,9 +99,7 @@
             Press START MISSION to begin.
           </p>
 
-          <div class="target-text" id="targetText">
-            <span class="muted">Awaiting mission initialization...</span>
-          </div>
+          <!-- TARGET TEXT DISPLAY REMOVED -->
 
           <!-- ORIGINAL IMAGE-BASED KEYBOARD GUIDE -->
           <section class="keyboard-guide image-mode" id="keyboardGuide" aria-label="Keyboard finger guide">
@@ -150,7 +148,7 @@
                   aria-hidden="true"
                 ></div>
 
-                <!-- DISABLED FINGER MARKER: NO FINGER ANIMATION -->
+                <!-- DISABLED FINGER MARKER -->
                 <div
                   class="reference-finger-marker"
                   id="referenceFingerMarker"
@@ -164,8 +162,10 @@
 
           <label class="sr-only" for="typingInput">Type the target text here</label>
 
+          <!-- HIDDEN INPUT: PRESERVED FOR SCRIPT.JS -->
           <textarea
             id="typingInput"
+            class="sr-only"
             rows="2"
             spellcheck="false"
             autocomplete="off"
