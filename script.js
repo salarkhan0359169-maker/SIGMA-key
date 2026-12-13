@@ -1,8 +1,10 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Updated script.js — Unlimited Errors + Typing Correction
+   Complete script.js
+   + Unlimited Errors + Typing Correction
    + Instant Results + Top 100 + Google Profile Avatars
+   + Futuristic Keyboard + Both Hands Finger Guide
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -80,7 +82,9 @@ if (hasSupabaseConfig && window.supabase?.createClient) {
   );
 }
 
-/* -------------------- PROFILE AVATARS -------------------- */
+/* ==========================================================
+   PROFILE AVATARS
+   ========================================================== */
 
 function getUserAvatar(user) {
   const metadata = user?.user_metadata || {};
@@ -153,7 +157,9 @@ function createAvatar(name, url, size = 32) {
   return wrapper;
 }
 
-/* -------------------- MATRIX BACKGROUND -------------------- */
+/* ==========================================================
+   MATRIX BACKGROUND
+   ========================================================== */
 
 (function initMatrix() {
   const canvas = $("matrix");
@@ -167,6 +173,7 @@ function createAvatar(name, url, size = 32) {
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
     width = window.innerWidth;
     height = window.innerHeight;
 
@@ -176,6 +183,7 @@ function createAvatar(name, url, size = 32) {
     canvas.style.height = `${height}px`;
 
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
     columns = Math.ceil(width / 17);
 
     drops = Array.from(
@@ -213,7 +221,556 @@ function createAvatar(name, url, size = 32) {
   draw();
 })();
 
-/* -------------------- NAVIGATION -------------------- */
+/* ==========================================================
+   FUTURISTIC KEYBOARD + HAND GUIDE
+   ========================================================== */
+
+const KEYBOARD_ROWS = [
+  [
+    ["1", "left-pinky"], ["2", "left-ring"],
+    ["3", "left-middle"], ["4", "left-index"],
+    ["5", "left-index"], ["6", "right-index"],
+    ["7", "right-index"], ["8", "right-middle"],
+    ["9", "right-ring"], ["0", "right-pinky"],
+    ["-", "right-pinky"], ["=", "right-pinky"]
+  ],
+  [
+    ["q", "left-pinky"], ["w", "left-ring"],
+    ["e", "left-middle"], ["r", "left-index"],
+    ["t", "left-index"], ["y", "right-index"],
+    ["u", "right-index"], ["i", "right-middle"],
+    ["o", "right-ring"], ["p", "right-pinky"],
+    ["[", "right-pinky"], ["]", "right-pinky"],
+    ["\\", "right-pinky"]
+  ],
+  [
+    ["a", "left-pinky"], ["s", "left-ring"],
+    ["d", "left-middle"], ["f", "left-index"],
+    ["g", "left-index"], ["h", "right-index"],
+    ["j", "right-index"], ["k", "right-middle"],
+    ["l", "right-ring"], [";", "right-pinky"],
+    ["'", "right-pinky"]
+  ],
+  [
+    ["z", "left-pinky"], ["x", "left-ring"],
+    ["c", "left-middle"], ["v", "left-index"],
+    ["b", "left-index"], ["n", "right-index"],
+    ["m", "right-index"], [",", "right-middle"],
+    [".", "right-ring"], ["/", "right-pinky"]
+  ]
+];
+
+const FINGER_INFO = [
+  { id: "left-pinky", label: "LEFT PINKY" },
+  { id: "left-ring", label: "LEFT RING" },
+  { id: "left-middle", label: "LEFT MIDDLE" },
+  { id: "left-index", label: "LEFT INDEX" },
+  { id: "right-index", label: "RIGHT INDEX" },
+  { id: "right-middle", label: "RIGHT MIDDLE" },
+  { id: "right-ring", label: "RIGHT RING" },
+  { id: "right-pinky", label: "RIGHT PINKY" },
+  { id: "thumbs", label: "THUMBS" }
+];
+
+const SHIFTED_KEYS = {
+  "!": "1", "@": "2", "#": "3", "$": "4",
+  "%": "5", "^": "6", "&": "7", "*": "8",
+  "(": "9", ")": "0", "_": "-", "+": "=",
+  "{": "[", "}": "]", ":": ";", '"': "'",
+  "<": ",", ">": ".", "?": "/", "|": "\\"
+};
+
+let keyboardGuideCreated = false;
+
+function getKeyboardKey(character) {
+  if (character === " ") return "space";
+
+  if (SHIFTED_KEYS[character]) {
+    return SHIFTED_KEYS[character];
+  }
+
+  return String(character || "").toLowerCase();
+}
+
+function getCharacterFinger(character) {
+  if (character === " ") return "thumbs";
+
+  const key = getKeyboardKey(character);
+
+  for (const row of KEYBOARD_ROWS) {
+    const found = row.find((item) => item[0] === key);
+
+    if (found) return found[1];
+  }
+
+  return null;
+}
+
+function injectKeyboardStyles() {
+  if ($("sigmaKeyboardStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "sigmaKeyboardStyles";
+
+  style.textContent = `
+    .sigma-keyboard-guide {
+      width:100%;
+      margin:24px auto 18px;
+      padding:20px;
+      box-sizing:border-box;
+      border:1px solid rgba(38,255,126,.25);
+      border-radius:14px;
+      background:linear-gradient(145deg,rgba(5,20,13,.96),rgba(2,9,7,.97));
+      box-shadow:0 0 25px rgba(0,255,110,.07),inset 0 0 25px rgba(0,255,110,.025);
+      overflow:hidden;
+    }
+
+    .sigma-keyboard-guide * {
+      box-sizing:border-box;
+    }
+
+    .sigma-guide-heading {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:18px;
+    }
+
+    .sigma-guide-heading strong {
+      color:#70ffad;
+      font-size:13px;
+      letter-spacing:2px;
+    }
+
+    .sigma-guide-heading span {
+      color:#6d9c80;
+      font-size:10px;
+      letter-spacing:1px;
+    }
+
+    .sigma-keyboard {
+      width:100%;
+      max-width:760px;
+      margin:auto;
+      padding:12px;
+      border:1px solid rgba(70,255,150,.18);
+      border-radius:12px;
+      background:linear-gradient(145deg,#07150e,#020805);
+      box-shadow:0 8px 24px rgba(0,0,0,.4);
+    }
+
+    .sigma-key-row {
+      display:flex;
+      justify-content:center;
+      gap:5px;
+      margin:5px 0;
+    }
+
+    .sigma-key {
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:1 1 0;
+      min-width:0;
+      max-width:52px;
+      height:39px;
+      border:1px solid #244d35;
+      border-bottom:3px solid #183b28;
+      border-radius:6px;
+      color:#a7cbb3;
+      background:linear-gradient(145deg,#10251a,#07130d);
+      font-family:Consolas,monospace;
+      font-size:12px;
+      font-weight:bold;
+      transition:all .12s ease;
+      user-select:none;
+    }
+
+    .sigma-key.home-key {
+      border-color:#9a7b36;
+      color:#ffe29a;
+    }
+
+    .sigma-key.active {
+      color:#03150b;
+      border-color:#9affc0;
+      background:linear-gradient(145deg,#baffd2,#31ff88);
+      box-shadow:0 0 8px #31ff88,0 0 22px rgba(49,255,136,.55);
+      transform:translateY(-3px);
+    }
+
+    .sigma-key.home-key.active {
+      color:#201400;
+      border-color:#fff0a7;
+      background:linear-gradient(145deg,#fff0a7,#ffc34b);
+      box-shadow:0 0 9px #ffc34b,0 0 24px rgba(255,195,75,.55);
+    }
+
+    .sigma-key-bump {
+      position:absolute;
+      bottom:5px;
+      width:9px;
+      height:3px;
+      border-radius:5px;
+      background:#d2a94d;
+      box-shadow:0 0 5px rgba(255,190,65,.55);
+    }
+
+    .sigma-key.active .sigma-key-bump {
+      background:#fff;
+    }
+
+    .sigma-space-row {
+      display:flex;
+      justify-content:center;
+      margin-top:8px;
+    }
+
+    .sigma-key.space-key {
+      flex:0 1 42%;
+      max-width:300px;
+      height:34px;
+      color:#7eac8c;
+      letter-spacing:3px;
+      font-size:10px;
+    }
+
+    .sigma-key.space-key.active {
+      color:#03150b;
+    }
+
+    .sigma-hands-title {
+      margin:24px 0 12px;
+      text-align:center;
+      color:#83c99e;
+      font-size:11px;
+      letter-spacing:2px;
+    }
+
+    .sigma-hands {
+      display:flex;
+      justify-content:center;
+      align-items:flex-end;
+      gap:50px;
+      padding:8px 0 14px;
+    }
+
+    .sigma-hand {
+      width:150px;
+      height:125px;
+      position:relative;
+      display:flex;
+      justify-content:center;
+      align-items:flex-end;
+    }
+
+    .sigma-palm {
+      position:absolute;
+      bottom:0;
+      left:34px;
+      width:82px;
+      height:58px;
+      border:2px solid #286b48;
+      border-radius:25px 25px 35px 35px;
+      background:linear-gradient(145deg,#153e29,#092316);
+      box-shadow:inset 0 0 14px rgba(55,255,135,.08);
+    }
+
+    .sigma-finger {
+      position:absolute;
+      bottom:49px;
+      width:17px;
+      height:57px;
+      border:2px solid #286b48;
+      border-radius:12px 12px 8px 8px;
+      background:linear-gradient(90deg,#0b2918,#1b5132);
+      transition:all .15s ease;
+    }
+
+    .sigma-finger.left-pinky { left:22px; height:42px; }
+    .sigma-finger.left-ring { left:43px; height:58px; }
+    .sigma-finger.left-middle { left:64px; height:67px; }
+    .sigma-finger.left-index { left:85px; height:59px; }
+
+    .sigma-finger.right-index { left:43px; height:59px; }
+    .sigma-finger.right-middle { left:64px; height:67px; }
+    .sigma-finger.right-ring { left:85px; height:58px; }
+    .sigma-finger.right-pinky { left:106px; height:42px; }
+
+    .sigma-thumb {
+      position:absolute;
+      bottom:21px;
+      width:20px;
+      height:43px;
+      border:2px solid #286b48;
+      border-radius:13px;
+      background:linear-gradient(90deg,#0b2918,#1b5132);
+      transform:rotate(42deg);
+      transition:all .15s ease;
+    }
+
+    .sigma-hand.left .sigma-thumb { left:10px; }
+    .sigma-hand.right .sigma-thumb {
+      right:10px;
+      transform:rotate(-42deg);
+    }
+
+    .sigma-finger.active,
+    .sigma-thumb.active {
+      border-color:#a8ffd0;
+      background:linear-gradient(145deg,#c5ffdc,#24f77e);
+      box-shadow:0 0 9px #31ff88,0 0 20px rgba(49,255,136,.6);
+    }
+
+    .sigma-finger-label {
+      position:absolute;
+      bottom:-17px;
+      left:50%;
+      transform:translateX(-50%);
+      color:#6b9c7b;
+      font-size:8px;
+      letter-spacing:1px;
+      white-space:nowrap;
+    }
+
+    .sigma-finger.active .sigma-finger-label {
+      color:#aaffc7;
+    }
+
+    .sigma-finger-legend {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:7px;
+      margin-top:22px;
+    }
+
+    .sigma-finger-chip {
+      padding:6px 9px;
+      border:1px solid #244d35;
+      border-radius:5px;
+      color:#83a990;
+      background:#07150d;
+      font-size:9px;
+      letter-spacing:.5px;
+      transition:all .15s ease;
+    }
+
+    .sigma-finger-chip.active {
+      color:#03150b;
+      border-color:#70ffad;
+      background:#70ffad;
+      box-shadow:0 0 12px rgba(49,255,136,.4);
+      font-weight:bold;
+    }
+
+    .sigma-guide-hint {
+      margin:15px 0 0;
+      text-align:center;
+      color:#71947d;
+      font-size:10px;
+      line-height:1.6;
+    }
+
+    @media(max-width:600px) {
+      .sigma-keyboard-guide { padding:10px 6px; }
+      .sigma-keyboard { padding:6px 3px; }
+      .sigma-key-row { gap:2px; margin:4px 0; }
+      .sigma-key { height:29px; font-size:9px; border-radius:4px; }
+      .sigma-key-bump { width:6px; height:2px; bottom:4px; }
+      .sigma-hands { gap:5px; transform:scale(.82); transform-origin:top center; margin-bottom:-15px; }
+      .sigma-hand { width:140px; }
+      .sigma-finger-chip { font-size:8px; padding:5px 6px; }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+function createKeyboardGuide() {
+  if (keyboardGuideCreated) return;
+
+  const target = $("targetText");
+  if (!target || !target.parentElement) return;
+
+  injectKeyboardStyles();
+
+  const guide = document.createElement("section");
+  guide.id = "sigmaKeyboardGuide";
+  guide.className = "sigma-keyboard-guide";
+
+  guide.innerHTML = `
+    <div class="sigma-guide-heading">
+      <strong>TACTICAL KEYBOARD GUIDE</strong>
+      <span>LIVE FINGER POSITION SYSTEM</span>
+    </div>
+
+    <div class="sigma-keyboard" id="sigmaKeyboard"></div>
+
+    <div class="sigma-hands-title">
+      HAND POSITION // TOUCH TYPING GUIDE
+    </div>
+
+    <div class="sigma-hands">
+      <div class="sigma-hand left" id="sigmaLeftHand">
+        <div class="sigma-finger left-pinky" data-finger="left-pinky"></div>
+        <div class="sigma-finger left-ring" data-finger="left-ring"></div>
+        <div class="sigma-finger left-middle" data-finger="left-middle"></div>
+        <div class="sigma-finger left-index" data-finger="left-index"></div>
+        <div class="sigma-palm"></div>
+        <div class="sigma-thumb" data-finger="thumbs"></div>
+      </div>
+
+      <div class="sigma-hand right" id="sigmaRightHand">
+        <div class="sigma-finger right-index" data-finger="right-index"></div>
+        <div class="sigma-finger right-middle" data-finger="right-middle"></div>
+        <div class="sigma-finger right-ring" data-finger="right-ring"></div>
+        <div class="sigma-finger right-pinky" data-finger="right-pinky"></div>
+        <div class="sigma-palm"></div>
+        <div class="sigma-thumb" data-finger="thumbs"></div>
+      </div>
+    </div>
+
+    <div class="sigma-finger-legend" id="sigmaFingerLegend"></div>
+
+    <p class="sigma-guide-hint" id="sigmaGuideHint">
+      The next required key and its assigned finger will illuminate automatically.
+    </p>
+  `;
+
+  target.parentElement.insertAdjacentElement("afterend", guide);
+
+  const keyboard = $("sigmaKeyboard");
+
+  KEYBOARD_ROWS.forEach((row, rowIndex) => {
+    const rowElement = document.createElement("div");
+    rowElement.className = "sigma-key-row";
+
+    row.forEach(([key, finger]) => {
+      const keyElement = document.createElement("div");
+
+      keyElement.className = "sigma-key";
+      keyElement.dataset.key = key;
+      keyElement.dataset.finger = finger;
+      keyElement.textContent = key.toUpperCase();
+
+      if (rowIndex === 2 && ["a", "s", "d", "f", "j", "k", "l", ";"].includes(key)) {
+        keyElement.classList.add("home-key");
+      }
+
+      if (key === "f" || key === "j") {
+        const bump = document.createElement("span");
+        bump.className = "sigma-key-bump";
+        keyElement.appendChild(bump);
+      }
+
+      rowElement.appendChild(keyElement);
+    });
+
+    keyboard.appendChild(rowElement);
+  });
+
+  const spaceRow = document.createElement("div");
+  spaceRow.className = "sigma-space-row";
+
+  const spaceKey = document.createElement("div");
+  spaceKey.className = "sigma-key space-key";
+  spaceKey.dataset.key = "space";
+  spaceKey.dataset.finger = "thumbs";
+  spaceKey.textContent = "SPACE";
+
+  spaceRow.appendChild(spaceKey);
+  keyboard.appendChild(spaceRow);
+
+  const legend = $("sigmaFingerLegend");
+
+  FINGER_INFO.forEach((finger) => {
+    const chip = document.createElement("span");
+
+    chip.className = "sigma-finger-chip";
+    chip.dataset.finger = finger.id;
+    chip.textContent = finger.label;
+
+    legend.appendChild(chip);
+  });
+
+  // Add labels to the hand fingers.
+  document.querySelectorAll(".sigma-finger[data-finger]").forEach((finger) => {
+    const label = document.createElement("span");
+    label.className = "sigma-finger-label";
+
+    const fingerId = finger.dataset.finger;
+    const info = FINGER_INFO.find((item) => item.id === fingerId);
+
+    label.textContent = info
+      ? info.label.replace("LEFT ", "").replace("RIGHT ", "")
+      : "THUMB";
+
+    finger.appendChild(label);
+  });
+
+  keyboardGuideCreated = true;
+  updateKeyboardGuide();
+}
+
+function updateKeyboardGuide() {
+  const guide = $("sigmaKeyboardGuide");
+  if (!guide) return;
+
+  guide.querySelectorAll(".sigma-key.active").forEach((key) => {
+    key.classList.remove("active");
+  });
+
+  guide.querySelectorAll(".active[data-finger]").forEach((item) => {
+    item.classList.remove("active");
+  });
+
+  if (state.finished || !state.started) {
+    $("sigmaGuideHint").textContent =
+      "Press START MISSION to activate the live keyboard and finger guide.";
+    return;
+  }
+
+  const typed = getTyped();
+  const nextCharacter = state.target[typed.length];
+
+  if (nextCharacter === undefined) return;
+
+  const keyName = getKeyboardKey(nextCharacter);
+  const fingerName = getCharacterFinger(nextCharacter);
+
+  const matchingKey = Array.from(
+    guide.querySelectorAll(".sigma-key")
+  ).find((key) => key.dataset.key === keyName);
+
+  if (matchingKey) {
+    matchingKey.classList.add("active");
+  }
+
+  if (fingerName) {
+    guide.querySelectorAll(`[data-finger="${fingerName}"]`).forEach((item) => {
+      item.classList.add("active");
+    });
+  }
+
+  const readableKey = nextCharacter === " "
+    ? "SPACE"
+    : nextCharacter.toUpperCase();
+
+  const readableFinger = FINGER_INFO.find(
+    (item) => item.id === fingerName
+  )?.label || "ASSIGNED FINGER";
+
+  $("sigmaGuideHint").textContent =
+    `NEXT KEY: ${readableKey}  //  USE: ${readableFinger}`;
+}
+
+/* ==========================================================
+   NAVIGATION
+   ========================================================== */
 
 function switchPage(pageName) {
   document.querySelectorAll(".page").forEach((page) => {
@@ -235,7 +792,9 @@ document.querySelectorAll("[data-page]").forEach((button) => {
   });
 });
 
-/* -------------------- SETTINGS -------------------- */
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
 
 function selectedWordCount() {
   const choice = $("wordCountSetting").value;
@@ -294,7 +853,9 @@ $("saveSettingsBtn").addEventListener("click", () => {
   updateTopStats();
 });
 
-/* -------------------- MISSION TEXT -------------------- */
+/* ==========================================================
+   MISSION TEXT
+   ========================================================== */
 
 function randomItem(array) {
   return array[Math.floor(Math.random() * array.length)];
@@ -373,6 +934,7 @@ function prepareMission() {
   $("startBtn").textContent = "▶ START MISSION";
 
   renderTarget("");
+  updateKeyboardGuide();
 }
 
 function renderTarget(typedText) {
@@ -400,6 +962,7 @@ function renderTarget(typedText) {
   }
 
   $("targetText").replaceChildren(fragment);
+  updateKeyboardGuide();
 }
 
 function startMission() {
@@ -493,7 +1056,9 @@ function getScore(wpm, accuracy, won) {
   return won ? Math.max(0, base) : Math.max(0, Math.round(base * 0.25));
 }
 
-/* -------------------- TIMER -------------------- */
+/* ==========================================================
+   TIMER
+   ========================================================== */
 
 function updateTimer() {
   if (!state.started || state.finished) return;
@@ -505,8 +1070,6 @@ function updateTimer() {
 
   updateLiveStats();
 
-  // Mistakes ki koi limit nahi hai.
-  // Timer sirf time complete hone par mission finish karega.
   if (remaining <= 0) {
     const success = isTargetComplete(getTyped());
 
@@ -534,7 +1097,9 @@ function updateLiveStats() {
     `${Math.min(completedWords, state.words)} / ${state.words}`;
 }
 
-/* -------------------- TYPING INPUT -------------------- */
+/* ==========================================================
+   TYPING INPUT
+   ========================================================== */
 
 // Wrong characters are blocked and counted.
 // There is NO mistake limit.
@@ -578,9 +1143,6 @@ $("typingInput").addEventListener("keydown", (event) => {
 
     updateLiveStats();
     renderTarget(getTyped());
-
-    // No finishMission call here.
-    // User can make unlimited mistakes.
   }
 });
 
@@ -637,8 +1199,6 @@ $("typingInput").addEventListener("input", () => {
 
         renderTarget(validTyped);
         updateLiveStats();
-
-        // Wrong input is blocked, but mistakes never stop the mission.
         return;
       }
 
@@ -658,15 +1218,14 @@ $("typingInput").addEventListener("input", () => {
   renderTarget(typed);
   updateLiveStats();
 
-  // INSTANT COMPLETION:
-  // Final correct character typed = show results immediately.
-  // No timer wait and no mistake limit.
   if (isTargetComplete(typed)) {
     finishMission(true, "MISSION COMPLETE");
   }
 });
 
-/* -------------------- RESULTS -------------------- */
+/* ==========================================================
+   RESULTS
+   ========================================================== */
 
 function finishMission(success, message) {
   if (state.finished) return;
@@ -701,6 +1260,8 @@ function finishMission(success, message) {
   $("finalWpm").textContent = `${wpm} WPM`;
   $("finalScore").textContent = String(score);
   $("finalMistakes").textContent = String(state.mistakes);
+
+  updateKeyboardGuide();
 
   const record = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -743,7 +1304,9 @@ $("overlayRetry").addEventListener("click", () => {
   startMission();
 });
 
-/* -------------------- LOCAL HISTORY -------------------- */
+/* ==========================================================
+   LOCAL HISTORY
+   ========================================================== */
 
 function readLocalResults() {
   try {
@@ -844,7 +1407,9 @@ function escapeHTML(value) {
   }[char]));
 }
 
-/* -------------------- SIGN IN / SIGN UP -------------------- */
+/* ==========================================================
+   SIGN IN / SIGN UP
+   ========================================================== */
 
 function openAuthModal() {
   $("authModal").classList.remove("hidden");
@@ -1037,7 +1602,9 @@ $("authForm").addEventListener("submit", async (event) => {
   }
 });
 
-/* -------------------- SAVE PLAYER PROFILE -------------------- */
+/* ==========================================================
+   SAVE PLAYER PROFILE
+   ========================================================== */
 
 async function saveProfile(displayName) {
   if (!supabaseClient || !state.user) return;
@@ -1067,7 +1634,9 @@ async function saveProfile(displayName) {
   state.avatarUrl = avatarUrl || "";
 }
 
-/* -------------------- SIGN OUT -------------------- */
+/* ==========================================================
+   SIGN OUT
+   ========================================================== */
 
 $("signOutBtn").addEventListener("click", async () => {
   if (supabaseClient) {
@@ -1088,7 +1657,9 @@ $("signOutBtn").addEventListener("click", async () => {
   await loadLeaderboard();
 });
 
-/* -------------------- AUTH BUTTON -------------------- */
+/* ==========================================================
+   AUTH BUTTON
+   ========================================================== */
 
 function updateAuthButton() {
   const button = $("signInBtn");
@@ -1120,7 +1691,9 @@ function updateAuthButton() {
   }
 }
 
-/* -------------------- SUPABASE SESSION -------------------- */
+/* ==========================================================
+   SUPABASE SESSION
+   ========================================================== */
 
 async function getCurrentUser() {
   if (!supabaseClient) {
@@ -1239,7 +1812,9 @@ async function initAuth() {
   }
 }
 
-/* -------------------- SCORE PUBLISHING -------------------- */
+/* ==========================================================
+   SCORE PUBLISHING
+   ========================================================== */
 
 async function publishScore(record) {
   if (!supabaseClient) {
@@ -1325,7 +1900,9 @@ async function publishScore(record) {
   return data;
 }
 
-/* -------------------- SHARED TOP 100 RECORDS -------------------- */
+/* ==========================================================
+   SHARED TOP 100 RECORDS
+   ========================================================== */
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
@@ -1461,13 +2038,17 @@ async function loadLeaderboard() {
 
 $("refreshRecordsBtn").addEventListener("click", loadLeaderboard);
 
-/* -------------------- INITIALIZE -------------------- */
+/* ==========================================================
+   INITIALIZE
+   ========================================================== */
 
 function initialize() {
   state.words = selectedWordCount();
   state.seconds = selectedTime();
   state.mode = $("modeSetting").value;
   state.caseMode = $("caseSetting").value;
+
+  createKeyboardGuide();
 
   prepareMission();
   renderHistory();
@@ -1477,3 +2058,4 @@ function initialize() {
 }
 
 initialize();
+
