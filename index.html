@@ -2,10 +2,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="maOBP4aVNXhdS7ef6CjhLeiLdqHRl1c00Ys6EFoem8U" />
+  <meta name="google-site-verification" content="maOB4aVNXhdS7ef6CjhLeiLdqHRl1c00Ys6EFoem8U" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#030907">
+  <meta name="description" content="SIGMA KEY is a free online typing tutor and typing speed test. Learn correct finger placement, keyboard techniques, speed and accuracy.">
   <title>SIGMA KEY | Cyber Typing Arena</title>
   <link rel="canonical" href="https://salarkhan0359169-maker.github.io/SIGMA-key/">
   <link rel="stylesheet" href="style.css">
@@ -35,9 +36,12 @@
     <button class="nav-btn" data-page="results">03 / RESULTS</button>
     <button class="nav-btn" data-page="records">04 / ALL RECORDS</button>
     <button class="nav-btn" data-page="online">05 / ONLINE</button>
+    <button class="nav-btn" data-page="learn">06 / LEARN</button>
   </nav>
 
   <main class="container">
+
+    <!-- ARENA -->
     <section class="page active" id="page-arena">
       <div class="section-heading">
         <div>
@@ -88,23 +92,20 @@
               Press START MISSION to activate the live finger guide.
             </p>
 
-            <!-- REFERENCE KEYBOARD AND HAND IMAGE -->
             <div class="reference-art-wrap" id="referenceArtWrap">
 
               <img
                 class="reference-keyboard-art"
-                src="keyboard-reference.webp"
-                alt="Futuristic keyboard with two illustrated hands in touch typing position"
+                src="keyboard-reference.webp.jpeg"
+                alt="Keyboard and hands in touch typing position"
               >
 
-              <!-- Dynamic next-key highlight -->
               <span
                 class="reference-key-marker"
                 id="referenceKeyMarker"
                 aria-hidden="true">
               </span>
 
-              <!-- Dynamic finger highlight -->
               <span
                 class="reference-finger-marker"
                 id="referenceFingerMarker"
@@ -113,7 +114,6 @@
 
             </div>
 
-            <!-- NEXT FINGER INFORMATION -->
             <div class="next-finger-display">
               <span class="next-finger-label">NEXT CHARACTER</span>
               <strong id="nextGuideCharacter">—</strong>
@@ -167,6 +167,304 @@
         Your result appears here immediately. Your detailed report remains available in Results.
       </div>
     </section>
+
+    <!-- LEARNING SYSTEM -->
+    <section class="page" id="page-learn">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">// KEYBOARD TRAINING PROGRAM</p>
+          <h1>LEARN <span class="green">TYPING</span></h1>
+          <p class="muted">Learn correct hand position, finger placement and keyboard techniques step by step.</p>
+        </div>
+        <div class="status-pill"><span class="pulse"></span> TRAINING MODE</div>
+      </div>
+
+      <!-- LEARNING OVERVIEW -->
+      <div class="metrics learning-metrics">
+        <div class="metric">
+          <small>YOUR LEVEL</small>
+          <strong id="learningLevel">BEGINNER</strong>
+        </div>
+        <div class="metric">
+          <small>COMPLETED LESSONS</small>
+          <strong id="completedLessons">0</strong>
+        </div>
+        <div class="metric">
+          <small>TOTAL LESSONS</small>
+          <strong id="totalLessons">7</strong>
+        </div>
+        <div class="metric">
+          <small>PROGRESS</small>
+          <strong id="learningProgress">0<span>%</span></strong>
+        </div>
+      </div>
+
+      <!-- LESSON SELECTION -->
+      <div class="panel learning-panel">
+        <div class="learning-panel-heading">
+          <div>
+            <p class="eyebrow">// TRAINING CURRICULUM</p>
+            <h2>YOUR <span class="green">LESSONS</span></h2>
+          </div>
+          <span class="small muted">START FROM LESSON 01</span>
+        </div>
+
+        <div class="lesson-grid" id="lessonGrid">
+
+          <button class="lesson-card active" type="button" data-lesson="0">
+            <span class="lesson-number">01</span>
+            <span class="lesson-card-content">
+              <strong>HAND POSITION</strong>
+              <small>Learn how to position both hands correctly.</small>
+            </span>
+            <span class="lesson-card-status">START</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="1">
+            <span class="lesson-number">02</span>
+            <span class="lesson-card-content">
+              <strong>HOME ROW</strong>
+              <small>Learn ASDF and JKL; finger positions.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="2">
+            <span class="lesson-number">03</span>
+            <span class="lesson-card-content">
+              <strong>TOP ROW</strong>
+              <small>Learn QWERTYUIOP with the correct fingers.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="3">
+            <span class="lesson-number">04</span>
+            <span class="lesson-card-content">
+              <strong>BOTTOM ROW</strong>
+              <small>Learn ZXCVBNM finger movements.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="4">
+            <span class="lesson-number">05</span>
+            <span class="lesson-card-content">
+              <strong>SHIFT & CAPITALS</strong>
+              <small>Learn uppercase letters and Shift technique.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="5">
+            <span class="lesson-number">06</span>
+            <span class="lesson-card-content">
+              <strong>NUMBERS & SYMBOLS</strong>
+              <small>Learn numbers, symbols and special keys.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+          <button class="lesson-card" type="button" data-lesson="6">
+            <span class="lesson-number">07</span>
+            <span class="lesson-card-content">
+              <strong>FINAL PRACTICE</strong>
+              <small>Test your finger placement and typing skills.</small>
+            </span>
+            <span class="lesson-card-status">LOCKED</span>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- ACTIVE LESSON -->
+      <div class="panel active-lesson-panel" id="activeLessonPanel">
+
+        <div class="active-lesson-heading">
+          <div>
+            <p class="eyebrow">// CURRENT TRAINING LESSON</p>
+            <h2 id="lessonTitle">01 / HAND POSITION</h2>
+            <p class="muted" id="lessonDescription">
+              Learn the correct position for both hands before you start typing.
+            </p>
+          </div>
+          <span class="lesson-level" id="lessonLevel">BEGINNER</span>
+        </div>
+
+        <!-- FUTURE ANIMATED KEYBOARD AND HAND VISUAL -->
+        <div class="learning-visual-stage" id="learningVisualStage">
+
+          <div class="learning-visual-header">
+            <span>INTERACTIVE FINGER GUIDE</span>
+            <span class="green" id="learningVisualStatus">READY</span>
+          </div>
+
+          <div class="learning-visual-placeholder" id="learningVisualPlaceholder">
+
+            <div class="visual-placeholder-icon">⌨</div>
+
+            <h3>KEYBOARD & HAND TRAINER</h3>
+
+            <p>
+              Your interactive keyboard and animated two-hand finger guide
+              will appear here.
+            </p>
+
+            <p class="small muted">
+              Each lesson will highlight the correct key and show which
+              finger should press it.
+            </p>
+
+          </div>
+
+          <!-- These elements will be connected to the animated visual later. -->
+          <div class="learning-live-instruction" id="learningLiveInstruction">
+            <span class="small muted">CURRENT INSTRUCTION</span>
+            <strong id="learningInstructionText">
+              Place both hands comfortably on the keyboard.
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- FINGER INFORMATION -->
+        <div class="finger-information">
+          <h3>FINGER POSITION GUIDE</h3>
+
+          <div class="finger-guide-grid">
+
+            <div class="finger-guide-item">
+              <span class="finger-side">LEFT HAND</span>
+              <strong>Little Finger</strong>
+              <small>Q · A · Z</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">LEFT HAND</span>
+              <strong>Ring Finger</strong>
+              <small>W · S · X</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">LEFT HAND</span>
+              <strong>Middle Finger</strong>
+              <small>E · D · C</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">LEFT HAND</span>
+              <strong>Index Finger</strong>
+              <small>R · F · V · T · G · B</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">RIGHT HAND</span>
+              <strong>Index Finger</strong>
+              <small>Y · H · N · U · J · M</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">RIGHT HAND</span>
+              <strong>Middle Finger</strong>
+              <small>I · K · ,</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">RIGHT HAND</span>
+              <strong>Ring Finger</strong>
+              <small>O · L · .</small>
+            </div>
+
+            <div class="finger-guide-item">
+              <span class="finger-side">RIGHT HAND</span>
+              <strong>Little Finger</strong>
+              <small>P · ; · / and other keys</small>
+            </div>
+
+          </div>
+
+          <p class="small muted">
+            Thumbs are generally used for the Spacebar.
+          </p>
+        </div>
+
+        <!-- LESSON INSTRUCTIONS -->
+        <div class="lesson-instructions">
+          <p class="eyebrow">// LESSON INSTRUCTIONS</p>
+          <h3>WHAT YOU WILL LEARN</h3>
+
+          <ol id="lessonInstructionList">
+            <li>Sit comfortably and keep your wrists relaxed.</li>
+            <li>Place your left hand on the left side of the keyboard.</li>
+            <li>Place your right hand on the right side of the keyboard.</li>
+            <li>Keep your fingers relaxed and ready to move.</li>
+          </ol>
+        </div>
+
+        <!-- PRACTICE AREA -->
+        <div class="lesson-practice-area" id="lessonPracticeArea">
+
+          <div class="practice-heading">
+            <div>
+              <p class="eyebrow">// GUIDED PRACTICE</p>
+              <h3>TRY IT YOURSELF</h3>
+            </div>
+            <span class="small muted" id="lessonPracticeStatus">LESSON NOT STARTED</span>
+          </div>
+
+          <p id="lessonPracticePrompt">
+            Follow the instructions above. Start the lesson when you are ready.
+          </p>
+
+          <div class="lesson-practice-target" id="lessonPracticeTarget">
+            READY
+          </div>
+
+          <label class="sr-only" for="lessonPracticeInput">
+            Type the requested practice characters
+          </label>
+
+          <input
+            type="text"
+            id="lessonPracticeInput"
+            placeholder="Practice input will appear here..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            disabled
+          >
+
+          <div class="practice-feedback" id="lessonPracticeFeedback" aria-live="polite">
+            Complete the lesson instructions to begin practice.
+          </div>
+
+        </div>
+
+        <!-- LESSON CONTROLS -->
+        <div class="lesson-actions">
+          <button class="btn btn-outline" id="previousLessonBtn" type="button" disabled>
+            ← PREVIOUS LESSON
+          </button>
+
+          <button class="btn btn-primary" id="startLessonBtn" type="button">
+            START LESSON
+          </button>
+
+          <button class="btn btn-outline" id="nextLessonBtn" type="button">
+            NEXT LESSON →
+          </button>
+        </div>
+
+      </div>
+
+      <div class="tip-line">
+        <span class="green">[TRAINING TIP]</span>
+        Learn the correct finger positions first. Speed comes naturally with regular practice.
+      </div>
+
+    </section>
+    <!-- END LEARNING SYSTEM -->
 
     <!-- SETTINGS -->
     <section class="page" id="page-settings">
@@ -374,6 +672,7 @@
         <button class="btn btn-outline" data-page="records">VIEW ALL RECORDS</button>
       </div>
     </section>
+
   </main>
 
   <!-- SEO CONTENT -->
@@ -384,7 +683,7 @@
       SIGMA KEY is a free online typing speed test and cyber
       typing practice platform. It helps users improve their
       typing speed, accuracy and keyboard skills through
-      interactive typing missions.
+      interactive typing missions and guided keyboard lessons.
     </p>
 
     <h2>FEATURES OF SIGMA KEY</h2>
@@ -392,6 +691,8 @@
     <ul>
       <li>Online typing speed test with WPM tracking.</li>
       <li>Typing accuracy and mistake tracking.</li>
+      <li>Interactive keyboard and finger placement training.</li>
+      <li>Beginner lessons for home, top and bottom keyboard rows.</li>
       <li>20, 50 and custom word typing challenges.</li>
       <li>30, 60, 120 and custom time limits.</li>
       <li>English, numbers, symbols and mixed typing modes.</li>
@@ -402,10 +703,9 @@
     <h2>HOW TO USE SIGMA KEY</h2>
 
     <p>
-      Select your preferred typing settings, start a mission,
-      and type the displayed text before the timer expires.
-      Track your words per minute, accuracy and mistakes
-      after completing each challenge.
+      Learn correct keyboard finger placement in the Learn section.
+      Practice each lesson, then visit the Arena to test your typing
+      speed, accuracy and performance.
     </p>
 
     <h2>IMPROVE YOUR TYPING SKILLS</h2>
@@ -467,3 +767,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
