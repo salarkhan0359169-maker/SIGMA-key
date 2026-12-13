@@ -103,8 +103,8 @@
             <span class="muted">Awaiting mission initialization...</span>
           </div>
 
-          <!-- CODE-GENERATED KEYBOARD AND HANDS -->
-          <section class="keyboard-guide" id="keyboardGuide" aria-label="Animated keyboard and finger placement guide">
+          <!-- ORIGINAL IMAGE-BASED KEYBOARD GUIDE -->
+          <section class="keyboard-guide image-mode" id="keyboardGuide" aria-label="Keyboard finger guide">
 
             <div class="keyboard-guide-header">
               <div>
@@ -118,95 +118,49 @@
             </div>
 
             <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
-              Press START MISSION to activate the animated keyboard.
+              Press START MISSION to activate the keyboard guide.
             </p>
 
             <div
-              class="reference-art-wrap animated-typing-scene"
+              class="reference-art-wrap"
               id="referenceArtWrap"
               data-typing-scene="arena"
             >
 
               <div class="cyber-scene-top">
                 <span>SIGMA KEY // TOUCH TYPING VISUALIZER</span>
-                <span>LIVE FINGER TRACKING</span>
+                <span>LIVE KEY HIGHLIGHT</span>
               </div>
 
-              <!-- VISUALIZER STAGE -->
+              <!-- ORIGINAL KEYBOARD IMAGE -->
               <div class="keyboard-reference-stage" id="keyboardReferenceStage">
 
-                <!-- GENERATED HANDS -->
-                <div class="typing-hands" id="typingHands" aria-label="Animated typing hands">
-
-                  <div class="hand hand-left" data-hand="left">
-                    <div class="hand-palm"></div>
-
-                    <div class="hand-fingers">
-                      <div class="finger finger-pinky" data-finger="left-pinky">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-ring" data-finger="left-ring">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-middle" data-finger="left-middle">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-index" data-finger="left-index">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-thumb" data-finger="left-thumb">
-                        <span class="finger-joint"></span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="hand hand-right" data-hand="right">
-                    <div class="hand-palm"></div>
-
-                    <div class="hand-fingers">
-                      <div class="finger finger-index" data-finger="right-index">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-middle" data-finger="right-middle">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-ring" data-finger="right-ring">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-pinky" data-finger="right-pinky">
-                        <span class="finger-joint"></span>
-                      </div>
-
-                      <div class="finger finger-thumb" data-finger="right-thumb">
-                        <span class="finger-joint"></span>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-
-                <!-- JAVASCRIPT GENERATES ALL KEYBOARD KEYS HERE -->
-                <div
-                  class="cyber-keyboard-frame"
-                  id="cyberKeyboardFrame"
+                <img
+                  src="./keyboard-reference.webp"
+                  alt="SIGMA KEY QWERTY keyboard finger placement reference"
+                  class="keyboard-reference-image"
+                  id="keyboardReferenceImage"
+                  draggable="false"
                 >
-                  <div
-                    class="cyber-keyboard"
-                    id="cyberKeyboard"
-                    aria-label="Generated QWERTY keyboard"
-                  ></div>
-                </div>
+
+                <!-- ONLY THE TARGET KEY MARKER -->
+                <div
+                  class="reference-key-marker"
+                  id="referenceKeyMarker"
+                  aria-hidden="true"
+                ></div>
+
+                <!-- DISABLED FINGER MARKER: NO FINGER ANIMATION -->
+                <div
+                  class="reference-finger-marker"
+                  id="referenceFingerMarker"
+                  aria-hidden="true"
+                ></div>
 
               </div>
             </div>
 
+            <!-- TEXT-ONLY FINGER GUIDE -->
             <div class="next-finger-display">
               <span class="next-finger-label">NEXT CHARACTER</span>
               <strong id="nextGuideCharacter">—</strong>
