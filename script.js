@@ -362,7 +362,6 @@ const FINGER_INFO = {
 };
 
 const KEY_FINGER_MAP = {
-  // Number row
   "`": "left-pinky",
   "1": "left-pinky",
   "2": "left-ring",
@@ -377,7 +376,6 @@ const KEY_FINGER_MAP = {
   "-": "right-pinky",
   "=": "right-pinky",
 
-  // QWERTY row
   "q": "left-pinky",
   "w": "left-ring",
   "e": "left-middle",
@@ -392,7 +390,6 @@ const KEY_FINGER_MAP = {
   "]": "right-pinky",
   "\\": "right-pinky",
 
-  // Home row
   "a": "left-pinky",
   "s": "left-ring",
   "d": "left-middle",
@@ -405,7 +402,6 @@ const KEY_FINGER_MAP = {
   ";": "right-pinky",
   "'": "right-pinky",
 
-  // Bottom row
   "z": "left-pinky",
   "x": "left-ring",
   "c": "left-middle",
@@ -417,7 +413,6 @@ const KEY_FINGER_MAP = {
   ".": "right-ring",
   "/": "right-pinky",
 
-  // Space
   " ": "right-thumb"
 };
 
@@ -473,14 +468,9 @@ function getFingerLabel(fingerName) {
 
 /* ==========================================================
    9. IMAGE-BASED KEYBOARD GUIDE
-   Uses the image and marker elements from index.html.
-   No generated keyboard or SVG fingers are created.
    ========================================================== */
 
 const KEY_IMAGE_POSITIONS = {
-  // Percentage coordinates relative to image stage.
-
-  // Number row
   "`": [8.0, 48.0],
   "1": [12.0, 48.0],
   "2": [18.0, 48.0],
@@ -495,7 +485,6 @@ const KEY_IMAGE_POSITIONS = {
   "-": [72.0, 48.0],
   "=": [78.0, 48.0],
 
-  // QWERTY row
   "q": [12.0, 58.0],
   "w": [18.0, 58.0],
   "e": [24.0, 58.0],
@@ -510,7 +499,6 @@ const KEY_IMAGE_POSITIONS = {
   "]": [78.0, 58.0],
   "\\": [84.0, 58.0],
 
-  // Home row
   "a": [14.0, 68.0],
   "s": [20.0, 68.0],
   "d": [26.0, 68.0],
@@ -523,7 +511,6 @@ const KEY_IMAGE_POSITIONS = {
   ";": [68.0, 68.0],
   "'": [74.0, 68.0],
 
-  // Bottom row
   "z": [18.0, 78.0],
   "x": [24.0, 78.0],
   "c": [30.0, 78.0],
@@ -535,7 +522,6 @@ const KEY_IMAGE_POSITIONS = {
   ".": [66.0, 78.0],
   "/": [72.0, 78.0],
 
-  // Spacebar
   "space": [50.0, 88.0]
 };
 
@@ -551,15 +537,14 @@ function getGuideElements() {
 
     image:
       wrap?.querySelector("img") ||
+      document.querySelector("#referenceArtWrap img") ||
       document.querySelector(
         ".reference-keyboard-art.keyboard-reference-image"
       ),
 
-    keyMarker:
-      $("referenceKeyMarker"),
+    keyMarker: $("referenceKeyMarker"),
 
-    fingerMarker:
-      $("referenceFingerMarker")
+    fingerMarker: $("referenceFingerMarker")
   };
 }
 
@@ -827,7 +812,6 @@ function switchPage(pageName) {
 document.querySelectorAll("[data-page]").forEach((button) => {
   button.addEventListener("click", (event) => {
     event.preventDefault();
-
     switchPage(button.dataset.page);
   });
 });
@@ -962,7 +946,6 @@ function makeToken() {
     const kind = Math.floor(Math.random() * 3);
 
     if (kind === 0) return randomNumberToken();
-
     if (kind === 1) return randomSymbolToken();
 
     return randomItem(WORDS);
@@ -1342,7 +1325,7 @@ on("typingInput", "keydown", (event) => {
     return;
   }
 
-  pressSceneKey(event.key);
+  pressSceneKey();
 });
 
 
@@ -1369,7 +1352,6 @@ on("typingInput", "input", () => {
   const typed = getTyped();
   const previous = state.lastTyped;
 
-  // Handle deletion / backspace.
   if (typed.length < previous.length) {
     for (const position of state.errorPositions) {
       if (position >= typed.length) {
@@ -1391,7 +1373,6 @@ on("typingInput", "input", () => {
     return;
   }
 
-  // Handle newly entered characters.
   if (typed.length > previous.length) {
     let validTyped = previous;
 
@@ -1796,7 +1777,6 @@ document.querySelectorAll("[data-lesson]").forEach((button) => {
 
 function openAuthModal() {
   $("authModal")?.classList.remove("hidden");
-
   updateAuthModal();
 }
 
@@ -1861,7 +1841,7 @@ function updateAuthModal() {
       );
     }
 
-    modalAvatar?.replaceChildren(
+    modalAvatar.replaceChildren(
       createAvatar(
         state.profileName,
         state.avatarUrl,
@@ -2693,8 +2673,6 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  // Use existing reference image.
-  // Never generate another keyboard or SVG hand.
   initializeImageGuide();
 
   prepareMission();
@@ -2727,4 +2705,5 @@ if (document.readyState === "loading") {
 /* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
+
 
