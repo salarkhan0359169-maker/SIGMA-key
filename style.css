@@ -197,30 +197,18 @@ footer span:first-child { color: var(--text); }
   color: var(--text);
   line-height: 1.8;
 }
-
 .seo-section h2 {
   color: var(--green);
   font-size: 15px;
   margin-top: 22px;
 }
-
-.seo-section h2:first-child {
-  margin-top: 0;
-}
-
-.seo-section p,
-.seo-section li {
+.seo-section h2:first-child { margin-top: 0; }
+.seo-section p, .seo-section li {
   color: var(--muted);
   font-size: 12px;
 }
-
-.seo-section ul {
-  padding-left: 22px;
-}
-
-.seo-section li {
-  margin: 8px 0;
-}
+.seo-section ul { padding-left: 22px; }
+.seo-section li { margin: 8px 0; }
 
 /* ---------------- SIGMA KEY PROFILE AVATARS ---------------- */
 
@@ -236,7 +224,6 @@ footer span:first-child { color: var(--text); }
   color: var(--green);
   box-shadow: 0 0 8px rgba(55, 255, 145, 0.15);
 }
-
 .sigma-avatar img {
   display: block;
   width: 100%;
@@ -244,35 +231,605 @@ footer span:first-child { color: var(--text); }
   object-fit: cover;
   border-radius: 50%;
 }
-
-#signInBtn {
-  align-items: center;
-  gap: 8px;
-}
-
-#signInBtn .sigma-avatar {
-  width: 25px;
-  height: 25px;
-}
-
+#signInBtn { align-items: center; gap: 8px; }
+#signInBtn .sigma-avatar { width: 25px; height: 25px; }
 #modalProfileAvatar .sigma-avatar {
   width: 64px;
   height: 64px;
   margin: 0 auto;
 }
-
-#recordsBody .sigma-avatar {
-  width: 30px;
-  height: 30px;
+#recordsBody .sigma-avatar { width: 30px; height: 30px; }
+#recordsBody td { vertical-align: middle; }
+@media (max-width: 720px) {
+  #signInBtn { max-width: 190px; font-size: 9px; }
 }
 
-#recordsBody td {
-  vertical-align: middle;
+/* ==========================================================
+   SIGMA KEY — FUTURISTIC KEYBOARD & FINGER GUIDE
+   ========================================================== */
+
+.keyboard-guide {
+  width: 100%;
+  margin: 30px 0 25px;
+  padding: clamp(14px, 2.5vw, 24px);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(55, 255, 145, .22);
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(0, 105, 75, .13), transparent 70%),
+    linear-gradient(145deg, rgba(4, 19, 15, .98), rgba(2, 9, 9, .98));
+  box-shadow: inset 0 0 35px rgba(0, 255, 170, .025),
+              0 0 22px rgba(0, 255, 145, .035);
 }
+
+.keyboard-guide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(55, 255, 145, .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(55, 255, 145, .13) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.keyboard-guide > * {
+  position: relative;
+  z-index: 1;
+}
+
+.keyboard-guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.keyboard-guide-header .eyebrow {
+  margin: 0 0 6px;
+  font-size: 9px;
+}
+
+.keyboard-guide-header h2 {
+  margin: 0;
+  font-size: clamp(13px, 2vw, 18px);
+  letter-spacing: 1.5px;
+}
+
+.keyboard-guide-status {
+  padding: 7px 10px;
+  border: 1px solid rgba(141, 234, 255, .3);
+  color: var(--cyan);
+  font-size: 9px;
+  letter-spacing: 1px;
+  background: rgba(0, 30, 40, .25);
+}
+
+.keyboard-guide-instruction {
+  margin: 12px 0 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* HAND DISPLAY */
+
+.hands-guide {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(25px, 9vw, 125px);
+  width: 100%;
+  max-width: 740px;
+  margin: 8px auto 5px;
+  padding: 8px 10px 0;
+}
+
+.hand-unit {
+  width: min(42%, 235px);
+  min-width: 125px;
+  text-align: center;
+}
+
+.hand-label {
+  margin-bottom: 8px;
+  color: rgba(141, 234, 255, .75);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.hand-visual {
+  position: relative;
+  width: 100%;
+  height: clamp(100px, 15vw, 145px);
+  max-width: 225px;
+  margin: 0 auto;
+  filter: drop-shadow(0 0 8px rgba(0, 230, 190, .12));
+}
+
+/* Palm */
+
+.hand-palm {
+  position: absolute;
+  left: 22%;
+  bottom: 2%;
+  width: 57%;
+  height: 54%;
+  border: 1px solid rgba(125, 238, 255, .65);
+  border-radius: 42% 42% 25% 25%;
+  background:
+    linear-gradient(140deg, rgba(45, 135, 133, .95), rgba(7, 46, 49, .98) 68%);
+  box-shadow:
+    inset 0 4px 12px rgba(150, 255, 255, .18),
+    0 0 15px rgba(0, 230, 210, .1);
+}
+
+/* Fingers */
+
+.hand-finger {
+  position: absolute;
+  bottom: 43%;
+  width: 14%;
+  height: 48%;
+  border: 1px solid rgba(180, 255, 255, .6);
+  border-radius: 40% 40% 25% 25%;
+  background: linear-gradient(90deg, #124d4d, #318e89 45%, #0b3538);
+  transform-origin: bottom center;
+  box-shadow: inset 0 3px 5px rgba(255,255,255,.12);
+  transition: .18s ease;
+}
+
+.left-hand .finger-pinky {
+  left: 13%;
+  height: 33%;
+  transform: rotate(-17deg);
+}
+.left-hand .finger-ring {
+  left: 28%;
+  height: 49%;
+  transform: rotate(-7deg);
+}
+.left-hand .finger-middle {
+  left: 44%;
+  height: 56%;
+}
+.left-hand .finger-index {
+  left: 60%;
+  height: 48%;
+  transform: rotate(7deg);
+}
+
+.right-hand .finger-index {
+  left: 25%;
+  height: 48%;
+  transform: rotate(-7deg);
+}
+.right-hand .finger-middle {
+  left: 41%;
+  height: 56%;
+}
+.right-hand .finger-ring {
+  left: 57%;
+  height: 49%;
+  transform: rotate(7deg);
+}
+.right-hand .finger-pinky {
+  left: 72%;
+  height: 33%;
+  transform: rotate(17deg);
+}
+
+/* Thumb */
+
+.hand-thumb {
+  position: absolute;
+  z-index: 2;
+  left: 6%;
+  bottom: 13%;
+  width: 29%;
+  height: 23%;
+  border: 1px solid rgba(180, 255, 255, .65);
+  border-radius: 45%;
+  transform: rotate(38deg);
+  background: linear-gradient(90deg, #124d4d, #318e89);
+  transition: .18s ease;
+}
+
+.right-hand .hand-thumb {
+  left: auto;
+  right: 6%;
+  transform: rotate(-38deg);
+}
+
+.hand-caption {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+/* Finger colour zones */
+
+[data-finger="left-pinky"],
+.finger-left-pinky {
+  --finger-color: #ff637d;
+}
+[data-finger="left-ring"],
+.finger-left-ring {
+  --finger-color: #ffae55;
+}
+[data-finger="left-middle"],
+.finger-left-middle {
+  --finger-color: #f4df61;
+}
+[data-finger="left-index"],
+.finger-left-index {
+  --finger-color: #58f58a;
+}
+[data-finger="right-index"],
+.finger-right-index {
+  --finger-color: #48e8ff;
+}
+[data-finger="right-middle"],
+.finger-right-middle {
+  --finger-color: #649bff;
+}
+[data-finger="right-ring"],
+.finger-right-ring {
+  --finger-color: #bd83ff;
+}
+[data-finger="right-pinky"],
+.finger-right-pinky {
+  --finger-color: #ff79d2;
+}
+
+/* Active hand finger */
+
+.hand-finger.active {
+  background: linear-gradient(90deg, var(--finger-color), #ffffff);
+  border-color: #fff;
+  box-shadow:
+    0 0 8px var(--finger-color),
+    0 0 20px var(--finger-color),
+    inset 0 0 8px rgba(255,255,255,.8);
+  transform: translateY(-7px) scale(1.08);
+}
+
+.hand-thumb.active {
+  background: linear-gradient(90deg, #fff, #55eaff);
+  border-color: white;
+  box-shadow: 0 0 10px #55eaff, 0 0 22px #55eaff;
+  transform: translateY(-6px) rotate(38deg);
+}
+
+.right-hand .hand-thumb.active {
+  transform: translateY(-6px) rotate(-38deg);
+}
+
+/* KEYBOARD FRAME */
+
+.keyboard-stage {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0 12px;
+  scrollbar-color: rgba(55,255,145,.35) #06120d;
+  scrollbar-width: thin;
+}
+
+.keyboard-frame {
+  width: max-content;
+  min-width: min(100%, 650px);
+  margin: 0 auto;
+  padding: 14px clamp(10px, 2vw, 22px) 18px;
+  border: 1px solid rgba(141, 234, 255, .27);
+  border-radius: 12px;
+  background:
+    linear-gradient(145deg, rgba(14, 33, 38, .98), rgba(3, 12, 15, .99));
+  box-shadow:
+    inset 0 2px 8px rgba(255,255,255,.04),
+    inset 0 -7px 14px rgba(0,0,0,.6),
+    0 9px 25px rgba(0,0,0,.55),
+    0 0 18px rgba(0, 220, 220, .07);
+}
+
+.keyboard-brand {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 0 3px 13px;
+  color: rgba(141, 234, 255, .55);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.keyboard-brand span:first-child {
+  color: var(--green);
+  font-weight: bold;
+}
+
+/* KEY ROWS */
+
+.keyboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-width: max-content;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 36px;
+  border: 1px solid rgba(141, 234, 255, .18);
+  border-radius: 5px;
+  color: #a5c8c7;
+  background: linear-gradient(145deg, #1b3439, #091619);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.08),
+    0 3px 0 #02090b,
+    0 4px 5px rgba(0,0,0,.5);
+  font-size: 11px;
+  font-weight: bold;
+  transition: background .15s, color .15s, box-shadow .15s, transform .15s;
+}
+
+.key-wide {
+  flex-basis: 57px;
+  width: 57px;
+  font-size: 8px;
+  color: #719b9c;
+}
+
+.key-space {
+  flex-basis: 260px;
+  width: 260px;
+  max-width: 65%;
+  height: 33px;
+  letter-spacing: 4px;
+  color: #86c9c8;
+}
+
+.space-row {
+  padding-top: 2px;
+}
+
+/* Home row */
+
+.key.home-key {
+  border-color: rgba(55, 255, 145, .42);
+  color: #d9ffe9;
+}
+
+/* Physical tactile bumps on F and J */
+
+.key-bump {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 11px;
+  height: 2px;
+  border-radius: 5px;
+  transform: translateX(-50%);
+  background: #b9e8d4;
+  box-shadow:
+    0 0 3px rgba(255,255,255,.8),
+    0 1px 3px rgba(0,0,0,.9);
+}
+
+.key.home-key {
+  padding-bottom: 5px;
+}
+
+/* Finger colour on keys */
+
+.key.finger-left-pinky { --finger-color: #ff637d; }
+.key.finger-left-ring { --finger-color: #ffae55; }
+.key.finger-left-middle { --finger-color: #f4df61; }
+.key.finger-left-index { --finger-color: #58f58a; }
+.key.finger-right-index { --finger-color: #48e8ff; }
+.key.finger-right-middle { --finger-color: #649bff; }
+.key.finger-right-ring { --finger-color: #bd83ff; }
+.key.finger-right-pinky { --finger-color: #ff79d2; }
+
+/* Active key */
+
+.key.active {
+  z-index: 2;
+  color: #03100d;
+  border-color: var(--finger-color, var(--cyan));
+  background: var(--finger-color, var(--cyan));
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 8px var(--finger-color, var(--cyan)),
+    0 0 20px var(--finger-color, var(--cyan)),
+    0 3px 0 rgba(0,0,0,.8);
+}
+
+.key.active .key-bump {
+  background: #071b18;
+  box-shadow: 0 0 4px rgba(0,0,0,.8);
+}
+
+.key-space.active {
+  color: #001b1c;
+}
+
+/* Finger legend */
+
+.finger-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 19px;
+  margin: 18px 0 15px;
+  padding: 12px 8px;
+  border-top: 1px solid rgba(55,255,145,.12);
+  border-bottom: 1px solid rgba(55,255,145,.12);
+}
+
+.finger-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 7px currentColor;
+}
+
+.legend-dot.pinky { background: #ff637d; color: #ff637d; }
+.legend-dot.ring { background: #ffae55; color: #ffae55; }
+.legend-dot.middle { background: #f4df61; color: #f4df61; }
+.legend-dot.index { background: #48e8ff; color: #48e8ff; }
+.legend-dot.thumb { background: #bd83ff; color: #bd83ff; }
+
+/* Next character display */
+
+.next-finger-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(55,255,145,.18);
+  background: rgba(0,0,0,.25);
+}
+
+.next-finger-label {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+.next-finger-display strong {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 30, 40, .5);
+  box-shadow: 0 0 12px rgba(141,234,255,.12);
+  font-size: 17px;
+}
+
+#nextGuideFinger {
+  color: var(--green);
+  font-size: 10px;
+}
+
+/* Guide status while typing */
+
+.keyboard-guide.is-running .keyboard-guide-status {
+  border-color: rgba(55,255,145,.45);
+  color: var(--green);
+  box-shadow: 0 0 10px rgba(55,255,145,.08);
+}
+
+.keyboard-guide.is-complete .keyboard-guide-status {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+/* Responsive keyboard */
 
 @media (max-width: 720px) {
-  #signInBtn {
-    max-width: 190px;
-    font-size: 9px;
+  .keyboard-guide {
+    padding: 13px 9px;
+    margin-top: 22px;
+  }
+
+  .hands-guide {
+    gap: 18px;
+  }
+
+  .hand-unit {
+    min-width: 110px;
+  }
+
+  .keyboard-frame {
+    margin: 0;
+    min-width: 610px;
+  }
+
+  .keyboard-stage {
+    margin-right: -3px;
+  }
+
+  .key {
+    flex-basis: 34px;
+    width: 34px;
+    height: 33px;
+    font-size: 10px;
+  }
+
+  .key-wide {
+    flex-basis: 48px;
+    width: 48px;
+    font-size: 7px;
+  }
+
+  .key-space {
+    flex-basis: 230px;
+    width: 230px;
+  }
+
+  .finger-legend {
+    gap: 10px 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .keyboard-guide-header {
+    align-items: flex-start;
+  }
+
+  .keyboard-guide-status {
+    font-size: 7px;
+  }
+
+  .hands-guide {
+    gap: 8px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .hand-unit {
+    min-width: 100px;
+  }
+
+  .hand-caption {
+    font-size: 7px;
+  }
+
+  .next-finger-display {
+    gap: 7px;
+  }
+
+  #nextGuideFinger {
+    width: 100%;
+    text-align: center;
   }
 }
