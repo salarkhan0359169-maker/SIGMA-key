@@ -1,319 +1,1510 @@
 
 /* ==========================================================
-   SIGMA KEY — GENERATED KEYBOARD + ANIMATED HANDS
-   Replaces old image-based keyboard visibility rules
+   SIGMA KEY — CYBER TYPING ARENA
+   COMPLETE PROFESSIONAL STYLESHEET
+   Original Dashboard Preserved
+   + Image-Based Keyboard System
+   + Expanded Keyboard Reference
+   + Compact Keyboard Scene
+   + Smaller Glass Key Marker
+   + Soft Cyan Glow
    ========================================================== */
 
-/* Remove old image-mode hiding behavior */
+:root {
+  --bg: #030907;
+  --panel: rgba(5, 18, 13, .92);
+  --panel2: rgba(4, 14, 10, .96);
+  --green: #37ff91;
+  --green2: #13c96b;
+  --cyan: #8deaff;
+  --red: #ff3e55;
+  --text: #d6f5e2;
+  --muted: #789687;
+  --border: rgba(55, 255, 145, .23);
+  --font: "Consolas", "Courier New", monospace;
+  --key-glow: rgba(141, 234, 255, .75);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font);
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#matrix {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  opacity: .29;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 20, 11, .2),
+    #020604 95%
+  );
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: .13;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    #7affb2 4px
+  );
+}
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+.topbar {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px clamp(16px, 4vw, 58px);
+  border-bottom: 1px solid var(--border);
+  background: rgba(2, 8, 5, .88);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 27px;
+  text-shadow: 0 0 12px var(--green);
+}
+
+.brand small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.green {
+  color: var(--green);
+}
+
+.top-stats {
+  display: flex;
+  gap: 28px;
+}
+
+.top-stats div {
+  display: grid;
+  gap: 5px;
+}
+
+.top-stats small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.top-stats strong {
+  color: var(--green);
+  font-size: 17px;
+}
+
+.top-stats i {
+  font-size: 10px;
+  font-style: normal;
+}
+
+.menubar {
+  display: flex;
+  gap: 0;
+  padding: 0 clamp(12px, 4vw, 58px);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  background: rgba(3, 12, 8, .88);
+  scrollbar-width: thin;
+  scrollbar-color: var(--green) transparent;
+}
+
+.nav-btn {
+  flex: 0 0 auto;
+  padding: 17px 18px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+  letter-spacing: .5px;
+  transition: .2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+/* ==========================================================
+   MAIN LAYOUT
+   ========================================================== */
+
+.container {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 72vh;
+  padding: 35px 0 58px;
+}
+
+.page {
+  display: none;
+  animation: appear .25s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: 1px;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+h3 {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 11px;
+}
+
+.status-pill {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: pulse 1.3s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: .35;
+  }
+}
+
+/* ==========================================================
+   METRICS
+   ========================================================== */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.metric {
+  padding: 17px 18px;
+  background: rgba(4, 16, 10, .88);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.metric strong {
+  color: var(--green);
+  font-size: clamp(19px, 2.4vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.metric strong span {
+  font-size: 11px;
+}
+
+/* ==========================================================
+   PANELS AND TERMINAL
+   ========================================================== */
+
+.panel {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 0 30px rgba(0, 255, 100, .035);
+}
+
+.terminal {
+  min-height: 340px;
+}
+
+.terminal-top {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.window-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.window-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5268;
+}
+
+.window-dots i:nth-child(2) {
+  background: #ffc04d;
+}
+
+.window-dots i:nth-child(3) {
+  background: var(--green);
+}
+
+.terminal-live {
+  margin-left: auto;
+  color: var(--green);
+}
+
+.terminal-content {
+  padding: clamp(17px, 3vw, 30px);
+}
+
+.command-line {
+  font-size: 12px;
+  margin-top: 0;
+}
+
+.terminal-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.target-text {
+  margin: 23px 0;
+  min-height: 95px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #c6f4d8;
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.9;
+}
+
+.target-text .typed-correct {
+  color: var(--green);
+}
+
+.target-text .typed-wrong {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.target-text .next-char {
+  border-left: 2px solid var(--cyan);
+  animation: cursor .8s step-end infinite;
+}
+
+@keyframes cursor {
+  50% {
+    border-color: transparent;
+  }
+}
+
+#typingInput {
+  display: block;
+  width: 100%;
+  min-height: 55px;
+  resize: vertical;
+  padding: 13px;
+  color: var(--green);
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid rgba(55, 255, 145, .24);
+  outline: none;
+  line-height: 1.5;
+}
+
+#typingInput:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 12px rgba(55, 255, 145, .08);
+}
+
+#typingInput:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   BUTTONS AND TERMINAL FOOTER
+   ========================================================== */
+
+.terminal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.terminal-footer b {
+  color: var(--green);
+  font-weight: normal;
+}
+
+.arena-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.btn {
+  padding: 12px 17px;
+  border: 1px solid var(--green);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 1px;
+  transition: .2s;
+}
+
+.btn-primary {
+  color: #00190b;
+  background: var(--green);
+}
+
+.btn-primary:hover {
+  background: #8affbd;
+  box-shadow: 0 0 18px rgba(55, 255, 145, .3);
+}
+
+.btn-outline {
+  color: var(--green);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  background: rgba(55, 255, 145, .08);
+}
+
+.tip-line {
+  margin-top: 23px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--green);
+  background: rgba(55, 255, 145, .035);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ==========================================================
+   RESULT OVERLAY
+   ========================================================== */
+
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  background: rgba(1, 8, 4, .96);
+  border: 2px solid var(--green);
+}
+
+.result-overlay.failed {
+  border-color: var(--red);
+}
+
+.result-overlay.hidden {
+  display: none;
+}
+
+.result-word {
+  font-size: clamp(44px, 9vw, 84px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: var(--green);
+  text-shadow: 0 0 18px rgba(55, 255, 145, .45);
+}
+
+.result-overlay.failed .result-word {
+  color: var(--red);
+  text-shadow: 0 0 18px rgba(255, 62, 85, .38);
+}
+
+.result-overlay p {
+  color: var(--muted);
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+
+.result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 14px 0 22px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.result-stats span {
+  display: grid;
+  gap: 8px;
+}
+
+.result-stats b {
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
+
+.settings-panel,
+.report-panel,
+.table-panel,
+.online-panel {
+  padding: clamp(17px, 3vw, 28px);
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  padding: 19px 0;
+  border-bottom: 1px solid rgba(55, 255, 145, .12);
+}
+
+.setting-row h3 {
+  margin: 0 0 7px;
+  color: var(--text);
+}
+
+.setting-row p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+select,
+input {
+  width: min(250px, 100%);
+  padding: 12px;
+  color: var(--green);
+  background: #06120b;
+  border: 1px solid var(--border);
+  outline: none;
+  border-radius: 0;
+}
+
+select:focus,
+input:focus {
+  border-color: var(--green);
+}
+
+.settings-panel > .btn {
+  margin-top: 23px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================
+   TABLES
+   ========================================================== */
+
+.table-panel {
+  margin-top: 22px;
+}
+
+.table-panel h2 {
+  margin-top: 0;
+  letter-spacing: 1px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 11px;
+  min-width: 580px;
+}
+
+th {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(55, 255, 145, .12);
+  white-space: nowrap;
+}
+
+td {
+  color: var(--text);
+}
+
+td.score-cell,
+td.wpm-cell {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.result-success {
+  color: var(--green);
+}
+
+.result-failed {
+  color: var(--red);
+}
+
+.table-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.records-note {
+  margin-top: 18px;
+}
+
+.online-panel {
+  text-align: center;
+  padding: 55px 22px;
+}
+
+.online-symbol {
+  color: var(--green);
+  font-size: 55px;
+  text-shadow: 0 0 20px rgba(55, 255, 145, .3);
+}
+
+.online-panel p {
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.leaderboard-metrics {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ==========================================================
+   FOOTER
+   ========================================================== */
+
+footer {
+  padding: 22px 15px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+footer span:first-child {
+  color: var(--text);
+}
+
+/* ==========================================================
+   AUTHENTICATION
+   ========================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .82);
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal {
+  width: min(430px, 100%);
+  padding: 28px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 27px;
+}
+
+.modal h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.modal label {
+  display: block;
+  margin: 17px 0 7px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.modal input {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.text-button {
+  display: block;
+  margin: 15px auto 0;
+  background: transparent;
+  border: 0;
+  color: var(--green);
+  font-size: 11px;
+}
+
+.form-message {
+  min-height: 18px;
+  color: var(--cyan);
+  font-size: 11px;
+}
+
+/* ==========================================================
+   ACCESSIBILITY AND SEO
+   ========================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.seo-section {
+  margin-top: 35px;
+  padding: 25px;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+.seo-section h2 {
+  color: var(--green);
+  font-size: 15px;
+  margin-top: 22px;
+}
+
+.seo-section h2:first-child {
+  margin-top: 0;
+}
+
+.seo-section p,
+.seo-section li {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.seo-section ul {
+  padding-left: 22px;
+}
+
+.seo-section li {
+  margin: 8px 0;
+}
+
+/* ==========================================================
+   PROFILE AVATARS
+   ========================================================== */
+
+.sigma-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  background: #092719;
+  color: var(--green);
+  box-shadow: 0 0 8px rgba(55, 255, 145, .15);
+}
+
+.sigma-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+#signInBtn {
+  align-items: center;
+  gap: 8px;
+}
+
+#signInBtn .sigma-avatar {
+  width: 25px;
+  height: 25px;
+}
+
+#modalProfileAvatar .sigma-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+}
+
+#recordsBody .sigma-avatar {
+  width: 30px;
+  height: 30px;
+}
+
+#recordsBody td {
+  vertical-align: middle;
+}
+
+/* ==========================================================
+   IMAGE-BASED KEYBOARD GUIDE
+   ========================================================== */
+
+.keyboard-guide {
+  width: 100%;
+  margin: 20px 0 18px;
+  padding: clamp(10px, 1.8vw, 17px);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(141, 234, 255, .30);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(0, 154, 170, .13),
+      transparent 67%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(8, 22, 32, .98),
+      rgba(3, 10, 18, .99)
+    );
+  box-shadow:
+    inset 0 0 35px rgba(75, 220, 255, .035),
+    0 0 24px rgba(0, 210, 230, .07);
+}
+
+.keyboard-guide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(100, 210, 255, .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 210, 255, .13) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.keyboard-guide > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* GUIDE HEADER */
+
+.keyboard-guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.keyboard-guide-header .eyebrow {
+  margin: 0 0 6px;
+  color: #79dfe9;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.keyboard-guide-header h2 {
+  margin: 0;
+  color: #d8f5ff;
+  font-size: clamp(14px, 2vw, 19px);
+  letter-spacing: 1.5px;
+}
+
+.keyboard-guide-header h2 .green {
+  color: #8deaff;
+}
+
+.keyboard-guide-status {
+  padding: 7px 10px;
+  border: 1px solid rgba(141, 234, 255, .32);
+  color: #8deaff;
+  font-size: 9px;
+  letter-spacing: 1px;
+  background: rgba(0, 30, 40, .3);
+}
+
+.keyboard-guide-instruction {
+  margin: 8px 0 9px;
+  color: #8baab8;
+  font-size: 10px;
+}
+
+/* ==========================================================
+   IMAGE SCENE — EXPANDED WIDTH
+   ========================================================== */
+
+.reference-art-wrap,
+.animated-typing-scene {
+  position: relative;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(141, 234, 255, .25);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(0, 150, 180, .17),
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      #0a1927,
+      #07111d 55%,
+      #030a12
+    );
+  box-shadow:
+    0 0 0 1px rgba(141, 234, 255, .06),
+    0 12px 30px rgba(0, 0, 0, .42),
+    0 0 30px rgba(0, 220, 235, .09);
+  isolation: isolate;
+}
+
+.animated-typing-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .12;
+  background-image:
+    linear-gradient(rgba(91, 206, 255, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 206, 255, .12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 95%);
+}
+
+.animated-typing-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(80, 225, 255, .035) 48%,
+    transparent 70%
+  );
+}
+
+.cyber-scene-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(141, 234, 255, .17);
+  background: rgba(0, 10, 19, .55);
+  color: #8deaff;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.cyber-scene-top span:last-child {
+  color: #6e9ba9;
+}
+
+/* ==========================================================
+   KEYBOARD REFERENCE IMAGE — FULL AVAILABLE WIDTH
+   ========================================================== */
+
+.keyboard-reference-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 4px auto;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 7px;
+  background: #07111b;
+}
+
+.keyboard-reference-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Keep image dimensions natural */
+
+.keyboard-reference-stage > img,
+.reference-art-wrap > img,
+.animated-typing-scene > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Overlay container */
+
+.keyboard-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ==========================================================
+   LIVE KEY MARKER — SMALL GLASS GLOW
+   ========================================================== */
+
+.reference-key-marker,
+#referenceKeyMarker {
+  position: absolute;
+  z-index: 6;
+
+  width: 3.1%;
+  aspect-ratio: 1;
+
+  display: none;
+
+  border: 1px solid rgba(165, 244, 255, .85);
+  border-radius: 5px;
+
+  background: rgba(141, 234, 255, .12);
+
+  box-shadow:
+    0 0 4px rgba(141, 234, 255, .65),
+    0 0 9px rgba(82, 234, 255, .35),
+    inset 0 0 5px rgba(141, 234, 255, .18);
+
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  transition:
+    left .16s ease,
+    top .16s ease,
+    opacity .16s ease,
+    width .16s ease;
+}
+
+.reference-key-marker.active,
+#referenceKeyMarker.active {
+  display: block !important;
+}
+
+/* ==========================================================
+   LIVE FINGER MARKER
+   ========================================================== */
+
+.reference-finger-marker,
+#referenceFingerMarker {
+  position: absolute;
+  z-index: 7;
+  width: 3.2%;
+  aspect-ratio: 1;
+  display: none;
+  border: 2px solid #37ff91;
+  border-radius: 50%;
+  background: rgba(55, 255, 145, .22);
+  box-shadow:
+    0 0 8px #37ff91,
+    0 0 18px rgba(55, 255, 145, .8);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left .2s ease,
+    top .2s ease,
+    opacity .2s ease,
+    width .2s ease;
+}
+
+.reference-finger-marker.active,
+#referenceFingerMarker.active {
+  display: block !important;
+}
+
+/* ==========================================================
+   OLD GENERATED KEYBOARD DISABLED
+   ========================================================== */
+
 .keyboard-guide.image-mode .cyber-keyboard-frame,
 .keyboard-guide.image-mode .cyber-keyboard,
 .keyboard-guide.image-mode .typing-hands,
 .keyboard-guide.image-mode .keyboard-row,
 .keyboard-guide.image-mode [data-key-row] {
-  display: initial !important;
-}
-
-.keyboard-guide.image-mode .keyboard-reference-stage {
-  display: flex;
-}
-
-/* Main keyboard stage */
-.keyboard-reference-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  min-height: 330px;
-  padding: 28px 18px 20px;
-  margin: 12px auto;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid rgba(141, 234, 255, .2);
-  border-radius: 10px;
-  background:
-    radial-gradient(ellipse at 50% 75%, rgba(0, 180, 210, .16), transparent 65%),
-    linear-gradient(145deg, #0a1927, #030a12);
-}
-
-/* Keyboard frame */
-.cyber-keyboard-frame {
-  display: block !important;
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 12px;
-  border: 1px solid rgba(141, 234, 255, .3);
-  border-radius: 12px;
-  background: rgba(2, 10, 18, .88);
-  box-shadow:
-    0 0 18px rgba(0, 220, 255, .1),
-    inset 0 0 18px rgba(0, 220, 255, .04);
-}
-
-/* Generated keyboard */
-.cyber-keyboard {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  visibility: visible !important;
-}
-
-/* Keyboard rows */
-.cyber-keyboard .keyboard-row,
-.cyber-keyboard [data-key-row] {
-  display: flex !important;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-/* Generated keys — supports data-key elements */
-.cyber-keyboard [data-key] {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 43px;
-  padding: 7px 4px;
-  border: 1px solid rgba(141, 234, 255, .3);
-  border-radius: 6px;
-  color: #c8f5ff;
-  background: linear-gradient(180deg, #142b3b, #071521);
-  box-shadow: 0 3px 0 #020810, 0 0 7px rgba(0, 200, 255, .07);
-  font-family: var(--font);
-  font-size: clamp(9px, 1.2vw, 13px);
-  transition: background .15s, border-color .15s, box-shadow .15s;
-}
-
-/* Wider keys */
-.cyber-keyboard [data-key="Tab"],
-.cyber-keyboard [data-key="CapsLock"],
-.cyber-keyboard [data-key="Backspace"],
-.cyber-keyboard [data-key="Enter"],
-.cyber-keyboard [data-key="Shift"] {
-  flex-grow: 1.5;
-}
-
-.cyber-keyboard [data-key=" "] {
-  flex-grow: 5;
-}
-
-/* Target key */
-.cyber-keyboard [data-key].target-key,
-.cyber-keyboard [data-key].active-key,
-.cyber-keyboard [data-key].is-target {
-  color: #00131a;
-  border-color: #8deaff;
-  background: #8deaff;
-  box-shadow:
-    0 0 8px #8deaff,
-    0 0 20px rgba(141, 234, 255, .65),
-    0 3px 0 #276b7a;
-}
-
-/* Pressed key */
-.cyber-keyboard [data-key].pressed,
-.cyber-keyboard [data-key].key-pressed {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #020810;
-}
-
-/* Hands container */
-.typing-hands {
-  display: flex !important;
-  justify-content: center;
-  align-items: flex-end;
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  bottom: 105px;
-  width: min(620px, 90%);
-  height: 145px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  visibility: visible !important;
-}
-
-/* Individual hands */
-.typing-hands .hand {
-  position: relative;
-  width: 50%;
-  height: 100%;
-  display: block;
-}
-
-/* Palm */
-.typing-hands .hand-palm {
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  width: 62%;
-  height: 65px;
-  border: 1px solid rgba(90, 255, 190, .6);
-  border-radius: 45% 45% 22% 22%;
-  background: linear-gradient(145deg, rgba(35, 150, 115, .75), rgba(5, 50, 48, .95));
-  box-shadow: 0 0 18px rgba(55, 255, 145, .15);
-}
-
-/* Fingers */
-.typing-hands .hand-fingers {
-  position: absolute;
-  left: 15%;
-  right: 10%;
-  bottom: 43px;
-  height: 90px;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-}
-
-.typing-hands .finger {
-  position: relative;
-  display: block;
-  width: 15px;
-  height: 64px;
-  flex: 0 0 15px;
-  border: 1px solid rgba(110, 255, 200, .7);
-  border-radius: 10px 10px 7px 7px;
-  background: linear-gradient(90deg, #145b4c, #37bd8d, #145b4c);
-  box-shadow: 0 0 8px rgba(55, 255, 145, .15);
-  transform-origin: center bottom;
-  transition: transform .2s ease, height .2s ease, box-shadow .2s ease;
-}
-
-/* Finger height differences */
-.typing-hands .finger-pinky {
-  height: 43px;
-}
-
-.typing-hands .finger-ring {
-  height: 59px;
-}
-
-.typing-hands .finger-middle {
-  height: 70px;
-}
-
-.typing-hands .finger-index {
-  height: 65px;
-}
-
-.typing-hands .finger-thumb {
-  height: 37px;
-  transform: rotate(-35deg);
-}
-
-/* Finger joint */
-.typing-hands .finger-joint {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 36%;
-  height: 2px;
-  background: rgba(190, 255, 225, .5);
-}
-
-/* Active moving finger */
-.typing-hands .finger.active,
-.typing-hands .finger.is-active,
-.typing-hands .finger.target-finger {
-  background: linear-gradient(90deg, #1bff9a, #a2ffdb, #1bff9a);
-  border-color: #a2ffdb;
-  box-shadow:
-    0 0 10px #37ff91,
-    0 0 22px rgba(55, 255, 145, .65);
-}
-
-/* Hide old image and marker elements */
-.keyboard-reference-image,
-#referenceKeyMarker,
-#referenceFingerMarker,
-.reference-key-marker,
-.reference-finger-marker,
-.keyboard-image-overlay {
   display: none !important;
 }
 
-/* Running state */
-.keyboard-guide.is-running .cyber-keyboard-frame {
-  border-color: rgba(55, 255, 145, .55);
-  box-shadow: 0 0 20px rgba(55, 255, 145, .13);
+.keyboard-guide.image-mode .keyboard-reference-stage {
+  display: block;
 }
 
-/* Mobile */
+.cyber-keyboard-frame,
+.cyber-keyboard,
+.typing-hands {
+  display: none;
+}
+
+/* ==========================================================
+   KEYBOARD GUIDE STATUS
+   ========================================================== */
+
+.keyboard-guide.is-running .keyboard-guide-status {
+  border-color: rgba(55, 255, 145, .5);
+  color: var(--green);
+  box-shadow: 0 0 10px rgba(55, 255, 145, .10);
+}
+
+.keyboard-guide.is-complete .keyboard-guide-status {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.keyboard-guide.is-running .animated-typing-scene {
+  box-shadow:
+    0 0 0 1px rgba(55, 255, 145, .12),
+    0 12px 30px rgba(0, 0, 0, .42),
+    0 0 28px rgba(55, 255, 145, .10);
+}
+
+/* ==========================================================
+   NEXT CHARACTER / FINGER DISPLAY
+   ========================================================== */
+
+.next-finger-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(141, 234, 255, .20);
+  background: rgba(0, 8, 16, .42);
+}
+
+.next-finger-label {
+  color: #8baab8;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+.next-finger-display strong {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #8deaff;
+  border-radius: 5px;
+  color: #a9f3ff;
+  background: rgba(0, 48, 62, .55);
+  box-shadow: 0 0 12px rgba(141, 234, 255, .16);
+  font-size: 17px;
+}
+
+#nextGuideFinger {
+  color: #8deaff;
+  font-size: 10px;
+}
+
+/* ==========================================================
+   LEARNING COMPATIBILITY
+   ========================================================== */
+
+#learningVisualStatus {
+  color: #8deaff;
+  font-size: 10px;
+}
+
+#learningInstructionText {
+  color: #a8c9d6;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+#learningVisualPlaceholder {
+  color: #8baab8;
+}
+
+#learningVisualStage {
+  width: 100%;
+  margin: 15px auto;
+}
+
+/* ==========================================================
+   IMAGE RESPONSIVE
+   ========================================================== */
+
+@media (min-width: 900px) {
+  .keyboard-reference-stage {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 @media (max-width: 720px) {
   .keyboard-reference-stage {
-    min-height: 260px;
-    padding: 20px 7px 12px;
-    gap: 12px;
+    width: 100%;
+    max-width: none;
+    margin: 4px auto;
+    border-radius: 5px;
   }
 
-  .cyber-keyboard-frame {
-    padding: 6px;
+  .reference-art-wrap,
+  .animated-typing-scene {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 7px;
   }
 
-  .cyber-keyboard {
-    gap: 4px;
+  .cyber-scene-top {
+    padding: 9px;
+    font-size: 7px;
+    letter-spacing: .7px;
   }
 
-  .cyber-keyboard .keyboard-row,
-  .cyber-keyboard [data-key-row] {
-    gap: 3px;
+  .reference-key-marker,
+  #referenceKeyMarker {
+    width: 4%;
+    border-width: 1px;
+    border-radius: 3px;
   }
 
-  .cyber-keyboard [data-key] {
-    min-height: 31px;
-    padding: 4px 2px;
+  .reference-finger-marker,
+  #referenceFingerMarker {
+    width: 4%;
+    border-width: 1px;
+  }
+}
+
+/* ==========================================================
+   GENERAL RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 13px 15px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .top-stats {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .signin-btn {
+    margin-left: auto;
+  }
+
+  .nav-btn {
+    padding: 14px 13px;
+    font-size: 10px;
+  }
+
+  .container {
+    padding-top: 25px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .status-pill {
     font-size: 8px;
   }
 
-  .typing-hands {
-    width: 90%;
-    height: 105px;
-    bottom: 80px;
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .typing-hands .hand-palm {
-    height: 45px;
+  .setting-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .typing-hands .hand-fingers {
-    height: 65px;
-    bottom: 30px;
+  .setting-row select,
+  .setting-row input {
+    width: 100%;
   }
 
-  .typing-hands .finger {
-    width: 10px;
-    flex-basis: 10px;
-    height: 45px;
+  .terminal {
+    min-height: 370px;
   }
 
-  .typing-hands .finger-pinky {
-    height: 30px;
+  .result-word {
+    letter-spacing: 2px;
   }
 
-  .typing-hands .finger-ring {
-    height: 40px;
+  .result-stats {
+    gap: 13px;
   }
 
-  .typing-hands .finger-middle {
-    height: 48px;
+  #signInBtn {
+    max-width: 190px;
+    font-size: 9px;
   }
 
-  .typing-hands .finger-index {
-    height: 44px;
+  .keyboard-guide {
+    padding: 10px 8px;
+    margin-top: 16px;
   }
 
-  .typing-hands .finger-thumb {
-    height: 27px;
+  .next-finger-display {
+    gap: 7px;
+    padding: 10px 7px;
+  }
+
+  #nextGuideFinger {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ==========================================================
+   SMALL MOBILE
+   ========================================================== */
+
+@media (max-width: 400px) {
+  .section-heading {
+    flex-direction: column;
+  }
+
+  .status-pill {
+    align-self: flex-start;
+  }
+
+  .arena-actions .btn {
+    flex: 1;
+  }
+
+  .terminal-footer {
+    gap: 10px;
+  }
+
+  .modal {
+    padding: 22px 17px;
+  }
+
+  .keyboard-guide-header {
+    align-items: flex-start;
+  }
+
+  .keyboard-guide-status {
+    font-size: 7px;
+  }
+
+  .keyboard-guide-instruction {
+    font-size: 9px;
+  }
+
+  .reference-key-marker,
+  #referenceKeyMarker {
+    width: 4.5%;
+  }
+
+  .reference-finger-marker,
+  #referenceFingerMarker {
+    width: 4.5%;
+  }
+}
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .keyboard-reference-stage {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
