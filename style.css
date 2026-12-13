@@ -4,9 +4,9 @@
    COMPLETE PROFESSIONAL STYLESHEET
    Original Dashboard Preserved
    + Image-Based Keyboard System
-   + Responsive Keyboard Reference
-   + Live Key / Finger Markers
-   + Cyber Interface
+   + Compact Keyboard Reference
+   + Smaller Glass Key Marker
+   + Soft Cyan Glow
    ========================================================== */
 
 :root {
@@ -904,8 +904,8 @@ footer span:first-child {
 
 .keyboard-guide {
   width: 100%;
-  margin: 30px 0 25px;
-  padding: clamp(14px, 2.5vw, 24px);
+  margin: 20px 0 18px;
+  padding: clamp(10px, 1.8vw, 17px);
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(141, 234, 255, .30);
@@ -981,7 +981,7 @@ footer span:first-child {
 }
 
 .keyboard-guide-instruction {
-  margin: 12px 0 14px;
+  margin: 8px 0 9px;
   color: #8baab8;
   font-size: 10px;
 }
@@ -1071,11 +1071,11 @@ footer span:first-child {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 850px;
-  margin: 20px auto;
+  max-width: 760px;
+  margin: 8px auto;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 8px;
+  border-radius: 7px;
   background: #07111b;
 }
 
@@ -1116,25 +1116,34 @@ footer span:first-child {
 }
 
 /* ==========================================================
-   LIVE KEY MARKER
+   LIVE KEY MARKER — SMALL GLASS GLOW
    ========================================================== */
 
 .reference-key-marker,
 #referenceKeyMarker {
   position: absolute;
   z-index: 6;
-  width: 5%;
+
+  /* Smaller marker */
+  width: 3.1%;
   aspect-ratio: 1;
+
   display: none;
-  border: 2px solid #8deaff;
-  border-radius: 7px;
-  background: rgba(141, 234, 255, .20);
+
+  /* Soft cyan glass appearance */
+  border: 1px solid rgba(165, 244, 255, .85);
+  border-radius: 5px;
+
+  background: rgba(141, 234, 255, .12);
+
   box-shadow:
-    0 0 8px #8deaff,
-    0 0 18px rgba(82, 234, 255, .85),
-    inset 0 0 8px rgba(141, 234, 255, .5);
+    0 0 4px rgba(141, 234, 255, .65),
+    0 0 9px rgba(82, 234, 255, .35),
+    inset 0 0 5px rgba(141, 234, 255, .18);
+
   transform: translate(-50%, -50%);
   pointer-events: none;
+
   transition:
     left .16s ease,
     top .16s ease,
@@ -1232,8 +1241,8 @@ footer span:first-child {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
-  padding: 12px;
+  margin-top: 10px;
+  padding: 10px;
   border: 1px solid rgba(141, 234, 255, .20);
   background: rgba(0, 8, 16, .42);
 }
@@ -1300,7 +1309,7 @@ footer span:first-child {
 @media (max-width: 720px) {
   .keyboard-reference-stage {
     width: 100%;
-    margin: 12px auto;
+    margin: 7px auto;
     border-radius: 5px;
   }
 
@@ -1317,9 +1326,9 @@ footer span:first-child {
 
   .reference-key-marker,
   #referenceKeyMarker {
-    width: 6%;
+    width: 4%;
     border-width: 1px;
-    border-radius: 4px;
+    border-radius: 3px;
   }
 
   .reference-finger-marker,
@@ -1408,8 +1417,8 @@ footer span:first-child {
   }
 
   .keyboard-guide {
-    padding: 13px 9px;
-    margin-top: 22px;
+    padding: 10px 8px;
+    margin-top: 16px;
   }
 
   .next-finger-display {
@@ -1462,7 +1471,7 @@ footer span:first-child {
 
   .reference-key-marker,
   #referenceKeyMarker {
-    width: 7%;
+    width: 4.5%;
   }
 
   .reference-finger-marker,
