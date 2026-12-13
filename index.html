@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
   <canvas id="matrix"></canvas>
   <div class="scanlines"></div>
@@ -74,8 +75,9 @@
             <span class="muted">Awaiting mission initialization...</span>
           </div>
 
-          <!-- SINGLE REFERENCE KEYBOARD & HAND GUIDE -->
-          <section class="keyboard-guide" id="keyboardGuide" aria-label="Touch typing keyboard and hand placement guide">
+          <!-- ANIMATED CYBER KEYBOARD AND HAND GUIDE -->
+          <section class="keyboard-guide" id="keyboardGuide"
+            aria-label="Touch typing keyboard and animated finger guide">
 
             <div class="keyboard-guide-header">
               <div>
@@ -92,26 +94,83 @@
               Press START MISSION to activate the live finger guide.
             </p>
 
-            <div class="reference-art-wrap" id="referenceArtWrap">
+            <div class="reference-art-wrap animated-typing-scene"
+              id="referenceArtWrap"
+              data-typing-scene="arena">
 
-              <img
-                class="reference-keyboard-art"
-                src="keyboard-reference.webp.jpeg"
-                alt="Keyboard and hands in touch typing position"
-              >
+              <div class="cyber-scene-top">
+                <span>TOUCH TYPING</span>
+                <span>SPEED & ACCURACY</span>
+              </div>
 
-              <span
-                class="reference-key-marker"
-                id="referenceKeyMarker"
-                aria-hidden="true">
-              </span>
+              <div class="cyber-keyboard-frame">
+                <div class="cyber-keyboard" data-keyboard></div>
+              </div>
 
-              <span
-                class="reference-finger-marker"
-                id="referenceFingerMarker"
-                aria-hidden="true">
-              </span>
+              <svg class="typing-hands" viewBox="0 0 1000 430"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Animated left and right typing hands">
 
+                <defs>
+                  <linearGradient id="arenaHandGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#244b5b"/>
+                    <stop offset="55%" stop-color="#102a3b"/>
+                    <stop offset="100%" stop-color="#071522"/>
+                  </linearGradient>
+
+                  <linearGradient id="arenaHandEdge" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#75e8e7"/>
+                    <stop offset="100%" stop-color="#287b91"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- LEFT PALM -->
+                <path class="hand-palm left-palm"
+                  d="M110 430 L125 330 Q115 285 120 235 L135 150 Q140 130 155 140 Q168 145 164 170 L155 235 L180 145 Q188 120 205 130 Q220 137 213 160 L190 245 L230 140 Q240 115 257 128 Q272 137 263 163 L225 260 L275 170 Q288 148 303 164 Q316 178 302 200 L255 300 Q240 350 210 375 L195 430 Z"/>
+
+                <path class="hand-finger left-finger" data-finger="left-pinky"
+                  d="M137 250 L137 155 Q138 130 153 132 Q169 134 166 157 L158 250 Z"/>
+
+                <path class="hand-finger left-finger" data-finger="left-ring"
+                  d="M164 255 L185 137 Q190 113 207 120 Q224 126 216 151 L193 260 Z"/>
+
+                <path class="hand-finger left-finger" data-finger="left-middle"
+                  d="M197 260 L231 128 Q239 105 256 114 Q274 122 264 147 L228 270 Z"/>
+
+                <path class="hand-finger left-finger" data-finger="left-index"
+                  d="M232 275 L278 170 Q289 148 305 160 Q321 172 306 196 L263 295 Z"/>
+
+                <path class="hand-finger left-finger" data-finger="left-thumb"
+                  d="M250 320 L310 250 Q328 230 345 246 Q359 260 340 278 L290 350 Z"/>
+
+                <!-- RIGHT PALM -->
+                <path class="hand-palm right-palm"
+                  d="M890 430 L875 330 Q885 285 880 235 L865 150 Q860 130 845 140 Q832 145 836 170 L845 235 L820 145 Q812 120 795 130 Q780 137 787 160 L810 245 L770 140 Q760 115 743 128 Q728 137 737 163 L775 260 L725 170 Q712 148 697 164 Q684 178 698 200 L745 300 Q760 350 790 375 L805 430 Z"/>
+
+                <path class="hand-finger right-finger" data-finger="right-index"
+                  d="M768 275 L722 170 Q711 148 695 160 Q679 172 694 196 L737 295 Z"/>
+
+                <path class="hand-finger right-finger" data-finger="right-middle"
+                  d="M803 260 L769 128 Q761 105 744 114 Q726 122 736 147 L772 270 Z"/>
+
+                <path class="hand-finger right-finger" data-finger="right-ring"
+                  d="M836 255 L815 137 Q810 113 793 120 Q776 126 784 151 L807 260 Z"/>
+
+                <path class="hand-finger right-finger" data-finger="right-pinky"
+                  d="M863 250 L863 155 Q862 130 847 132 Q831 134 834 157 L842 250 Z"/>
+
+                <path class="hand-finger right-finger" data-finger="right-thumb"
+                  d="M750 320 L690 250 Q672 230 655 246 Q641 260 660 278 L710 350 Z"/>
+
+              </svg>
+
+              <span class="reference-key-marker" id="referenceKeyMarker" aria-hidden="true"></span>
+              <span class="reference-finger-marker" id="referenceFingerMarker" aria-hidden="true"></span>
+
+              <div class="cyber-scene-bottom">
+                <span>PRECISION TYPING SYSTEM</span>
+                <span>LIVE FINGER TRACKING</span>
+              </div>
             </div>
 
             <div class="next-finger-display">
@@ -121,19 +180,16 @@
             </div>
 
           </section>
-          <!-- END SINGLE KEYBOARD GUIDE -->
+          <!-- END ANIMATED KEYBOARD GUIDE -->
 
           <label class="sr-only" for="typingInput">Type the target text here</label>
 
-          <textarea
-            id="typingInput"
-            rows="2"
+          <textarea id="typingInput" rows="2"
             spellcheck="false"
             autocomplete="off"
             autocapitalize="off"
             placeholder="Your typing input appears here..."
-            disabled>
-          </textarea>
+            disabled></textarea>
 
           <div class="terminal-footer">
             <span>INPUT: <b id="inputStatus">LOCKED</b></span>
@@ -180,7 +236,6 @@
         <div class="status-pill"><span class="pulse"></span> TRAINING MODE</div>
       </div>
 
-      <!-- LEARNING OVERVIEW -->
       <div class="metrics learning-metrics">
         <div class="metric">
           <small>YOUR LEVEL</small>
@@ -292,7 +347,7 @@
           <span class="lesson-level" id="lessonLevel">BEGINNER</span>
         </div>
 
-        <!-- FUTURE ANIMATED KEYBOARD AND HAND VISUAL -->
+        <!-- ANIMATED LEARNING KEYBOARD -->
         <div class="learning-visual-stage" id="learningVisualStage">
 
           <div class="learning-visual-header">
@@ -300,25 +355,83 @@
             <span class="green" id="learningVisualStatus">READY</span>
           </div>
 
-          <div class="learning-visual-placeholder" id="learningVisualPlaceholder">
+          <div class="learning-visual-placeholder animated-typing-scene"
+            id="learningVisualPlaceholder"
+            data-typing-scene="learning">
 
-            <div class="visual-placeholder-icon">⌨</div>
+            <div class="cyber-scene-top">
+              <span>TOUCH TYPING</span>
+              <span>LEARNING MODE</span>
+            </div>
 
-            <h3>KEYBOARD & HAND TRAINER</h3>
+            <div class="cyber-keyboard-frame">
+              <div class="cyber-keyboard" data-keyboard></div>
+            </div>
 
-            <p>
-              Your interactive keyboard and animated two-hand finger guide
-              will appear here.
-            </p>
+            <svg class="typing-hands" viewBox="0 0 1000 430"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Interactive animated typing hands">
 
-            <p class="small muted">
-              Each lesson will highlight the correct key and show which
-              finger should press it.
-            </p>
+              <defs>
+                <linearGradient id="learningHandGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#244b5b"/>
+                  <stop offset="55%" stop-color="#102a3b"/>
+                  <stop offset="100%" stop-color="#071522"/>
+                </linearGradient>
+
+                <linearGradient id="learningHandEdge" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#75e8e7"/>
+                  <stop offset="100%" stop-color="#287b91"/>
+                </linearGradient>
+              </defs>
+
+              <!-- LEFT PALM -->
+              <path class="hand-palm left-palm"
+                d="M110 430 L125 330 Q115 285 120 235 L135 150 Q140 130 155 140 Q168 145 164 170 L155 235 L180 145 Q188 120 205 130 Q220 137 213 160 L190 245 L230 140 Q240 115 257 128 Q272 137 263 163 L225 260 L275 170 Q288 148 303 164 Q316 178 302 200 L255 300 Q240 350 210 375 L195 430 Z"/>
+
+              <path class="hand-finger left-finger" data-finger="left-pinky"
+                d="M137 250 L137 155 Q138 130 153 132 Q169 134 166 157 L158 250 Z"/>
+
+              <path class="hand-finger left-finger" data-finger="left-ring"
+                d="M164 255 L185 137 Q190 113 207 120 Q224 126 216 151 L193 260 Z"/>
+
+              <path class="hand-finger left-finger" data-finger="left-middle"
+                d="M197 260 L231 128 Q239 105 256 114 Q274 122 264 147 L228 270 Z"/>
+
+              <path class="hand-finger left-finger" data-finger="left-index"
+                d="M232 275 L278 170 Q289 148 305 160 Q321 172 306 196 L263 295 Z"/>
+
+              <path class="hand-finger left-finger" data-finger="left-thumb"
+                d="M250 320 L310 250 Q328 230 345 246 Q359 260 340 278 L290 350 Z"/>
+
+              <!-- RIGHT PALM -->
+              <path class="hand-palm right-palm"
+                d="M890 430 L875 330 Q885 285 880 235 L865 150 Q860 130 845 140 Q832 145 836 170 L845 235 L820 145 Q812 120 795 130 Q780 137 787 160 L810 245 L770 140 Q760 115 743 128 Q728 137 737 163 L775 260 L725 170 Q712 148 697 164 Q684 178 698 200 L745 300 Q760 350 790 375 L805 430 Z"/>
+
+              <path class="hand-finger right-finger" data-finger="right-index"
+                d="M768 275 L722 170 Q711 148 695 160 Q679 172 694 196 L737 295 Z"/>
+
+              <path class="hand-finger right-finger" data-finger="right-middle"
+                d="M803 260 L769 128 Q761 105 744 114 Q726 122 736 147 L772 270 Z"/>
+
+              <path class="hand-finger right-finger" data-finger="right-ring"
+                d="M836 255 L815 137 Q810 113 793 120 Q776 126 784 151 L807 260 Z"/>
+
+              <path class="hand-finger right-finger" data-finger="right-pinky"
+                d="M863 250 L863 155 Q862 130 847 132 Q831 134 834 157 L842 250 Z"/>
+
+              <path class="hand-finger right-finger" data-finger="right-thumb"
+                d="M750 320 L690 250 Q672 230 655 246 Q641 260 660 278 L710 350 Z"/>
+
+            </svg>
+
+            <div class="cyber-scene-bottom">
+              <span>GUIDED TRAINING SYSTEM</span>
+              <span>FINGER MOVEMENT ACTIVE</span>
+            </div>
 
           </div>
 
-          <!-- These elements will be connected to the animated visual later. -->
           <div class="learning-live-instruction" id="learningLiveInstruction">
             <span class="small muted">CURRENT INSTRUCTION</span>
             <strong id="learningInstructionText">
@@ -425,15 +538,12 @@
             Type the requested practice characters
           </label>
 
-          <input
-            type="text"
-            id="lessonPracticeInput"
+          <input type="text" id="lessonPracticeInput"
             placeholder="Practice input will appear here..."
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            disabled
-          >
+            disabled>
 
           <div class="practice-feedback" id="lessonPracticeFeedback" aria-live="polite">
             Complete the lesson instructions to begin practice.
@@ -767,4 +877,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-
