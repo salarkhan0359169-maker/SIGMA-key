@@ -8,7 +8,8 @@
    + Compact Keyboard Scene
    + Smaller Glass Key Marker
    + Soft Cyan Glow
-   + HIDDEN TARGET TEXT AND TYPING BOX
+   + TARGET TEXT VISIBLE
+   + GREEN TYPING BOX HIDDEN
    ========================================================== */
 
 :root {
@@ -394,12 +395,26 @@ p {
 }
 
 /* ==========================================================
-   HIDE TARGET WORD DISPLAY
+   TARGET TEXT — VISIBLE TYPING TASK
    ========================================================== */
 
 #targetText,
 .target-text {
-  display: none !important;
+  display: block !important;
+  visibility: visible !important;
+  position: relative;
+  width: 100%;
+  min-height: 45px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: clamp(15px, 2vw, 19px);
+  line-height: 1.8;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  opacity: 1 !important;
 }
 
 /* ==========================================================
