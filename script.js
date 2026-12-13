@@ -2,7 +2,7 @@
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    Updated script.js — Unlimited Errors + Typing Correction
-   + Top 100 + Google Profile Avatars
+   + Instant Results + Top 100 + Google Profile Avatars
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -506,7 +506,7 @@ function updateTimer() {
   updateLiveStats();
 
   // Mistakes ki koi limit nahi hai.
-  // Timer ab sirf time complete hone par mission finish karega.
+  // Timer sirf time complete hone par mission finish karega.
   if (remaining <= 0) {
     const success = isTargetComplete(getTyped());
 
@@ -658,16 +658,11 @@ $("typingInput").addEventListener("input", () => {
   renderTarget(typed);
   updateLiveStats();
 
-  // Completion condition no longer checks mistake count.
+  // INSTANT COMPLETION:
+  // Final correct character typed = show results immediately.
+  // No timer wait and no mistake limit.
   if (isTargetComplete(typed)) {
-    const remaining =
-      state.seconds - (Date.now() - state.startTime) / 1000;
-
-    if (remaining > 0) {
-      finishMission(true, "MISSION COMPLETE");
-    } else {
-      finishMission(false, "TIME EXPIRED");
-    }
+    finishMission(true, "MISSION COMPLETE");
   }
 });
 
