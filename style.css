@@ -1,7 +1,13 @@
-/* SIGMA KEY — IMAGE-BASED KEYBOARD STYLES
-   Existing dashboard and application styles preserved.
-   Image scene: responsive image + transparent interaction overlays.
-*/
+
+/* ==========================================================
+   SIGMA KEY — CYBER TYPING ARENA
+   COMPLETE PROFESSIONAL STYLESHEET
+   Original Dashboard Preserved
+   + Image-Based Keyboard System
+   + Responsive Keyboard Reference
+   + Live Key / Finger Markers
+   + Cyber Interface
+   ========================================================== */
 
 :root {
   --bg: #030907;
@@ -15,7 +21,6 @@
   --muted: #789687;
   --border: rgba(55, 255, 145, .23);
   --font: "Consolas", "Courier New", monospace;
-
   --key-glow: rgba(141, 234, 255, .75);
 }
 
@@ -62,7 +67,11 @@ body::before {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(0, 20, 11, .2), #020604 95%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 20, 11, .2),
+    #020604 95%
+  );
 }
 
 .scanlines {
@@ -71,10 +80,17 @@ body::before {
   z-index: 8;
   pointer-events: none;
   opacity: .13;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, #7affb2 4px);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    #7affb2 4px
+  );
 }
 
-/* HEADER */
+/* ==========================================================
+   HEADER
+   ========================================================== */
 
 .topbar {
   min-height: 82px;
@@ -154,6 +170,8 @@ body::before {
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
   background: rgba(3, 12, 8, .88);
+  scrollbar-width: thin;
+  scrollbar-color: var(--green) transparent;
 }
 
 .nav-btn {
@@ -165,6 +183,7 @@ body::before {
   border-bottom: 2px solid transparent;
   font-size: 11px;
   letter-spacing: .5px;
+  transition: .2s ease;
 }
 
 .nav-btn:hover,
@@ -173,7 +192,9 @@ body::before {
   border-bottom-color: var(--green);
 }
 
-/* MAIN LAYOUT */
+/* ==========================================================
+   MAIN LAYOUT
+   ========================================================== */
 
 .container {
   width: min(1180px, calc(100% - 32px));
@@ -196,6 +217,7 @@ body::before {
     opacity: 0;
     transform: translateY(5px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -263,10 +285,14 @@ p {
 }
 
 @keyframes pulse {
-  50% { opacity: .35; }
+  50% {
+    opacity: .35;
+  }
 }
 
-/* METRICS */
+/* ==========================================================
+   METRICS
+   ========================================================== */
 
 .metrics {
   display: grid;
@@ -300,7 +326,9 @@ p {
   font-size: 11px;
 }
 
-/* PANELS AND TERMINAL */
+/* ==========================================================
+   PANELS AND TERMINAL
+   ========================================================== */
 
 .panel {
   position: relative;
@@ -388,7 +416,9 @@ p {
 }
 
 @keyframes cursor {
-  50% { border-color: transparent; }
+  50% {
+    border-color: transparent;
+  }
 }
 
 #typingInput {
@@ -406,7 +436,7 @@ p {
 
 #typingInput:focus {
   border-color: var(--green);
-  box-shadow: 0 0 12px rgba(55,255,145,.08);
+  box-shadow: 0 0 12px rgba(55, 255, 145, .08);
 }
 
 #typingInput:disabled {
@@ -414,7 +444,9 @@ p {
   cursor: not-allowed;
 }
 
-/* BUTTONS */
+/* ==========================================================
+   BUTTONS AND TERMINAL FOOTER
+   ========================================================== */
 
 .terminal-footer {
   display: flex;
@@ -454,7 +486,7 @@ p {
 
 .btn-primary:hover {
   background: #8affbd;
-  box-shadow: 0 0 18px rgba(55,255,145,.3);
+  box-shadow: 0 0 18px rgba(55, 255, 145, .3);
 }
 
 .btn-outline {
@@ -463,24 +495,26 @@ p {
 }
 
 .btn-outline:hover {
-  background: rgba(55,255,145,.08);
+  background: rgba(55, 255, 145, .08);
 }
 
 .tip-line {
   margin-top: 23px;
   padding: 12px 14px;
   border-left: 2px solid var(--green);
-  background: rgba(55,255,145,.035);
+  background: rgba(55, 255, 145, .035);
   color: var(--muted);
   font-size: 11px;
 }
 
-/* RESULT OVERLAY */
+/* ==========================================================
+   RESULT OVERLAY
+   ========================================================== */
 
 .result-overlay {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -504,12 +538,12 @@ p {
   font-weight: 900;
   letter-spacing: 5px;
   color: var(--green);
-  text-shadow: 0 0 18px rgba(55,255,145,.45);
+  text-shadow: 0 0 18px rgba(55, 255, 145, .45);
 }
 
 .result-overlay.failed .result-word {
   color: var(--red);
-  text-shadow: 0 0 18px rgba(255,62,85,.38);
+  text-shadow: 0 0 18px rgba(255, 62, 85, .38);
 }
 
 .result-overlay p {
@@ -538,7 +572,9 @@ p {
   font-size: 14px;
 }
 
-/* SETTINGS */
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
 
 .settings-panel,
 .report-panel,
@@ -553,7 +589,7 @@ p {
   align-items: center;
   gap: 25px;
   padding: 19px 0;
-  border-bottom: 1px solid rgba(55,255,145,.12);
+  border-bottom: 1px solid rgba(55, 255, 145, .12);
 }
 
 .setting-row h3 {
@@ -591,7 +627,9 @@ input:focus {
   display: none !important;
 }
 
-/* TABLES */
+/* ==========================================================
+   TABLES
+   ========================================================== */
 
 .table-panel {
   margin-top: 22px;
@@ -625,7 +663,7 @@ th {
 th,
 td {
   padding: 14px 12px;
-  border-bottom: 1px solid rgba(55,255,145,.12);
+  border-bottom: 1px solid rgba(55, 255, 145, .12);
   white-space: nowrap;
 }
 
@@ -666,7 +704,7 @@ td.wpm-cell {
 .online-symbol {
   color: var(--green);
   font-size: 55px;
-  text-shadow: 0 0 20px rgba(55,255,145,.3);
+  text-shadow: 0 0 20px rgba(55, 255, 145, .3);
 }
 
 .online-panel p {
@@ -679,7 +717,9 @@ td.wpm-cell {
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* FOOTER */
+/* ==========================================================
+   FOOTER
+   ========================================================== */
 
 footer {
   padding: 22px 15px;
@@ -694,7 +734,9 @@ footer span:first-child {
   color: var(--text);
 }
 
-/* AUTHENTICATION */
+/* ==========================================================
+   AUTHENTICATION
+   ========================================================== */
 
 .modal-backdrop {
   position: fixed;
@@ -703,7 +745,7 @@ footer span:first-child {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0,0,0,.82);
+  background: rgba(0, 0, 0, .82);
 }
 
 .modal-backdrop.hidden {
@@ -763,14 +805,16 @@ footer span:first-child {
   font-size: 11px;
 }
 
-/* ACCESSIBILITY AND SEO */
+/* ==========================================================
+   ACCESSIBILITY AND SEO
+   ========================================================== */
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0,0,0,0);
+  clip: rect(0, 0, 0, 0);
 }
 
 .seo-section {
@@ -804,7 +848,9 @@ footer span:first-child {
   margin: 8px 0;
 }
 
-/* PROFILE AVATARS */
+/* ==========================================================
+   PROFILE AVATARS
+   ========================================================== */
 
 .sigma-avatar {
   display: inline-flex;
@@ -816,7 +862,7 @@ footer span:first-child {
   border-radius: 50%;
   background: #092719;
   color: var(--green);
-  box-shadow: 0 0 8px rgba(55, 255, 145, 0.15);
+  box-shadow: 0 0 8px rgba(55, 255, 145, .15);
 }
 
 .sigma-avatar img {
@@ -853,7 +899,7 @@ footer span:first-child {
 }
 
 /* ==========================================================
-   IMAGE-BASED KEYBOARD SYSTEM
+   IMAGE-BASED KEYBOARD GUIDE
    ========================================================== */
 
 .keyboard-guide {
@@ -865,8 +911,16 @@ footer span:first-child {
   border: 1px solid rgba(141, 234, 255, .30);
   border-radius: 10px;
   background:
-    radial-gradient(ellipse at 50% 42%, rgba(0, 154, 170, .13), transparent 67%),
-    linear-gradient(145deg, rgba(8, 22, 32, .98), rgba(3, 10, 18, .99));
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(0, 154, 170, .13),
+      transparent 67%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(8, 22, 32, .98),
+      rgba(3, 10, 18, .99)
+    );
   box-shadow:
     inset 0 0 35px rgba(75, 220, 255, .035),
     0 0 24px rgba(0, 210, 230, .07);
@@ -888,6 +942,8 @@ footer span:first-child {
   position: relative;
   z-index: 1;
 }
+
+/* GUIDE HEADER */
 
 .keyboard-guide-header {
   display: flex;
@@ -930,7 +986,9 @@ footer span:first-child {
   font-size: 10px;
 }
 
-/* IMAGE SCENE */
+/* ==========================================================
+   IMAGE SCENE
+   ========================================================== */
 
 .reference-art-wrap,
 .animated-typing-scene {
@@ -942,8 +1000,17 @@ footer span:first-child {
   border: 1px solid rgba(141, 234, 255, .25);
   border-radius: 12px;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(0, 150, 180, .17), transparent 65%),
-    linear-gradient(145deg, #0a1927, #07111d 55%, #030a12);
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(0, 150, 180, .17),
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      #0a1927,
+      #07111d 55%,
+      #030a12
+    );
   box-shadow:
     0 0 0 1px rgba(141, 234, 255, .06),
     0 12px 30px rgba(0, 0, 0, .42),
@@ -971,7 +1038,12 @@ footer span:first-child {
   inset: 0;
   z-index: 8;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 20%, rgba(80, 225, 255, .035) 48%, transparent 70%);
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(80, 225, 255, .035) 48%,
+    transparent 70%
+  );
 }
 
 .cyber-scene-top {
@@ -991,10 +1063,13 @@ footer span:first-child {
   color: #6e9ba9;
 }
 
-/* IMAGE WRAPPER */
+/* ==========================================================
+   KEYBOARD REFERENCE IMAGE
+   ========================================================== */
 
 .keyboard-reference-stage {
   position: relative;
+  display: block;
   width: 100%;
   max-width: 850px;
   margin: 20px auto;
@@ -1016,7 +1091,7 @@ footer span:first-child {
   pointer-events: none;
 }
 
-/* Support existing image element selectors */
+/* Keep image dimensions natural */
 
 .keyboard-reference-stage > img,
 .reference-art-wrap > img,
@@ -1031,7 +1106,7 @@ footer span:first-child {
   -webkit-user-drag: none;
 }
 
-/* Overlay for key and finger indicators */
+/* Overlay container */
 
 .keyboard-image-overlay {
   position: absolute;
@@ -1040,7 +1115,9 @@ footer span:first-child {
   pointer-events: none;
 }
 
-/* Highlight marker */
+/* ==========================================================
+   LIVE KEY MARKER
+   ========================================================== */
 
 .reference-key-marker,
 #referenceKeyMarker {
@@ -1058,15 +1135,21 @@ footer span:first-child {
     inset 0 0 8px rgba(141, 234, 255, .5);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: left .16s ease, top .16s ease, opacity .16s ease;
+  transition:
+    left .16s ease,
+    top .16s ease,
+    opacity .16s ease,
+    width .16s ease;
 }
 
 .reference-key-marker.active,
 #referenceKeyMarker.active {
-  display: block;
+  display: block !important;
 }
 
-/* Finger marker */
+/* ==========================================================
+   LIVE FINGER MARKER
+   ========================================================== */
 
 .reference-finger-marker,
 #referenceFingerMarker {
@@ -1083,15 +1166,21 @@ footer span:first-child {
     0 0 18px rgba(55, 255, 145, .8);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: left .2s ease, top .2s ease, opacity .2s ease;
+  transition:
+    left .2s ease,
+    top .2s ease,
+    opacity .2s ease,
+    width .2s ease;
 }
 
 .reference-finger-marker.active,
 #referenceFingerMarker.active {
-  display: block;
+  display: block !important;
 }
 
-/* Dynamic keyboard container is not shown in image mode */
+/* ==========================================================
+   OLD GENERATED KEYBOARD DISABLED
+   ========================================================== */
 
 .keyboard-guide.image-mode .cyber-keyboard-frame,
 .keyboard-guide.image-mode .cyber-keyboard,
@@ -1101,13 +1190,9 @@ footer span:first-child {
   display: none !important;
 }
 
-/* Prevent accidental double scene */
-
 .keyboard-guide.image-mode .keyboard-reference-stage {
   display: block;
 }
-
-/* Compatibility with existing keyboard scene */
 
 .cyber-keyboard-frame,
 .cyber-keyboard,
@@ -1115,7 +1200,9 @@ footer span:first-child {
   display: none;
 }
 
-/* Status */
+/* ==========================================================
+   KEYBOARD GUIDE STATUS
+   ========================================================== */
 
 .keyboard-guide.is-running .keyboard-guide-status {
   border-color: rgba(55, 255, 145, .5);
@@ -1130,12 +1217,14 @@ footer span:first-child {
 
 .keyboard-guide.is-running .animated-typing-scene {
   box-shadow:
-    0 0 0 1px rgba(55,255,145,.12),
-    0 12px 30px rgba(0,0,0,.42),
-    0 0 28px rgba(55,255,145,.10);
+    0 0 0 1px rgba(55, 255, 145, .12),
+    0 12px 30px rgba(0, 0, 0, .42),
+    0 0 28px rgba(55, 255, 145, .10);
 }
 
-/* NEXT FINGER DISPLAY */
+/* ==========================================================
+   NEXT CHARACTER / FINGER DISPLAY
+   ========================================================== */
 
 .next-finger-display {
   display: flex;
@@ -1174,6 +1263,10 @@ footer span:first-child {
   font-size: 10px;
 }
 
+/* ==========================================================
+   LEARNING COMPATIBILITY
+   ========================================================== */
+
 #learningVisualStatus {
   color: #8deaff;
   font-size: 10px;
@@ -1194,7 +1287,9 @@ footer span:first-child {
   margin: 15px auto;
 }
 
-/* IMAGE RESPONSIVE */
+/* ==========================================================
+   IMAGE RESPONSIVE
+   ========================================================== */
 
 @media (min-width: 900px) {
   .keyboard-reference-stage {
@@ -1234,7 +1329,9 @@ footer span:first-child {
   }
 }
 
-/* FOOTER AND GENERAL RESPONSIVE */
+/* ==========================================================
+   GENERAL RESPONSIVE
+   ========================================================== */
 
 @media (max-width: 720px) {
   .topbar {
@@ -1326,7 +1423,9 @@ footer span:first-child {
   }
 }
 
-/* SMALL MOBILE */
+/* ==========================================================
+   SMALL MOBILE
+   ========================================================== */
 
 @media (max-width: 400px) {
   .section-heading {
@@ -1372,7 +1471,9 @@ footer span:first-child {
   }
 }
 
-/* TABLET */
+/* ==========================================================
+   TABLET
+   ========================================================== */
 
 @media (min-width: 721px) and (max-width: 1000px) {
   .keyboard-reference-stage {
@@ -1380,7 +1481,9 @@ footer span:first-child {
   }
 }
 
-/* ACCESSIBILITY */
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
