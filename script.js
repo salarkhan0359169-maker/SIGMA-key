@@ -1,17 +1,14 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
-   GENERATED KEYBOARD SYSTEM
-   + Fully generated QWERTY keyboard
-   + Individual key highlighting
-   + Animated left and right hands
-   + Individual finger movement
-   + Correct standard touch-typing finger mapping
-   + J = RIGHT INDEX
-   + K = RIGHT MIDDLE
-   + No image-based markers
-   + No floating green/white marker buttons
+   IMAGE-BASED KEYBOARD GUIDE
+   + Uses existing keyboard-reference.webp
+   + Small translucent glass key marker
+   + Marker moves to the next required key
+   + No generated keyboard
+   + No animated hands or fingers
 
    GAME
    + Unlimited errors
@@ -421,478 +418,265 @@ function getFingerLabel(fingerName) {
 
 
 /* ==========================================================
-   9. GENERATED KEYBOARD
+   9. IMAGE KEYBOARD POSITIONS
+   Coordinates are percentages of the keyboard image.
    ========================================================== */
 
-const KEYBOARD_ROWS = [
-  [
-    { key: "`", label: "`", width: 1 },
-    { key: "1", label: "1", width: 1 },
-    { key: "2", label: "2", width: 1 },
-    { key: "3", label: "3", width: 1 },
-    { key: "4", label: "4", width: 1 },
-    { key: "5", label: "5", width: 1 },
-    { key: "6", label: "6", width: 1 },
-    { key: "7", label: "7", width: 1 },
-    { key: "8", label: "8", width: 1 },
-    { key: "9", label: "9", width: 1 },
-    { key: "0", label: "0", width: 1 },
-    { key: "-", label: "-", width: 1 },
-    { key: "=", label: "=", width: 1 },
-    { key: "Backspace", label: "BACK", width: 1.8 }
-  ],
-  [
-    { key: "Tab", label: "TAB", width: 1.5 },
-    ...["q","w","e","r","t","y","u","i","o","p","[","]","\\"]
-      .map(key => ({ key, label: key, width: 1 }))
-  ],
-  [
-    { key: "CapsLock", label: "CAPS", width: 1.8 },
-    ...["a","s","d","f","g","h","j","k","l",";","'"]
-      .map(key => ({ key, label: key, width: 1 }))
-    ,
-    { key: "Enter", label: "ENTER", width: 1.8 }
-  ],
-  [
-    { key: "ShiftLeft", label: "SHIFT", width: 2.3 },
-    ...["z","x","c","v","b","n","m",",",".","/"]
-      .map(key => ({ key, label: key, width: 1 })),
-    { key: "ShiftRight", label: "SHIFT", width: 2.3 }
-  ],
-  [
-    { key: "Ctrl", label: "CTRL", width: 1.3 },
-    { key: "Win", label: "WIN", width: 1.2 },
-    { key: "Alt", label: "ALT", width: 1.2 },
-    { key: "space", label: "", width: 6.4 },
-    { key: "AltRight", label: "ALT", width: 1.2 },
-    { key: "Menu", label: "MENU", width: 1.2 },
-    { key: "CtrlRight", label: "CTRL", width: 1.3 }
-  ]
-];
+const KEY_IMAGE_POSITIONS = {
+  "`": { x: 17.8, y: 33.333 },
 
-const keyboardElements = {
-  stage: null,
-  keyboard: null,
-  frame: null,
-  keys: new Map(),
-  fingers: new Map(),
-  hands: new Map()
+  "1": { x: 22.6, y: 33.333 },
+  "2": { x: 27.3, y: 33.333 },
+  "3": { x: 32.1, y: 33.333 },
+  "4": { x: 36.9, y: 33.333 },
+  "5": { x: 41.6, y: 33.333 },
+  "6": { x: 46.4, y: 33.333 },
+  "7": { x: 51.2, y: 33.333 },
+  "8": { x: 56, y: 33.333 },
+  "9": { x: 60.8, y: 33.333 },
+  "0": { x: 65.6, y: 33.333 },
+  "-": { x: 70.4, y: 33.333 },
+  "=": { x: 75.2, y: 33.333 },
+
+  "q": { x: 25.1, y: 42.857 },
+  "w": { x: 29.8, y: 42.857 },
+  "e": { x: 34.6, y: 42.857 },
+  "r": { x: 39.4, y: 42.857 },
+  "t": { x: 44.2, y: 42.857 },
+  "y": { x: 49, y: 42.857 },
+  "u": { x: 53.8, y: 42.857 },
+  "i": { x: 58.6, y: 42.857 },
+  "o": { x: 63.4, y: 42.857 },
+  "p": { x: 68.2, y: 42.857 },
+  "[": { x: 73, y: 42.857 },
+  "]": { x: 77.8, y: 42.857 },
+  "\\": { x: 82.6, y: 42.857 },
+
+  "a": { x: 26.3, y: 52.381 },
+  "s": { x: 31, y: 52.381 },
+  "d": { x: 35.7, y: 52.381 },
+  "f": { x: 40.4, y: 52.381 },
+  "g": { x: 45.2, y: 52.381 },
+  "h": { x: 50, y: 52.381 },
+  "j": { x: 54.8, y: 52.381 },
+  "k": { x: 59.6, y: 52.381 },
+  "l": { x: 64.4, y: 52.381 },
+  ";": { x: 69.2, y: 52.381 },
+  "'": { x: 74, y: 52.381 },
+
+  "z": { x: 28.6, y: 61.905 },
+  "x": { x: 33.4, y: 61.905 },
+  "c": { x: 38.2, y: 61.905 },
+  "v": { x: 43, y: 61.905 },
+  "b": { x: 47.8, y: 61.905 },
+  "n": { x: 52.6, y: 61.905 },
+  "m": { x: 57.4, y: 61.905 },
+  ",": { x: 62.2, y: 61.905 },
+  ".": { x: 67, y: 61.905 },
+  "/": { x: 71.8, y: 61.905 },
+
+  "space": { x: 50, y: 72.143 }
 };
 
-function getKeyFinger(key) {
-  if (key === "space") return "right-thumb";
 
-  if (key === "ShiftLeft" || key === "CapsLock" ||
-      key === "Tab" || key === "Ctrl" || key === "Win") {
-    return "left-pinky";
-  }
+/* ==========================================================
+   10. IMAGE-BASED KEYBOARD GUIDE
+   ========================================================== */
 
-  if (key === "ShiftRight" || key === "Backspace" ||
-      key === "Enter" || key === "CtrlRight" ||
-      key === "Menu" || key === "AltRight") {
-    return "right-pinky";
-  }
+let keyboardGuideElements = {
+  stage: null,
+  image: null,
+  marker: null,
+  fingerMarker: null
+};
 
-  if (key === "Alt") return "left-thumb";
 
-  return KEY_FINGER_MAP[key] || null;
+/* Hide the glass marker */
+
+function hideImageKeyMarker() {
+  const marker =
+    keyboardGuideElements.marker ||
+    $("referenceKeyMarker");
+
+  if (!marker) return;
+
+  marker.style.setProperty("display", "none", "important");
 }
 
-function createKeyboardKey(item) {
-  const button = document.createElement("div");
 
-  button.className = "cyber-key";
-  button.dataset.key = item.key;
-  button.dataset.finger = getKeyFinger(item.key) || "";
+/* Prepare existing keyboard image and marker */
 
-  button.textContent = item.label;
-  button.setAttribute("aria-label", item.key);
-
-  button.style.cssText = `
-    flex:${item.width} 1 0;
-    min-width:0;
-    height:clamp(27px, 3.4vw, 43px);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    border:1px solid rgba(65,255,150,.24);
-    border-radius:5px;
-    background:linear-gradient(145deg,#14291f,#07130e);
-    color:#b6d9c4;
-    font-family:Consolas,monospace;
-    font-size:clamp(8px,.85vw,12px);
-    font-weight:700;
-    box-shadow:0 3px 0 #020704,0 4px 8px rgba(0,0,0,.35);
-    transition:background .12s,border-color .12s,box-shadow .12s;
-    user-select:none;
-  `;
-
-  if (item.key === "space") {
-    button.style.fontSize = "0";
-  }
-
-  keyboardElements.keys.set(item.key, button);
-
-  return button;
-}
-
-function buildKeyboard() {
-  const frame = $("cyberKeyboardFrame");
-  const keyboard = $("cyberKeyboard");
+function prepareImageGuide() {
   const stage = $("keyboardReferenceStage");
+  const image = $("keyboardReferenceImage");
+  const marker = $("referenceKeyMarker");
+  const fingerMarker = $("referenceFingerMarker");
 
-  if (!frame || !keyboard || !stage) {
-    console.warn("SIGMA KEY: Generated keyboard containers are missing.");
+  keyboardGuideElements.stage = stage;
+  keyboardGuideElements.image = image;
+  keyboardGuideElements.marker = marker;
+  keyboardGuideElements.fingerMarker = fingerMarker;
+
+  if (!stage || !image || !marker) {
+    console.warn(
+      "SIGMA KEY: Keyboard image guide elements were not found. Check the existing HTML IDs."
+    );
     return;
   }
 
-  keyboardElements.frame = frame;
-  keyboardElements.keyboard = keyboard;
-  keyboardElements.stage = stage;
+  /* Hide old generated keyboard elements */
 
-  // Remove any old marker elements if they still exist.
-  $("referenceKeyMarker")?.remove();
-  $("referenceFingerMarker")?.remove();
-
-  frame.style.cssText = `
-    display:block !important;
-    position:relative;
-    width:100%;
-    max-width:100%;
-    margin:0 auto;
-    z-index:3;
-  `;
-
-  keyboard.style.cssText = `
-    display:flex !important;
-    flex-direction:column;
-    gap:clamp(3px,.5vw,7px);
-    width:100%;
-    box-sizing:border-box;
-    padding:clamp(7px,1.1vw,13px);
-    border:1px solid rgba(42,255,133,.22);
-    border-radius:10px;
-    background:linear-gradient(145deg,rgba(8,25,16,.96),rgba(3,10,7,.98));
-    box-shadow:0 8px 25px rgba(0,0,0,.3);
-    position:relative;
-    z-index:4;
-  `;
-
-  keyboard.replaceChildren();
-  keyboardElements.keys.clear();
-
-  KEYBOARD_ROWS.forEach((rowItems, rowIndex) => {
-    const row = document.createElement("div");
-
-    row.className = "keyboard-row";
-    row.dataset.keyRow = String(rowIndex + 1);
-
-    row.style.cssText = `
-      display:flex;
-      align-items:stretch;
-      justify-content:center;
-      gap:clamp(3px,.42vw,6px);
-      width:100%;
-    `;
-
-    rowItems.forEach(item => {
-      row.appendChild(createKeyboardKey(item));
-    });
-
-    keyboard.appendChild(row);
+  document.querySelectorAll(
+    "#cyberKeyboardFrame, #cyberKeyboard"
+  ).forEach(element => {
+    element.style.setProperty("display", "none", "important");
   });
 
-  const spaceKey = keyboardElements.keys.get("space");
-
-  if (spaceKey) {
-    spaceKey.style.background =
-      "linear-gradient(145deg,#10291c,#07140d)";
-  }
-
-  stage.style.cssText = `
-    position:relative;
-    display:flex !important;
-    flex-direction:column;
-    align-items:center;
-    justify-content:flex-start;
-    gap:0;
-    width:100%;
-    max-width:100%;
-    min-height:300px;
-    height:auto;
-    overflow:hidden;
-    padding:12px 8px 0;
-    box-sizing:border-box;
-    background:transparent !important;
-    border:0 !important;
-    box-shadow:none !important;
-  `;
-
-  buildHands();
-  updateKeyboardLayout();
-}
-
-
-/* ==========================================================
-   10. GENERATED HANDS AND FINGERS
-   ========================================================== */
-
-const FINGER_HOME = {
-  "left-pinky":  { x: 8,  y: 235 },
-  "left-ring":   { x: 15, y: 222 },
-  "left-middle": { x: 22, y: 215 },
-  "left-index":  { x: 29, y: 220 },
-  "left-thumb":  { x: 39, y: 257 },
-
-  "right-index":  { x: 71, y: 220 },
-  "right-middle": { x: 78, y: 215 },
-  "right-ring":   { x: 85, y: 222 },
-  "right-pinky":  { x: 92, y: 235 },
-  "right-thumb":  { x: 61, y: 257 }
-};
-
-function styleHand(hand, side) {
-  hand.style.cssText = `
-    display:block !important;
-    position:absolute;
-    width:42%;
-    height:95px;
-    bottom:0;
-    ${side === "left" ? "left:3%;" : "right:3%;"}
-    z-index:5;
-    pointer-events:none;
-    background:transparent;
-  `;
-
-  const palm = hand.querySelector(".hand-palm");
-
-  if (palm) {
-    palm.style.cssText = `
-      position:absolute;
-      width:68%;
-      height:65px;
-      bottom:0;
-      left:16%;
-      border-radius:45% 45% 28% 28%;
-      background:linear-gradient(145deg,#b77e59,#75452e 65%,#4b2c21);
-      border:1px solid rgba(255,220,185,.32);
-      box-shadow:inset 0 4px 9px rgba(255,220,185,.15),
-                 0 4px 14px rgba(0,0,0,.35);
-    `;
-  }
-}
-
-function buildHands() {
-  const stage = keyboardElements.stage;
-  if (!stage) return;
-
-  const leftHand = stage.querySelector('[data-hand="left"]');
-  const rightHand = stage.querySelector('[data-hand="right"]');
-
-  if (leftHand) {
-    styleHand(leftHand, "left");
-    keyboardElements.hands.set("left", leftHand);
-  }
-
-  if (rightHand) {
-    styleHand(rightHand, "right");
-    keyboardElements.hands.set("right", rightHand);
-  }
-
-  // Move individual finger elements directly into the stage.
-  // This allows each finger to move independently.
-  stage.querySelectorAll(".finger[data-finger]").forEach(finger => {
-    const name = finger.dataset.finger;
-
-    finger.style.cssText = `
-      position:absolute !important;
-      display:block !important;
-      width:clamp(13px,2.2vw,23px);
-      height:58px;
-      left:0;
-      top:0;
-      z-index:8;
-      border-radius:12px 12px 8px 8px;
-      background:linear-gradient(90deg,#75452e,#c18a65 48%,#8d593d);
-      border:1px solid rgba(255,220,185,.38);
-      box-shadow:inset 2px 0 3px rgba(255,255,255,.14),
-                 0 3px 7px rgba(0,0,0,.3);
-      transform:translate(-50%,-50%);
-      transform-origin:50% 90%;
-      transition:left .22s ease,top .22s ease,transform .16s ease;
-      pointer-events:none;
-    `;
-
-    const joint = finger.querySelector(".finger-joint");
-
-    if (joint) {
-      joint.style.cssText = `
-        position:absolute;
-        width:100%;
-        height:7px;
-        top:35%;
-        left:0;
-        border-top:1px solid rgba(255,220,185,.35);
-        border-bottom:1px solid rgba(45,20,10,.25);
-      `;
-    }
-
-    stage.appendChild(finger);
-    keyboardElements.fingers.set(name, finger);
+  stage.querySelectorAll(
+    "[data-hand], .finger, .hand-palm"
+  ).forEach(element => {
+    element.style.setProperty("display", "none", "important");
   });
 
-  // Place hands behind the keyboard.
-  if (leftHand) leftHand.style.zIndex = "2";
-  if (rightHand) rightHand.style.zIndex = "2";
+  /* Image stage */
 
-  // Return fingers to their home positions.
-  resetHands();
+  stage.style.setProperty("position", "relative", "important");
+  stage.style.setProperty("display", "block", "important");
+  stage.style.setProperty("width", "100%", "important");
+  stage.style.setProperty("max-width", "100%", "important");
+  stage.style.setProperty("aspect-ratio", "1000 / 420", "important");
+  stage.style.setProperty("overflow", "hidden", "important");
+  stage.style.setProperty("padding", "0", "important");
+  stage.style.setProperty("margin", "0", "important");
+  stage.style.setProperty("box-sizing", "border-box", "important");
+  stage.style.setProperty("background", "transparent", "important");
+  stage.style.setProperty("border", "0", "important");
+  stage.style.setProperty("box-shadow", "none", "important");
+  stage.style.setProperty("min-height", "0", "important");
+  stage.style.setProperty("height", "auto", "important");
+
+  /* Existing keyboard reference image */
+
+  image.style.setProperty("display", "block", "important");
+  image.style.setProperty("width", "100%", "important");
+  image.style.setProperty("height", "auto", "important");
+  image.style.setProperty("max-width", "100%", "important");
+  image.style.setProperty("object-fit", "contain", "important");
+  image.style.setProperty("user-select", "none", "important");
+  image.style.setProperty("pointer-events", "none", "important");
+  image.style.setProperty("position", "relative", "important");
+  image.style.setProperty("z-index", "1", "important");
+
+  image.draggable = false;
+
+  /* Small glass marker */
+
+  marker.style.setProperty("position", "absolute", "important");
+  marker.style.setProperty("display", "none", "important");
+  marker.style.setProperty("z-index", "20", "important");
+  marker.style.setProperty(
+    "width",
+    "clamp(18px, 2.8vw, 28px)",
+    "important"
+  );
+  marker.style.setProperty(
+    "height",
+    "clamp(18px, 2.8vw, 28px)",
+    "important"
+  );
+  marker.style.setProperty(
+    "box-sizing",
+    "border-box",
+    "important"
+  );
+  marker.style.setProperty(
+    "border",
+    "2px solid rgba(95,255,165,.95)",
+    "important"
+  );
+  marker.style.setProperty("border-radius", "7px", "important");
+  marker.style.setProperty(
+    "background",
+    "rgba(25,255,125,.18)",
+    "important"
+  );
+  marker.style.setProperty(
+    "box-shadow",
+    "0 0 7px rgba(30,255,130,.75), 0 0 16px rgba(30,255,130,.4), inset 0 0 5px rgba(180,255,210,.3)",
+    "important"
+  );
+  marker.style.setProperty(
+    "transform",
+    "translate(-50%, -50%)",
+    "important"
+  );
+  marker.style.setProperty(
+    "pointer-events",
+    "none",
+    "important"
+  );
+  marker.style.setProperty(
+    "transition",
+    "left .12s ease, top .12s ease",
+    "important"
+  );
+  marker.style.setProperty("margin", "0", "important");
+  marker.style.setProperty("padding", "0", "important");
+
+  /* Finger marker is not used */
+
+  if (fingerMarker) {
+    fingerMarker.style.setProperty(
+      "display",
+      "none",
+      "important"
+    );
+  }
+
+  hideImageKeyMarker();
 }
 
-function resetHands() {
-  Object.entries(FINGER_HOME).forEach(([name, position]) => {
-    const finger = keyboardElements.fingers.get(name);
-    if (!finger) return;
 
-    finger.style.left = `${position.x}%`;
-    finger.style.top = `${position.y}px`;
-    finger.style.transform = "translate(-50%,-50%) rotate(0deg)";
-  });
-}
+/* Move marker to the requested image key */
 
-function moveFingerToKey(character) {
-  const fingerName = getCharacterFinger(character);
-  if (!fingerName) return;
+function setImageKeyMarker(character) {
+  const marker =
+    keyboardGuideElements.marker ||
+    $("referenceKeyMarker");
 
-  const finger = keyboardElements.fingers.get(fingerName);
-  const key = keyboardElements.keys.get(getKeyboardKey(character));
+  if (!marker) return;
 
-  if (!finger || !key) return;
+  const keyboardKey = getKeyboardKey(character);
+  const position = KEY_IMAGE_POSITIONS[keyboardKey];
 
-  const stage = keyboardElements.stage;
-  if (!stage) return;
+  if (!position) {
+    hideImageKeyMarker();
+    return;
+  }
 
-  const stageRect = stage.getBoundingClientRect();
-  const keyRect = key.getBoundingClientRect();
-
-  const centerX =
-    keyRect.left + keyRect.width / 2 - stageRect.left;
-
-  const centerY =
-    keyRect.top + keyRect.height / 2 - stageRect.top;
-
-  finger.style.left =
-    `${(centerX / stageRect.width) * 100}%`;
-
-  finger.style.top = `${centerY}px`;
-
-  finger.style.transform =
-    "translate(-50%,-50%) rotate(-8deg) scale(.94)";
-
-  finger.classList.add("finger-active");
-
-  window.clearTimeout(finger._returnTimer);
-
-  finger._returnTimer = window.setTimeout(() => {
-    const home = FINGER_HOME[fingerName];
-
-    if (!home) return;
-
-    finger.style.left = `${home.x}%`;
-    finger.style.top = `${home.y}px`;
-
-    finger.style.transform =
-      "translate(-50%,-50%) rotate(0deg) scale(1)";
-
-    finger.classList.remove("finger-active");
-  }, 260);
-}
-
-
-/* ==========================================================
-   11. KEYBOARD LAYOUT AND RESIZING
-   ========================================================== */
-
-function updateKeyboardLayout() {
-  const stage = keyboardElements.stage;
-  if (!stage) return;
-
-  const width = stage.clientWidth;
-
-  const compact = width < 560;
-
-  stage.style.minHeight = compact ? "255px" : "300px";
-
-  keyboardElements.keyboard?.style.setProperty(
-    "max-width",
-    "100%"
+  marker.style.setProperty(
+    "left",
+    `${position.x}%`,
+    "important"
   );
 
-  keyboardElements.keyboard?.querySelectorAll(".cyber-key")
-    .forEach(key => {
-      key.style.height = compact ? "27px" : "clamp(27px,3.4vw,43px)";
-    });
-}
+  marker.style.setProperty(
+    "top",
+    `${position.y}%`,
+    "important"
+  );
 
-let keyboardResizeObserver = null;
-
-function observeKeyboardResize() {
-  if (!keyboardElements.stage || !window.ResizeObserver) return;
-
-  if (keyboardResizeObserver) {
-    keyboardResizeObserver.disconnect();
-  }
-
-  keyboardResizeObserver = new ResizeObserver(() => {
-    updateKeyboardLayout();
-  });
-
-  keyboardResizeObserver.observe(keyboardElements.stage);
+  marker.style.setProperty(
+    "display",
+    "block",
+    "important"
+  );
 }
 
 
 /* ==========================================================
-   12. KEY HIGHLIGHT AND LIVE GUIDE
+   11. LIVE GUIDE TEXT
    ========================================================== */
-
-function clearKeyboardHighlight() {
-  keyboardElements.keys.forEach(key => {
-    key.style.background =
-      "linear-gradient(145deg,#14291f,#07130e)";
-
-    key.style.borderColor =
-      "rgba(65,255,150,.24)";
-
-    key.style.color = "#b6d9c4";
-
-    key.style.boxShadow =
-      "0 3px 0 #020704,0 4px 8px rgba(0,0,0,.35)";
-
-    key.classList.remove("target-key", "pressed-key");
-  });
-}
-
-function highlightTargetKey(character) {
-  clearKeyboardHighlight();
-
-  const key = keyboardElements.keys.get(
-    getKeyboardKey(character)
-  );
-
-  if (!key) return;
-
-  key.style.background =
-    "linear-gradient(145deg,#0b8d4b,#064c2b)";
-
-  key.style.borderColor = "#42ff9a";
-  key.style.color = "#ffffff";
-
-  key.style.boxShadow =
-    "0 0 8px rgba(34,255,130,.8),0 0 22px rgba(34,255,130,.35),0 3px 0 #032514";
-
-  key.classList.add("target-key");
-}
 
 function updateGuideText(character) {
   const fingerName = getCharacterFinger(character);
@@ -904,7 +688,10 @@ function updateGuideText(character) {
 
   const readableFinger = getFingerLabel(fingerName);
 
-  setText("keyboardGuideStatus", "LIVE FINGER GUIDE ACTIVE");
+  setText(
+    "keyboardGuideStatus",
+    "LIVE IMAGE GUIDE ACTIVE"
+  );
 
   setText(
     "keyboardGuideInstruction",
@@ -914,27 +701,41 @@ function updateGuideText(character) {
   setText("nextGuideCharacter", readableKey);
   setText("nextGuideFinger", readableFinger);
 
-  highlightTargetKey(character);
-  moveFingerToKey(character);
+  setImageKeyMarker(character);
 }
+
+
+/* ==========================================================
+   12. UPDATE KEYBOARD GUIDE
+   ========================================================== */
 
 function updateKeyboardGuide() {
   if (!state.started || state.finished) {
-    clearKeyboardHighlight();
+    hideImageKeyMarker();
 
     if (state.finished) {
       setText("keyboardGuideStatus", "MISSION FINISHED");
-      setText("keyboardGuideInstruction", "Mission completed. Start a new mission to activate the live finger guide.");
+
+      setText(
+        "keyboardGuideInstruction",
+        "Mission completed. Start a new mission to activate the live image guide."
+      );
+
       setText("nextGuideCharacter", "✓");
       setText("nextGuideFinger", "Mission finished");
+
     } else {
       setText("keyboardGuideStatus", "WAITING FOR INPUT");
-      setText("keyboardGuideInstruction", "Press START MISSION to activate the animated keyboard.");
+
+      setText(
+        "keyboardGuideInstruction",
+        "Press START MISSION to activate the image-based key guide."
+      );
+
       setText("nextGuideCharacter", "—");
       setText("nextGuideFinger", "Waiting for mission...");
     }
 
-    resetHands();
     return;
   }
 
@@ -942,12 +743,17 @@ function updateKeyboardGuide() {
   const nextCharacter = state.target[typed.length];
 
   if (nextCharacter === undefined) {
-    clearKeyboardHighlight();
+    hideImageKeyMarker();
     return;
   }
 
   updateGuideText(nextCharacter);
 }
+
+
+/* Compatibility function:
+   This now updates only the image marker.
+   It does not create or animate a keyboard. */
 
 function updateAnimatedKeyboard(character) {
   if (
@@ -961,6 +767,9 @@ function updateAnimatedKeyboard(character) {
 
   updateGuideText(character);
 }
+
+
+/* Update marker when a correct key is pressed */
 
 function pressSceneKey() {
   if (!state.started || state.finished) return;
@@ -1764,7 +1573,7 @@ function updateLearningScene() {
 
   if (instruction && !instruction.textContent.trim()) {
     instruction.textContent =
-      "Follow the highlighted key and use the assigned finger.";
+      "Follow the highlighted key on the keyboard image and use the assigned finger.";
   }
 
   const activeKey = document.querySelector(
@@ -1798,7 +1607,7 @@ document.querySelectorAll("[data-lesson]").forEach(button => {
     if (lesson) {
       setText(
         "learningInstructionText",
-        `Practice the ${lesson} lesson. Follow the highlighted keys and assigned fingers.`
+        `Practice the ${lesson} lesson. Follow the highlighted key on the keyboard image and use the assigned finger.`
       );
     }
   });
@@ -2548,10 +2357,10 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  // Build the new keyboard instead of initializing image markers.
-  buildKeyboard();
+  /* Prepare the existing image-based keyboard guide.
+     No generated keyboard or animated hands. */
 
-  observeKeyboardResize();
+  prepareImageGuide();
 
   prepareMission();
 
@@ -2583,3 +2392,4 @@ if (document.readyState === "loading") {
 /* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
+
