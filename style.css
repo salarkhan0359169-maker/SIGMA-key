@@ -1,14 +1,7 @@
-
-/* ==========================================================
-   SIGMA KEY — CYBER TYPING ARENA
-   COMPLETE UPGRADED STYLESHEET
-   Original UI preserved
-   + Professional keyboard layout
-   + 3D mechanical key design
-   + Improved hand positioning
-   + Independent finger animation states
-   + Responsive Arena and Learning scenes
-   ========================================================== */
+/* SIGMA KEY — IMAGE-BASED KEYBOARD STYLES
+   Existing dashboard and application styles preserved.
+   Image scene: responsive image + transparent interaction overlays.
+*/
 
 :root {
   --bg: #030907;
@@ -23,12 +16,7 @@
   --border: rgba(55, 255, 145, .23);
   --font: "Consolas", "Courier New", monospace;
 
-  --keyboard-bg: #07111b;
-  --key-top: #263d50;
-  --key-bottom: #101e2b;
-  --key-border: rgba(141, 234, 255, .28);
-  --key-text: #d6f4ff;
-  --key-glow: rgba(141, 234, 255, .55);
+  --key-glow: rgba(141, 234, 255, .75);
 }
 
 * {
@@ -74,12 +62,7 @@ body::before {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at center,
-      rgba(0, 20, 11, .2),
-      #020604 95%
-    );
+  background: radial-gradient(ellipse at center, rgba(0, 20, 11, .2), #020604 95%);
 }
 
 .scanlines {
@@ -88,17 +71,10 @@ body::before {
   z-index: 8;
   pointer-events: none;
   opacity: .13;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    #7affb2 4px
-  );
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, #7affb2 4px);
 }
 
-/* ==========================================================
-   HEADER
-   ========================================================== */
+/* HEADER */
 
 .topbar {
   min-height: 82px;
@@ -197,9 +173,7 @@ body::before {
   border-bottom-color: var(--green);
 }
 
-/* ==========================================================
-   MAIN LAYOUT
-   ========================================================== */
+/* MAIN LAYOUT */
 
 .container {
   width: min(1180px, calc(100% - 32px));
@@ -289,14 +263,10 @@ p {
 }
 
 @keyframes pulse {
-  50% {
-    opacity: .35;
-  }
+  50% { opacity: .35; }
 }
 
-/* ==========================================================
-   METRICS
-   ========================================================== */
+/* METRICS */
 
 .metrics {
   display: grid;
@@ -330,9 +300,7 @@ p {
   font-size: 11px;
 }
 
-/* ==========================================================
-   PANELS AND TERMINAL
-   ========================================================== */
+/* PANELS AND TERMINAL */
 
 .panel {
   position: relative;
@@ -420,9 +388,7 @@ p {
 }
 
 @keyframes cursor {
-  50% {
-    border-color: transparent;
-  }
+  50% { border-color: transparent; }
 }
 
 #typingInput {
@@ -448,9 +414,7 @@ p {
   cursor: not-allowed;
 }
 
-/* ==========================================================
-   BUTTONS AND FOOTER
-   ========================================================== */
+/* BUTTONS */
 
 .terminal-footer {
   display: flex;
@@ -511,9 +475,7 @@ p {
   font-size: 11px;
 }
 
-/* ==========================================================
-   RESULT OVERLAY
-   ========================================================== */
+/* RESULT OVERLAY */
 
 .result-overlay {
   position: absolute;
@@ -576,9 +538,7 @@ p {
   font-size: 14px;
 }
 
-/* ==========================================================
-   SETTINGS
-   ========================================================== */
+/* SETTINGS */
 
 .settings-panel,
 .report-panel,
@@ -631,9 +591,7 @@ input:focus {
   display: none !important;
 }
 
-/* ==========================================================
-   TABLES AND LEADERBOARD
-   ========================================================== */
+/* TABLES */
 
 .table-panel {
   margin-top: 22px;
@@ -721,9 +679,7 @@ td.wpm-cell {
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* ==========================================================
-   FOOTER
-   ========================================================== */
+/* FOOTER */
 
 footer {
   padding: 22px 15px;
@@ -738,9 +694,7 @@ footer span:first-child {
   color: var(--text);
 }
 
-/* ==========================================================
-   AUTHENTICATION MODAL
-   ========================================================== */
+/* AUTHENTICATION */
 
 .modal-backdrop {
   position: fixed;
@@ -809,9 +763,7 @@ footer span:first-child {
   font-size: 11px;
 }
 
-/* ==========================================================
-   ACCESSIBILITY AND SEO
-   ========================================================== */
+/* ACCESSIBILITY AND SEO */
 
 .sr-only {
   position: absolute;
@@ -852,9 +804,7 @@ footer span:first-child {
   margin: 8px 0;
 }
 
-/* ==========================================================
-   PROFILE AVATARS
-   ========================================================== */
+/* PROFILE AVATARS */
 
 .sigma-avatar {
   display: inline-flex;
@@ -903,7 +853,7 @@ footer span:first-child {
 }
 
 /* ==========================================================
-   SIGMA KEY — PROFESSIONAL CYBER KEYBOARD
+   IMAGE-BASED KEYBOARD SYSTEM
    ========================================================== */
 
 .keyboard-guide {
@@ -915,16 +865,8 @@ footer span:first-child {
   border: 1px solid rgba(141, 234, 255, .30);
   border-radius: 10px;
   background:
-    radial-gradient(
-      ellipse at 50% 42%,
-      rgba(0, 154, 170, .13),
-      transparent 67%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(8, 22, 32, .98),
-      rgba(3, 10, 18, .99)
-    );
+    radial-gradient(ellipse at 50% 42%, rgba(0, 154, 170, .13), transparent 67%),
+    linear-gradient(145deg, rgba(8, 22, 32, .98), rgba(3, 10, 18, .99));
   box-shadow:
     inset 0 0 35px rgba(75, 220, 255, .035),
     0 0 24px rgba(0, 210, 230, .07);
@@ -988,9 +930,7 @@ footer span:first-child {
   font-size: 10px;
 }
 
-/* ==========================================================
-   CYBER SCENE
-   ========================================================== */
+/* IMAGE SCENE */
 
 .reference-art-wrap,
 .animated-typing-scene {
@@ -1002,17 +942,8 @@ footer span:first-child {
   border: 1px solid rgba(141, 234, 255, .25);
   border-radius: 12px;
   background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      rgba(0, 150, 180, .17),
-      transparent 65%
-    ),
-    linear-gradient(
-      145deg,
-      #0a1927,
-      #07111d 55%,
-      #030a12
-    );
+    radial-gradient(ellipse at 50% 45%, rgba(0, 150, 180, .17), transparent 65%),
+    linear-gradient(145deg, #0a1927, #07111d 55%, #030a12);
   box-shadow:
     0 0 0 1px rgba(141, 234, 255, .06),
     0 12px 30px rgba(0, 0, 0, .42),
@@ -1024,9 +955,9 @@ footer span:first-child {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
-  opacity: .22;
+  opacity: .12;
   background-image:
     linear-gradient(rgba(91, 206, 255, .12) 1px, transparent 1px),
     linear-gradient(90deg, rgba(91, 206, 255, .12) 1px, transparent 1px);
@@ -1040,12 +971,7 @@ footer span:first-child {
   inset: 0;
   z-index: 8;
   pointer-events: none;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(80, 225, 255, .035) 48%,
-    transparent 70%
-  );
+  background: linear-gradient(115deg, transparent 20%, rgba(80, 225, 255, .035) 48%, transparent 70%);
 }
 
 .cyber-scene-top {
@@ -1065,498 +991,131 @@ footer span:first-child {
   color: #6e9ba9;
 }
 
-/* ==========================================================
-   KEYBOARD OUTER BODY
-   ========================================================== */
+/* IMAGE WRAPPER */
 
-.cyber-keyboard-frame {
+.keyboard-reference-stage {
   position: relative;
-  z-index: 2;
-  width: min(96%, 780px);
-  margin: 30px auto 0;
-  padding: clamp(10px, 1.8vw, 17px);
-  border: 1px solid rgba(141, 234, 255, .34);
-  border-radius: 15px;
-  background:
-    linear-gradient(
-      145deg,
-      #33495a 0%,
-      #172b3a 22%,
-      #0b1824 65%,
-      #101e2a 100%
-    );
-  box-shadow:
-    inset 0 2px 2px rgba(255,255,255,.13),
-    inset 0 -5px 12px rgba(0,0,0,.7),
-    0 3px 0 #03080d,
-    0 8px 0 #02070b,
-    0 15px 30px rgba(0,0,0,.55),
-    0 0 22px rgba(0,200,255,.10);
-  transform: perspective(1100px) rotateX(4deg);
-  transform-origin: center bottom;
-}
-
-/* Keyboard inner surface */
-
-.cyber-keyboard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(5px, .7vw, 8px);
   width: 100%;
-  padding: clamp(8px, 1.2vw, 13px);
-  border: 1px solid rgba(141, 234, 255, .12);
-  border-radius: 9px;
-  background:
-    linear-gradient(145deg, #111f2b, #08121c 70%, #0b1924);
-  box-shadow:
-    inset 0 2px 12px rgba(0,0,0,.8),
-    inset 0 0 25px rgba(0,0,0,.6);
-}
-
-/* Keyboard row support */
-
-.cyber-keyboard .keyboard-row,
-.cyber-keyboard [data-key-row],
-.cyber-keyboard .key-row {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  gap: clamp(3px, .48vw, 6px);
-  width: 100%;
-  min-width: 0;
-}
-
-/* Natural QWERTY row offsets */
-
-.cyber-keyboard .keyboard-row:nth-child(2),
-.cyber-keyboard [data-key-row]:nth-child(2),
-.cyber-keyboard .key-row:nth-child(2) {
-  padding-left: 2.5%;
-  padding-right: 2.5%;
-}
-
-.cyber-keyboard .keyboard-row:nth-child(3),
-.cyber-keyboard [data-key-row]:nth-child(3),
-.cyber-keyboard .key-row:nth-child(3) {
-  padding-left: 5%;
-  padding-right: 5%;
-}
-
-.cyber-keyboard .keyboard-row:nth-child(4),
-.cyber-keyboard [data-key-row]:nth-child(4),
-.cyber-keyboard .key-row:nth-child(4) {
-  padding-left: 8%;
-  padding-right: 8%;
-}
-
-/* ==========================================================
-   INDIVIDUAL MECHANICAL KEYS
-   ========================================================== */
-
-.cyber-keyboard .key,
-.cyber-keyboard [data-key],
-.cyber-keyboard .keyboard-key {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: clamp(30px, 4.1vw, 48px);
-  padding: 4px 2px;
+  max-width: 850px;
+  margin: 20px auto;
   overflow: hidden;
-  border: 1px solid var(--key-border);
-  border-radius: 6px;
-  color: var(--key-text);
-  background:
-    linear-gradient(
-      145deg,
-      #314b5e 0%,
-      #203748 35%,
-      #122332 75%,
-      #0b1823 100%
-    );
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.16),
-    inset 0 -3px 0 rgba(0,0,0,.42),
-    0 3px 0 #07101a,
-    0 5px 7px rgba(0,0,0,.42);
-  font-size: clamp(8px, 1vw, 12px);
-  font-weight: 800;
-  text-shadow: 0 1px 3px rgba(0,0,0,.9);
-  transition:
-    transform .12s ease,
-    color .12s ease,
-    background .12s ease,
-    border-color .12s ease,
-    box-shadow .12s ease,
-    filter .12s ease;
+  isolation: isolate;
+  border-radius: 8px;
+  background: #07111b;
 }
 
-/* Subtle key top reflection */
-
-.cyber-keyboard .key::before,
-.cyber-keyboard [data-key]::before,
-.cyber-keyboard .keyboard-key::before {
-  content: "";
-  position: absolute;
-  inset: 1px 2px auto;
-  height: 35%;
-  border-radius: 4px 4px 2px 2px;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,.10),
-    transparent
-  );
-}
-
-/* Key hover */
-
-.cyber-keyboard .key:hover,
-.cyber-keyboard [data-key]:hover,
-.cyber-keyboard .keyboard-key:hover {
-  color: #ffffff;
-  border-color: rgba(141,234,255,.7);
-  filter: brightness(1.18);
-}
-
-/* Key sizes */
-
-.cyber-keyboard .wide,
-.cyber-keyboard [data-key].wide {
-  flex: 1.5 1 0;
-}
-
-.cyber-keyboard .extra-wide,
-.cyber-keyboard [data-key].extra-wide {
-  flex: 2 1 0;
-}
-
-.cyber-keyboard .space,
-.cyber-keyboard [data-key="space"],
-.cyber-keyboard [data-key=" "] {
-  flex: 5 1 0;
-}
-
-/* ==========================================================
-   KEY TARGET HIGHLIGHT
-   ========================================================== */
-
-.cyber-keyboard .key.active,
-.cyber-keyboard [data-key].active,
-.cyber-keyboard .keyboard-key.active,
-.cyber-keyboard .key.is-active,
-.cyber-keyboard [data-key].is-active,
-.cyber-keyboard .keyboard-key.is-active,
-.cyber-keyboard .key.key-active,
-.cyber-keyboard [data-key].key-active {
-  color: #001923;
-  border-color: #8deaff;
-  background: linear-gradient(
-    145deg,
-    #d8fbff,
-    #8deaff 45%,
-    #39cce9
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.95),
-    0 0 6px #8deaff,
-    0 0 14px rgba(82,234,255,.8),
-    0 0 26px rgba(82,234,255,.45);
-  text-shadow: none;
-  transform: translateY(2px);
-  z-index: 2;
-}
-
-/* Actual key press */
-
-.cyber-keyboard .key.pressed,
-.cyber-keyboard [data-key].pressed,
-.cyber-keyboard .keyboard-key.pressed,
-.cyber-keyboard .key.is-pressed,
-.cyber-keyboard [data-key].is-pressed,
-.cyber-keyboard .keyboard-key.is-pressed,
-.cyber-keyboard .key.key-pressed,
-.cyber-keyboard [data-key].key-pressed {
-  color: #001b0c;
-  border-color: var(--green);
-  background: linear-gradient(
-    145deg,
-    #c0ffda,
-    #59ff9e 45%,
-    #19d879
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.9),
-    0 0 9px var(--green),
-    0 0 22px rgba(55,255,145,.7);
-  transform: translateY(4px) scale(.97);
-  text-shadow: none;
-  z-index: 3;
-}
-
-/* Key animation class */
-
-@keyframes keyPress {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  45% {
-    transform: translateY(4px) scale(.96);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-.cyber-keyboard .key.key-press-animation,
-.cyber-keyboard [data-key].key-press-animation,
-.cyber-keyboard .keyboard-key.key-press-animation {
-  animation: keyPress .19s ease;
-}
-
-/* Finger-specific key tint */
-
-.cyber-keyboard [data-finger].active {
-  border-color: rgba(141,234,255,.8);
-}
-
-/* ==========================================================
-   HANDS — POSITION AND SCALE
-   ========================================================== */
-
-.typing-hands {
+.keyboard-reference-image {
   display: block;
-  position: relative;
-  z-index: 4;
-  width: min(100%, 850px);
+  width: 100%;
   height: auto;
-  max-height: 360px;
-  margin: -45px auto 0;
-  overflow: visible;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
   pointer-events: none;
-  filter:
-    drop-shadow(0 12px 13px rgba(0,0,0,.55))
-    drop-shadow(0 0 8px rgba(40,190,220,.08));
 }
 
-/* SVG shape rendering */
+/* Support existing image element selectors */
 
-.typing-hands path,
-.typing-hands polygon {
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.keyboard-reference-stage > img,
+.reference-art-wrap > img,
+.animated-typing-scene > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* Palm base */
+/* Overlay for key and finger indicators */
 
-.typing-hands path:not([data-finger]) {
-  fill: url(#arenaHandGradient);
-  stroke: url(#arenaHandEdge);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.keyboard-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }
 
-/* Individual fingers */
+/* Highlight marker */
 
-.typing-hands [data-finger] {
-  fill: url(#arenaHandGradient);
-  stroke: url(#arenaHandEdge);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  transition:
-    transform .24s cubic-bezier(.2,.8,.2,1),
-    fill .18s ease,
-    filter .18s ease,
-    stroke .18s ease;
-  will-change: transform, filter;
+.reference-key-marker,
+#referenceKeyMarker {
+  position: absolute;
+  z-index: 6;
+  width: 5%;
+  aspect-ratio: 1;
+  display: none;
+  border: 2px solid #8deaff;
+  border-radius: 7px;
+  background: rgba(141, 234, 255, .20);
+  box-shadow:
+    0 0 8px #8deaff,
+    0 0 18px rgba(82, 234, 255, .85),
+    inset 0 0 8px rgba(141, 234, 255, .5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left .16s ease, top .16s ease, opacity .16s ease;
 }
 
-/* ==========================================================
-   FINGER HOME POSITION
-   ========================================================== */
-
-.typing-hands [data-finger].finger-home {
-  transform: translate(0, 0) rotate(0deg);
+.reference-key-marker.active,
+#referenceKeyMarker.active {
+  display: block;
 }
 
-/* ==========================================================
-   ACTIVE FINGER
-   ========================================================== */
+/* Finger marker */
 
-.typing-hands [data-finger].active,
-.typing-hands [data-finger].is-active,
-.typing-hands [data-finger].finger-active,
-.typing-hands [data-finger].finger-reaching {
-  fill: #baf6ff;
-  stroke: #8deaff;
-  filter: drop-shadow(0 0 8px rgba(91,234,255,.95));
+.reference-finger-marker,
+#referenceFingerMarker {
+  position: absolute;
+  z-index: 7;
+  width: 3.2%;
+  aspect-ratio: 1;
+  display: none;
+  border: 2px solid #37ff91;
+  border-radius: 50%;
+  background: rgba(55, 255, 145, .22);
+  box-shadow:
+    0 0 8px #37ff91,
+    0 0 18px rgba(55, 255, 145, .8);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left .2s ease, top .2s ease, opacity .2s ease;
 }
 
-/* Independent finger movement */
-
-.typing-hands [data-finger="left-pinky"].active,
-.typing-hands [data-finger="left-pinky"].finger-active,
-.typing-hands [data-finger="left-pinky"].finger-reaching {
-  transform: translate(-10px, -17px) rotate(-10deg);
+.reference-finger-marker.active,
+#referenceFingerMarker.active {
+  display: block;
 }
 
-.typing-hands [data-finger="left-ring"].active,
-.typing-hands [data-finger="left-ring"].finger-active,
-.typing-hands [data-finger="left-ring"].finger-reaching {
-  transform: translate(-6px, -19px) rotate(-6deg);
+/* Dynamic keyboard container is not shown in image mode */
+
+.keyboard-guide.image-mode .cyber-keyboard-frame,
+.keyboard-guide.image-mode .cyber-keyboard,
+.keyboard-guide.image-mode .typing-hands,
+.keyboard-guide.image-mode .keyboard-row,
+.keyboard-guide.image-mode [data-key-row] {
+  display: none !important;
 }
 
-.typing-hands [data-finger="left-middle"].active,
-.typing-hands [data-finger="left-middle"].finger-active,
-.typing-hands [data-finger="left-middle"].finger-reaching {
-  transform: translate(-3px, -21px) rotate(-3deg);
+/* Prevent accidental double scene */
+
+.keyboard-guide.image-mode .keyboard-reference-stage {
+  display: block;
 }
 
-.typing-hands [data-finger="left-index"].active,
-.typing-hands [data-finger="left-index"].finger-active,
-.typing-hands [data-finger="left-index"].finger-reaching {
-  transform: translate(4px, -22px) rotate(3deg);
+/* Compatibility with existing keyboard scene */
+
+.cyber-keyboard-frame,
+.cyber-keyboard,
+.typing-hands {
+  display: none;
 }
 
-.typing-hands [data-finger="left-thumb"].active,
-.typing-hands [data-finger="left-thumb"].finger-active,
-.typing-hands [data-finger="left-thumb"].finger-reaching {
-  transform: translate(11px, -11px) rotate(11deg);
-}
-
-.typing-hands [data-finger="right-index"].active,
-.typing-hands [data-finger="right-index"].finger-active,
-.typing-hands [data-finger="right-index"].finger-reaching {
-  transform: translate(-4px, -22px) rotate(-3deg);
-}
-
-.typing-hands [data-finger="right-middle"].active,
-.typing-hands [data-finger="right-middle"].finger-active,
-.typing-hands [data-finger="right-middle"].finger-reaching {
-  transform: translate(3px, -21px) rotate(3deg);
-}
-
-.typing-hands [data-finger="right-ring"].active,
-.typing-hands [data-finger="right-ring"].finger-active,
-.typing-hands [data-finger="right-ring"].finger-reaching {
-  transform: translate(6px, -19px) rotate(6deg);
-}
-
-.typing-hands [data-finger="right-pinky"].active,
-.typing-hands [data-finger="right-pinky"].finger-active,
-.typing-hands [data-finger="right-pinky"].finger-reaching {
-  transform: translate(10px, -17px) rotate(10deg);
-}
-
-.typing-hands [data-finger="right-thumb"].active,
-.typing-hands [data-finger="right-thumb"].finger-active,
-.typing-hands [data-finger="right-thumb"].finger-reaching {
-  transform: translate(-11px, -11px) rotate(-11deg);
-}
-
-/* ==========================================================
-   FINGER PRESSING STATE
-   ========================================================== */
-
-.typing-hands [data-finger].pressing,
-.typing-hands [data-finger].is-pressing,
-.typing-hands [data-finger].finger-pressing {
-  fill: #a4ffc9;
-  stroke: #37ff91;
-  filter: drop-shadow(0 0 11px rgba(55,255,145,.95));
-  transform: translateY(-5px) scale(.98);
-}
-
-.typing-hands [data-finger="left-pinky"].pressing,
-.typing-hands [data-finger="left-pinky"].finger-pressing {
-  transform: translate(-8px, -7px) rotate(-8deg);
-}
-
-.typing-hands [data-finger="left-ring"].pressing,
-.typing-hands [data-finger="left-ring"].finger-pressing {
-  transform: translate(-5px, -8px) rotate(-4deg);
-}
-
-.typing-hands [data-finger="left-middle"].pressing,
-.typing-hands [data-finger="left-middle"].finger-pressing {
-  transform: translate(-2px, -9px) rotate(-2deg);
-}
-
-.typing-hands [data-finger="left-index"].pressing,
-.typing-hands [data-finger="left-index"].finger-pressing {
-  transform: translate(3px, -9px) rotate(3deg);
-}
-
-.typing-hands [data-finger="left-thumb"].pressing,
-.typing-hands [data-finger="left-thumb"].finger-pressing {
-  transform: translate(8px, -5px) rotate(8deg);
-}
-
-.typing-hands [data-finger="right-index"].pressing,
-.typing-hands [data-finger="right-index"].finger-pressing {
-  transform: translate(-3px, -9px) rotate(-3deg);
-}
-
-.typing-hands [data-finger="right-middle"].pressing,
-.typing-hands [data-finger="right-middle"].finger-pressing {
-  transform: translate(2px, -9px) rotate(2deg);
-}
-
-.typing-hands [data-finger="right-ring"].pressing,
-.typing-hands [data-finger="right-ring"].finger-pressing {
-  transform: translate(5px, -8px) rotate(4deg);
-}
-
-.typing-hands [data-finger="right-pinky"].pressing,
-.typing-hands [data-finger="right-pinky"].finger-pressing {
-  transform: translate(8px, -7px) rotate(8deg);
-}
-
-.typing-hands [data-finger="right-thumb"].pressing,
-.typing-hands [data-finger="right-thumb"].finger-pressing {
-  transform: translate(-8px, -5px) rotate(-8deg);
-}
-
-/* ==========================================================
-   LEARNING SCENE HAND GRADIENTS
-   ========================================================== */
-
-#learningVisualStage .typing-hands path:not([data-finger]) {
-  fill: url(#learningHandGradient);
-  stroke: url(#learningHandEdge);
-}
-
-#learningVisualStage .typing-hands [data-finger] {
-  fill: url(#learningHandGradient);
-  stroke: url(#learningHandEdge);
-}
-
-#learningVisualStage .typing-hands [data-finger].active,
-#learningVisualStage .typing-hands [data-finger].is-active,
-#learningVisualStage .typing-hands [data-finger].finger-active,
-#learningVisualStage .typing-hands [data-finger].finger-reaching {
-  fill: #b4f5ff;
-  stroke: #8deaff;
-  filter: drop-shadow(0 0 8px rgba(91,234,255,.95));
-}
-
-#learningVisualStage .typing-hands [data-finger].pressing,
-#learningVisualStage .typing-hands [data-finger].finger-pressing {
-  fill: #a4ffc9;
-  stroke: #37ff91;
-  filter: drop-shadow(0 0 11px rgba(55,255,145,.9));
-}
-
-/* ==========================================================
-   SCENE STATUS
-   ========================================================== */
+/* Status */
 
 .keyboard-guide.is-running .keyboard-guide-status {
   border-color: rgba(55, 255, 145, .5);
@@ -1576,9 +1135,7 @@ footer span:first-child {
     0 0 28px rgba(55,255,145,.10);
 }
 
-/* ==========================================================
-   NEXT CHARACTER / FINGER DISPLAY
-   ========================================================== */
+/* NEXT FINGER DISPLAY */
 
 .next-finger-display {
   display: flex;
@@ -1637,55 +1194,47 @@ footer span:first-child {
   margin: 15px auto;
 }
 
-/* ==========================================================
-   SCENE ANIMATIONS
-   ========================================================== */
+/* IMAGE RESPONSIVE */
 
-@keyframes cyberGlow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 3px rgba(55,255,145,.15));
-  }
-  50% {
-    filter: drop-shadow(0 0 9px rgba(55,255,145,.55));
+@media (min-width: 900px) {
+  .keyboard-reference-stage {
+    width: 100%;
   }
 }
 
-@keyframes sceneLightSweep {
-  0% {
-    transform: translateX(-110%);
+@media (max-width: 720px) {
+  .keyboard-reference-stage {
+    width: 100%;
+    margin: 12px auto;
+    border-radius: 5px;
   }
-  100% {
-    transform: translateX(110%);
+
+  .reference-art-wrap,
+  .animated-typing-scene {
+    border-radius: 7px;
+  }
+
+  .cyber-scene-top {
+    padding: 9px;
+    font-size: 7px;
+    letter-spacing: .7px;
+  }
+
+  .reference-key-marker,
+  #referenceKeyMarker {
+    width: 6%;
+    border-width: 1px;
+    border-radius: 4px;
+  }
+
+  .reference-finger-marker,
+  #referenceFingerMarker {
+    width: 4%;
+    border-width: 1px;
   }
 }
 
-@keyframes handIdle {
-  0%,
-  100% {
-    filter: drop-shadow(0 10px 12px rgba(0,0,0,.45));
-  }
-  50% {
-    filter:
-      drop-shadow(0 12px 14px rgba(0,0,0,.48))
-      drop-shadow(0 0 7px rgba(55,255,145,.10));
-  }
-}
-
-.animated-typing-scene .typing-hands {
-  animation: handIdle 4s ease-in-out infinite;
-}
-
-/* Hide old static image markers */
-
-#referenceKeyMarker,
-#referenceFingerMarker {
-  display: none !important;
-}
-
-/* ==========================================================
-   MOBILE RESPONSIVE DESIGN
-   ========================================================== */
+/* FOOTER AND GENERAL RESPONSIVE */
 
 @media (max-width: 720px) {
   .topbar {
@@ -1766,50 +1315,6 @@ footer span:first-child {
     margin-top: 22px;
   }
 
-  .reference-art-wrap,
-  .animated-typing-scene {
-    border-radius: 7px;
-  }
-
-  .cyber-scene-top {
-    padding: 9px;
-    font-size: 7px;
-    letter-spacing: .7px;
-  }
-
-  .cyber-keyboard-frame {
-    width: 98%;
-    margin-top: 17px;
-    padding: 6px;
-    border-radius: 8px;
-  }
-
-  .cyber-keyboard {
-    gap: 5px;
-    padding: 5px;
-  }
-
-  .cyber-keyboard .keyboard-row,
-  .cyber-keyboard [data-key-row],
-  .cyber-keyboard .key-row {
-    gap: 3px;
-  }
-
-  .cyber-keyboard .key,
-  .cyber-keyboard [data-key],
-  .cyber-keyboard .keyboard-key {
-    min-height: clamp(24px, 5vw, 34px);
-    padding: 2px 1px;
-    font-size: clamp(6px, 1.6vw, 9px);
-    border-radius: 4px;
-  }
-
-  .typing-hands {
-    width: 100%;
-    max-height: 250px;
-    margin-top: -18px;
-  }
-
   .next-finger-display {
     gap: 7px;
     padding: 10px 7px;
@@ -1821,9 +1326,7 @@ footer span:first-child {
   }
 }
 
-/* ==========================================================
-   SMALL MOBILE
-   ========================================================== */
+/* SMALL MOBILE */
 
 @media (max-width: 400px) {
   .section-heading {
@@ -1858,51 +1361,26 @@ footer span:first-child {
     font-size: 9px;
   }
 
-  .cyber-keyboard-frame {
-    padding: 4px;
+  .reference-key-marker,
+  #referenceKeyMarker {
+    width: 7%;
   }
 
-  .cyber-keyboard {
-    gap: 4px;
-    padding: 3px;
-  }
-
-  .cyber-keyboard .keyboard-row,
-  .cyber-keyboard [data-key-row],
-  .cyber-keyboard .key-row {
-    gap: 2px;
-  }
-
-  .cyber-keyboard .key,
-  .cyber-keyboard [data-key],
-  .cyber-keyboard .keyboard-key {
-    min-height: 22px;
-    font-size: 6px;
-    border-radius: 3px;
-  }
-
-  .typing-hands {
-    margin-top: -10px;
+  .reference-finger-marker,
+  #referenceFingerMarker {
+    width: 4.5%;
   }
 }
 
-/* ==========================================================
-   TABLET / LARGE SCREEN REFINEMENTS
-   ========================================================== */
+/* TABLET */
 
 @media (min-width: 721px) and (max-width: 1000px) {
-  .cyber-keyboard-frame {
-    width: 98%;
-  }
-
-  .typing-hands {
-    width: 96%;
+  .keyboard-reference-stage {
+    width: 100%;
   }
 }
 
-/* ==========================================================
-   ACCESSIBILITY — REDUCED MOTION
-   ========================================================== */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1914,4 +1392,3 @@ footer span:first-child {
     transition-duration: .01ms !important;
   }
 }
-
