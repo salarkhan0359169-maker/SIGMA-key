@@ -5,6 +5,7 @@
    + Unlimited Errors + Typing Correction
    + Instant Results + Top 100 + Google Profile Avatars
    + Reference Keyboard Image + Live Key/Finger Guide
+   + Smaller Centered Reference Keyboard
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -223,7 +224,7 @@ function createAvatar(name, url, size = 32) {
 
 /* ==========================================================
    REFERENCE KEYBOARD IMAGE — LIVE GUIDE
-   Uses the existing keyboard-reference.webp image.
+   Uses the existing keyboard-reference.webp.jpeg image.
    Does NOT generate another keyboard or hands.
    ========================================================== */
 
@@ -282,14 +283,6 @@ const SHIFTED_KEYS = {
   "<": ",", ">": ".", "?": "/", "|": "\\"
 };
 
-/*
-  Approximate normalized positions of the keys in the
-  supplied reference keyboard image.
-
-  Coordinates are percentages of referenceArtWrap.
-  They can be fine-tuned later if the image layout changes.
-*/
-
 const KEY_IMAGE_POSITIONS = {
   "1": [23, 37], "2": [28, 37], "3": [33, 37],
   "4": [37.5, 37], "5": [42, 37], "6": [47, 37],
@@ -314,11 +307,6 @@ const KEY_IMAGE_POSITIONS = {
 
   "space": [50, 74]
 };
-
-/*
-  Approximate fingertip positions in the supplied image.
-  One marker moves to the assigned finger for each key.
-*/
 
 const FINGER_IMAGE_POSITIONS = {
   "left-pinky": [29, 34],
@@ -358,6 +346,11 @@ function getCharacterFinger(character) {
   return null;
 }
 
+/* ==========================================================
+   REFERENCE KEYBOARD STYLES
+   Keyboard width reduced to 780px and centered.
+   ========================================================== */
+
 function injectReferenceGuideStyles() {
   if ($("sigmaReferenceGuideStyles")) return;
 
@@ -368,7 +361,8 @@ function injectReferenceGuideStyles() {
     #referenceArtWrap {
       position:relative;
       width:100%;
-      max-width:100%;
+      max-width:780px;
+      margin:0 auto;
       overflow:hidden;
       isolation:isolate;
       line-height:0;
@@ -1889,4 +1883,3 @@ function initialize() {
 }
 
 initialize();
-
