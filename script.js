@@ -4,10 +4,11 @@
    COMPLETE UPDATED script.js
 
    IMAGE-BASED KEYBOARD GUIDE
-   + Uses keyboard-reference.webp.jpeg from index.html
+   + Uses keyboard-reference.webp
    + Live key marker
    + Correct QWERTY finger detection
-   + Right index finger correctly assigned to J
+   + J = RIGHT INDEX
+   + K = RIGHT MIDDLE
    + No generated duplicate keyboard
    + No generated SVG hands
 
@@ -82,22 +83,34 @@ const $ = (id) => document.getElementById(id);
 
 function on(id, event, callback) {
   const element = $(id);
-  if (element) element.addEventListener(event, callback);
+
+  if (element) {
+    element.addEventListener(event, callback);
+  }
 }
 
 function setText(id, value) {
   const element = $(id);
-  if (element) element.textContent = value;
+
+  if (element) {
+    element.textContent = value;
+  }
 }
 
 function setHTML(id, value) {
   const element = $(id);
-  if (element) element.innerHTML = value;
+
+  if (element) {
+    element.innerHTML = value;
+  }
 }
 
 function safeNumber(value, fallback = 0) {
   const number = Number(value);
-  return Number.isFinite(number) ? number : fallback;
+
+  return Number.isFinite(number)
+    ? number
+    : fallback;
 }
 
 
@@ -258,9 +271,11 @@ function createAvatar(name, url, size = 32) {
 
 (function initMatrix() {
   const canvas = $("matrix");
+
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
+
   if (!ctx) return;
 
   let width = 0;
@@ -430,7 +445,9 @@ const SHIFTED_KEYS = {
 };
 
 function getKeyboardKey(character) {
-  if (character === " ") return "space";
+  if (character === " ") {
+    return "space";
+  }
 
   if (SHIFTED_KEYS[character]) {
     return SHIFTED_KEYS[character];
@@ -461,10 +478,9 @@ function getFingerLabel(fingerName) {
    ========================================================== */
 
 const KEY_IMAGE_POSITIONS = {
-  // Coordinates are percentages of the image stage.
-  // These are initial approximate positions for a
-  // standard horizontal QWERTY keyboard image.
+  // Percentage coordinates relative to image stage.
 
+  // Number row
   "`": [8.0, 48.0],
   "1": [12.0, 48.0],
   "2": [18.0, 48.0],
@@ -479,6 +495,7 @@ const KEY_IMAGE_POSITIONS = {
   "-": [72.0, 48.0],
   "=": [78.0, 48.0],
 
+  // QWERTY row
   "q": [12.0, 58.0],
   "w": [18.0, 58.0],
   "e": [24.0, 58.0],
@@ -493,6 +510,7 @@ const KEY_IMAGE_POSITIONS = {
   "]": [78.0, 58.0],
   "\\": [84.0, 58.0],
 
+  // Home row
   "a": [14.0, 68.0],
   "s": [20.0, 68.0],
   "d": [26.0, 68.0],
@@ -505,6 +523,7 @@ const KEY_IMAGE_POSITIONS = {
   ";": [68.0, 68.0],
   "'": [74.0, 68.0],
 
+  // Bottom row
   "z": [18.0, 78.0],
   "x": [24.0, 78.0],
   "c": [30.0, 78.0],
@@ -516,18 +535,31 @@ const KEY_IMAGE_POSITIONS = {
   ".": [66.0, 78.0],
   "/": [72.0, 78.0],
 
+  // Spacebar
   "space": [50.0, 88.0]
 };
 
 function getGuideElements() {
+  const wrap = $("referenceArtWrap");
+
   return {
-    wrap: $("referenceArtWrap"),
-    stage: document.querySelector(".keyboard-reference-stage"),
-    image: document.querySelector(
-      ".reference-keyboard-art.keyboard-reference-image"
-    ),
-    keyMarker: $("referenceKeyMarker"),
-    fingerMarker: $("referenceFingerMarker")
+    wrap,
+
+    stage:
+      wrap?.querySelector(".keyboard-reference-stage") ||
+      document.querySelector(".keyboard-reference-stage"),
+
+    image:
+      wrap?.querySelector("img") ||
+      document.querySelector(
+        ".reference-keyboard-art.keyboard-reference-image"
+      ),
+
+    keyMarker:
+      $("referenceKeyMarker"),
+
+    fingerMarker:
+      $("referenceFingerMarker")
   };
 }
 
@@ -538,7 +570,13 @@ function setMarkerPosition(marker, x, y) {
   marker.style.setProperty("position", "absolute", "important");
   marker.style.setProperty("left", `${x}%`, "important");
   marker.style.setProperty("top", `${y}%`, "important");
-  marker.style.setProperty("transform", "translate(-50%, -50%)", "important");
+
+  marker.style.setProperty(
+    "transform",
+    "translate(-50%, -50%)",
+    "important"
+  );
+
   marker.style.setProperty("z-index", "20", "important");
   marker.style.setProperty("pointer-events", "none", "important");
 }
@@ -546,7 +584,10 @@ function setMarkerPosition(marker, x, y) {
 function setGuideMarkerVisibility(visible) {
   const elements = getGuideElements();
 
-  [elements.keyMarker, elements.fingerMarker].forEach((marker) => {
+  [
+    elements.keyMarker,
+    elements.fingerMarker
+  ].forEach((marker) => {
     if (!marker) return;
 
     marker.style.setProperty(
@@ -560,16 +601,27 @@ function setGuideMarkerVisibility(visible) {
 function prepareImageGuide() {
   const elements = getGuideElements();
 
-  if (!elements.stage) return;
+  if (!elements.stage) {
+    console.warn(
+      "SIGMA KEY: Keyboard image stage was not found."
+    );
+
+    return;
+  }
 
   elements.stage.style.position = "relative";
 
   if (elements.image) {
     elements.image.style.display = "block";
+    elements.image.style.width = "100%";
     elements.image.style.maxWidth = "100%";
+    elements.image.style.height = "auto";
   }
 
-  [elements.keyMarker, elements.fingerMarker].forEach((marker) => {
+  [
+    elements.keyMarker,
+    elements.fingerMarker
+  ].forEach((marker) => {
     if (!marker) return;
 
     marker.style.position = "absolute";
@@ -583,7 +635,9 @@ function prepareImageGuide() {
 function moveImageGuide(character) {
   const elements = getGuideElements();
 
-  if (!elements.stage || !elements.keyMarker) return;
+  if (!elements.stage || !elements.keyMarker) {
+    return;
+  }
 
   const key = getKeyboardKey(character);
   const position = KEY_IMAGE_POSITIONS[key];
@@ -601,9 +655,6 @@ function moveImageGuide(character) {
     y
   );
 
-  // The finger marker is a visual pointer associated
-  // with the assigned finger. Its exact hand position
-  // can be calibrated to the supplied reference image.
   if (elements.fingerMarker) {
     const fingerName = getCharacterFinger(character);
 
@@ -612,10 +663,12 @@ function moveImageGuide(character) {
       "left-ring": [23, 29],
       "left-middle": [34, 25],
       "left-index": [43, 22],
+
       "right-index": [57, 22],
       "right-middle": [67, 25],
       "right-ring": [78, 29],
       "right-pinky": [91, 34],
+
       "left-thumb": [43, 43],
       "right-thumb": [57, 43]
     };
@@ -638,7 +691,6 @@ function clearImageGuide() {
 }
 
 function updateGuideText(character) {
-  const keyName = getKeyboardKey(character);
   const fingerName = getCharacterFinger(character);
 
   const readableKey =
@@ -673,7 +725,10 @@ function updateKeyboardGuide() {
     clearImageGuide();
 
     if (state.finished) {
-      setText("keyboardGuideStatus", "MISSION FINISHED");
+      setText(
+        "keyboardGuideStatus",
+        "MISSION FINISHED"
+      );
 
       setText(
         "keyboardGuideInstruction",
@@ -683,7 +738,10 @@ function updateKeyboardGuide() {
       setText("nextGuideCharacter", "✓");
       setText("nextGuideFinger", "Mission finished");
     } else {
-      setText("keyboardGuideStatus", "WAITING FOR INPUT");
+      setText(
+        "keyboardGuideStatus",
+        "WAITING FOR INPUT"
+      );
 
       setText(
         "keyboardGuideInstruction",
@@ -722,9 +780,7 @@ function updateAnimatedKeyboard(character) {
   updateGuideText(character);
 }
 
-function pressSceneKey(character) {
-  // Image guide has no generated keyboard key to animate.
-  // The image marker remains focused on the next required key.
+function pressSceneKey() {
   if (!state.started || state.finished) return;
 
   const nextCharacter =
@@ -771,6 +827,7 @@ function switchPage(pageName) {
 document.querySelectorAll("[data-page]").forEach((button) => {
   button.addEventListener("click", (event) => {
     event.preventDefault();
+
     switchPage(button.dataset.page);
   });
 });
@@ -905,6 +962,7 @@ function makeToken() {
     const kind = Math.floor(Math.random() * 3);
 
     if (kind === 0) return randomNumberToken();
+
     if (kind === 1) return randomSymbolToken();
 
     return randomItem(WORDS);
@@ -952,9 +1010,17 @@ function prepareMission() {
   }
 
   setText("inputStatus", "LOCKED");
-  setText("missionHint", "Press START MISSION to begin.");
 
-  setHTML("timeLeft", `${state.seconds}<span>s</span>`);
+  setText(
+    "missionHint",
+    "Press START MISSION to begin."
+  );
+
+  setHTML(
+    "timeLeft",
+    `${state.seconds}<span>s</span>`
+  );
+
   setHTML("wpm", `0 <span>WPM</span>`);
   setHTML("accuracy", `100<span>%</span>`);
   setHTML("mistakes", `0 <span>ERRORS</span>`);
@@ -983,6 +1049,7 @@ function prepareMission() {
 
 function renderTarget(typedText) {
   const targetElement = $("targetText");
+
   if (!targetElement) return;
 
   const fragment = document.createDocumentFragment();
@@ -1203,7 +1270,11 @@ function updateLiveStats() {
 
   setHTML("wpm", `${wpm} <span>WPM</span>`);
   setHTML("accuracy", `${accuracy}<span>%</span>`);
-  setHTML("mistakes", `${state.mistakes} <span>ERRORS</span>`);
+
+  setHTML(
+    "mistakes",
+    `${state.mistakes} <span>ERRORS</span>`
+  );
 
   setText("charCount", String(typed.length));
 
@@ -1246,7 +1317,9 @@ on("typingInput", "keydown", (event) => {
   const position =
     input.selectionStart ?? input.value.length;
 
-  if (position !== input.value.length) return;
+  if (position !== input.value.length) {
+    return;
+  }
 
   const expectedChar = state.target[position];
 
@@ -1292,6 +1365,7 @@ on("typingInput", "input", () => {
   if (!state.started || state.finished) return;
 
   const input = $("typingInput");
+
   const typed = getTyped();
   const previous = state.lastTyped;
 
@@ -1420,6 +1494,7 @@ function finishMission(success, message) {
 
   setText("resultWord", success ? "SUCCESS" : "FAILED");
   setText("resultMessage", message);
+
   setText("finalWpm", `${wpm} WPM`);
   setText("finalScore", String(score));
   setText("finalMistakes", String(state.mistakes));
@@ -1528,7 +1603,10 @@ function updateTopStats() {
     `${bestLocal("wpm")} <i>WPM</i>`
   );
 
-  setText("bestScore", String(bestLocal("score")));
+  setText(
+    "bestScore",
+    String(bestLocal("score"))
+  );
 
   setHTML(
     "recordBestWpm",
@@ -1566,6 +1644,7 @@ function escapeHTML(value) {
 
 function renderHistory() {
   const tbody = $("historyBody");
+
   if (!tbody) return;
 
   tbody.replaceChildren();
@@ -1646,8 +1725,6 @@ function renderHistory() {
 
 /* ==========================================================
    27. LEARNING SCENE
-   The learning page can still show its lesson content.
-   The main image-based guide is controlled separately.
    ========================================================== */
 
 function updateLearningScene() {
@@ -1719,6 +1796,7 @@ document.querySelectorAll("[data-lesson]").forEach((button) => {
 
 function openAuthModal() {
   $("authModal")?.classList.remove("hidden");
+
   updateAuthModal();
 }
 
@@ -1740,7 +1818,9 @@ function updateAuthModal() {
   );
 
   $("authForm")?.classList.toggle("hidden", signedIn);
+
   $("authModeBtn")?.classList.toggle("hidden", signedIn);
+
   $("signOutBtn")?.classList.toggle("hidden", !signedIn);
 
   $("googleSignInBtn")?.classList.toggle(
@@ -1810,6 +1890,7 @@ function updateAuthModal() {
    ========================================================== */
 
 on("signInBtn", "click", openAuthModal);
+
 on("closeAuthBtn", "click", closeAuthModal);
 
 
@@ -1888,6 +1969,7 @@ on("authModeBtn", "click", () => {
       : "signin";
 
   setText("authMessage", "");
+
   updateAuthModal();
 });
 
@@ -2071,6 +2153,7 @@ on("signOutBtn", "click", async () => {
 
 function updateAuthButton() {
   const button = $("signInBtn");
+
   if (!button) return;
 
   button.replaceChildren();
@@ -2484,6 +2567,7 @@ async function loadLeaderboard() {
         };
 
       const rankCell = document.createElement("td");
+
       rankCell.textContent = String(index + 1);
 
       const playerCell = document.createElement("td");
@@ -2506,20 +2590,24 @@ async function loadLeaderboard() {
       );
 
       const playerName = document.createElement("span");
+
       playerName.textContent = profile.name;
 
       playerLayout.appendChild(playerName);
       playerCell.appendChild(playerLayout);
 
       const wpmCell = document.createElement("td");
+
       wpmCell.className = "wpm-cell";
       wpmCell.textContent = String(safeNumber(row.wpm));
 
       const scoreCell = document.createElement("td");
+
       scoreCell.className = "score-cell";
       scoreCell.textContent = String(safeNumber(row.score));
 
       const accuracyCell = document.createElement("td");
+
       accuracyCell.textContent =
         `${safeNumber(row.accuracy)}%`;
 
@@ -2577,6 +2665,17 @@ function initializeImageGuide() {
         updateKeyboardGuide();
       }
     });
+
+    elements.image.addEventListener("error", () => {
+      console.error(
+        "SIGMA KEY: Keyboard reference image could not be loaded. Check the image filename."
+      );
+
+      setText(
+        "keyboardGuideStatus",
+        "KEYBOARD IMAGE NOT FOUND"
+      );
+    });
   }
 }
 
@@ -2594,8 +2693,8 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  // Do not generate a duplicate keyboard.
-  // The guide uses the reference image in index.html.
+  // Use existing reference image.
+  // Never generate another keyboard or SVG hand.
   initializeImageGuide();
 
   prepareMission();
@@ -2628,3 +2727,4 @@ if (document.readyState === "loading") {
 /* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
+
