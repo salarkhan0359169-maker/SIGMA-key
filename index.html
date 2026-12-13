@@ -52,7 +52,7 @@
         <div class="metric"><small>TIME LEFT</small><strong id="timeLeft">60<span>s</span></strong></div>
         <div class="metric"><small>SPEED</small><strong id="wpm">0 <span>WPM</span></strong></div>
         <div class="metric"><small>ACCURACY</small><strong id="accuracy">100<span>%</span></strong></div>
-        <div class="metric"><small>MISTAKES</small><strong id="mistakes">0 <span>/ 5 MAX</span></strong></div>
+        <div class="metric"><small>MISTAKES</small><strong id="mistakes">0 <span>ERRORS</span></strong></div>
       </div>
 
       <div class="terminal panel" id="terminal">
@@ -69,6 +69,155 @@
           <div class="target-text" id="targetText">
             <span class="muted">Awaiting mission initialization...</span>
           </div>
+
+          <!-- KEYBOARD & FINGER GUIDE -->
+          <section class="keyboard-guide" id="keyboardGuide" aria-label="Keyboard and finger placement guide">
+
+            <div class="keyboard-guide-header">
+              <div>
+                <p class="eyebrow">// TOUCH TYPING SYSTEM</p>
+                <h2>KEYBOARD <span class="green">FINGER GUIDE</span></h2>
+              </div>
+              <span class="keyboard-guide-status" id="keyboardGuideStatus">
+                WAITING FOR INPUT
+              </span>
+            </div>
+
+            <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
+              Press START MISSION to activate the finger guide.
+            </p>
+
+            <!-- HAND VISUALS -->
+            <div class="hands-guide" id="handsGuide">
+
+              <div class="hand-unit left-hand" id="leftHand">
+                <div class="hand-label">LEFT HAND</div>
+                <div class="hand-visual">
+                  <div class="hand-palm"></div>
+                  <div class="hand-thumb"></div>
+                  <div class="hand-finger finger-pinky" data-finger="left-pinky"></div>
+                  <div class="hand-finger finger-ring" data-finger="left-ring"></div>
+                  <div class="hand-finger finger-middle" data-finger="left-middle"></div>
+                  <div class="hand-finger finger-index" data-finger="left-index"></div>
+                </div>
+                <div class="hand-caption">A S D F + SPACE</div>
+              </div>
+
+              <div class="hand-unit right-hand" id="rightHand">
+                <div class="hand-label">RIGHT HAND</div>
+                <div class="hand-visual">
+                  <div class="hand-palm"></div>
+                  <div class="hand-thumb"></div>
+                  <div class="hand-finger finger-index" data-finger="right-index"></div>
+                  <div class="hand-finger finger-middle" data-finger="right-middle"></div>
+                  <div class="hand-finger finger-ring" data-finger="right-ring"></div>
+                  <div class="hand-finger finger-pinky" data-finger="right-pinky"></div>
+                </div>
+                <div class="hand-caption">J K L ; + SPACE</div>
+              </div>
+
+            </div>
+
+            <!-- KEYBOARD -->
+            <div class="keyboard-stage">
+              <div class="keyboard-frame">
+                <div class="keyboard-brand">
+                  <span>SIGMA KEY</span>
+                  <span>TACTILE CONTROL SYSTEM</span>
+                </div>
+
+                <div class="keyboard-layout" id="keyboardLayout">
+
+                  <div class="keyboard-row">
+                    <span class="key guide-key" data-key="`">`</span>
+                    <span class="key guide-key" data-key="1">1</span>
+                    <span class="key guide-key" data-key="2">2</span>
+                    <span class="key guide-key" data-key="3">3</span>
+                    <span class="key guide-key" data-key="4">4</span>
+                    <span class="key guide-key" data-key="5">5</span>
+                    <span class="key guide-key" data-key="6">6</span>
+                    <span class="key guide-key" data-key="7">7</span>
+                    <span class="key guide-key" data-key="8">8</span>
+                    <span class="key guide-key" data-key="9">9</span>
+                    <span class="key guide-key" data-key="0">0</span>
+                    <span class="key guide-key" data-key="-">-</span>
+                    <span class="key guide-key" data-key="=">=</span>
+                    <span class="key key-wide">BACKSPACE</span>
+                  </div>
+
+                  <div class="keyboard-row">
+                    <span class="key key-wide">TAB</span>
+                    <span class="key guide-key" data-key="q">Q</span>
+                    <span class="key guide-key" data-key="w">W</span>
+                    <span class="key guide-key" data-key="e">E</span>
+                    <span class="key guide-key" data-key="r">R</span>
+                    <span class="key guide-key" data-key="t">T</span>
+                    <span class="key guide-key" data-key="y">Y</span>
+                    <span class="key guide-key" data-key="u">U</span>
+                    <span class="key guide-key" data-key="i">I</span>
+                    <span class="key guide-key" data-key="o">O</span>
+                    <span class="key guide-key" data-key="p">P</span>
+                    <span class="key guide-key" data-key="[">[</span>
+                    <span class="key guide-key" data-key="]">]</span>
+                    <span class="key key-wide">\</span>
+                  </div>
+
+                  <div class="keyboard-row">
+                    <span class="key key-wide">CAPS</span>
+                    <span class="key guide-key" data-key="a">A</span>
+                    <span class="key guide-key" data-key="s">S</span>
+                    <span class="key guide-key" data-key="d">D</span>
+                    <span class="key guide-key home-key" data-key="f">F<span class="key-bump"></span></span>
+                    <span class="key guide-key" data-key="g">G</span>
+                    <span class="key guide-key" data-key="h">H</span>
+                    <span class="key guide-key home-key" data-key="j">J<span class="key-bump"></span></span>
+                    <span class="key guide-key" data-key="k">K</span>
+                    <span class="key guide-key" data-key="l">L</span>
+                    <span class="key guide-key" data-key=";">;</span>
+                    <span class="key guide-key" data-key="'">'</span>
+                    <span class="key key-wide">ENTER</span>
+                  </div>
+
+                  <div class="keyboard-row">
+                    <span class="key key-wide">SHIFT</span>
+                    <span class="key guide-key" data-key="z">Z</span>
+                    <span class="key guide-key" data-key="x">X</span>
+                    <span class="key guide-key" data-key="c">C</span>
+                    <span class="key guide-key" data-key="v">V</span>
+                    <span class="key guide-key" data-key="b">B</span>
+                    <span class="key guide-key" data-key="n">N</span>
+                    <span class="key guide-key" data-key="m">M</span>
+                    <span class="key guide-key" data-key=",">,</span>
+                    <span class="key guide-key" data-key=".">.</span>
+                    <span class="key guide-key" data-key="/">/</span>
+                    <span class="key key-wide">SHIFT</span>
+                  </div>
+
+                  <div class="keyboard-row space-row">
+                    <span class="key key-space guide-key" data-key=" ">SPACE</span>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- FINGER LEGEND -->
+            <div class="finger-legend">
+              <span><i class="legend-dot pinky"></i> LITTLE</span>
+              <span><i class="legend-dot ring"></i> RING</span>
+              <span><i class="legend-dot middle"></i> MIDDLE</span>
+              <span><i class="legend-dot index"></i> INDEX</span>
+              <span><i class="legend-dot thumb"></i> THUMB</span>
+            </div>
+
+            <div class="next-finger-display">
+              <span class="next-finger-label">NEXT CHARACTER</span>
+              <strong id="nextGuideCharacter">—</strong>
+              <span id="nextGuideFinger">Waiting for mission...</span>
+            </div>
+
+          </section>
+          <!-- END KEYBOARD & FINGER GUIDE -->
 
           <label class="sr-only" for="typingInput">Type the target text here</label>
           <textarea id="typingInput" rows="2" spellcheck="false"
@@ -97,7 +246,7 @@
       <div class="arena-actions">
         <button class="btn btn-primary" id="startBtn">▶ START MISSION</button>
         <button class="btn btn-outline" id="resetBtn">↻ RESET</button>
-        <span class="muted small">Complete before time expires. Maximum mistakes: 5.</span>
+        <span class="muted small">Complete the target before time expires. Mistakes are unlimited.</span>
       </div>
 
       <div class="tip-line">
@@ -235,45 +384,42 @@
       </div>
     </section>
   </main>
+
   <section class="seo-section panel">
-  <h2>ABOUT SIGMA KEY – ONLINE TYPING SPEED TEST</h2>
+    <h2>ABOUT SIGMA KEY – ONLINE TYPING SPEED TEST</h2>
+    <p>
+      SIGMA KEY is a free online typing speed test and cyber
+      typing practice platform. It helps users improve their
+      typing speed, accuracy and keyboard skills through
+      interactive typing missions.
+    </p>
 
-  <p>
-    SIGMA KEY is a free online typing speed test and cyber
-    typing practice platform. It helps users improve their
-    typing speed, accuracy and keyboard skills through
-    interactive typing missions.
-  </p>
+    <h2>FEATURES OF SIGMA KEY</h2>
+    <ul>
+      <li>Online typing speed test with WPM tracking.</li>
+      <li>Typing accuracy and mistake tracking.</li>
+      <li>20, 50 and custom word typing challenges.</li>
+      <li>30, 60, 120 and custom time limits.</li>
+      <li>English, numbers, symbols and mixed typing modes.</li>
+      <li>Personal typing results and performance history.</li>
+      <li>Shared leaderboard for competitive typing practice.</li>
+    </ul>
 
-  <h2>FEATURES OF SIGMA KEY</h2>
+    <h2>HOW TO USE SIGMA KEY</h2>
+    <p>
+      Select your preferred typing settings, start a mission,
+      and type the displayed text before the timer expires.
+      Track your words per minute, accuracy and mistakes
+      after completing each challenge.
+    </p>
 
-  <ul>
-    <li>Online typing speed test with WPM tracking.</li>
-    <li>Typing accuracy and mistake tracking.</li>
-    <li>20, 50 and custom word typing challenges.</li>
-    <li>30, 60, 120 and custom time limits.</li>
-    <li>English, numbers, symbols and mixed typing modes.</li>
-    <li>Personal typing results and performance history.</li>
-    <li>Shared leaderboard for competitive typing practice.</li>
-  </ul>
-
-  <h2>HOW TO USE SIGMA KEY</h2>
-
-  <p>
-    Select your preferred typing settings, start a mission,
-    and type the displayed text before the timer expires.
-    Track your words per minute, accuracy and mistakes
-    after completing each challenge.
-  </p>
-
-  <h2>IMPROVE YOUR TYPING SKILLS</h2>
-
-  <p>
-    Practice regularly with SIGMA KEY to build keyboard
-    confidence, improve typing accuracy and increase
-    your typing speed.
-  </p>
-</section>
+    <h2>IMPROVE YOUR TYPING SKILLS</h2>
+    <p>
+      Practice regularly with SIGMA KEY to build keyboard
+      confidence, improve typing accuracy and increase
+      your typing speed.
+    </p>
+  </section>
 
   <footer><span>SIGMA KEY</span> // TRAIN YOUR REFLEXES. MASTER THE KEYBOARD. <span class="green">[v2.0]</span></footer>
 
@@ -293,8 +439,8 @@
         <button class="btn btn-primary full-width" id="authSubmitBtn" type="submit">SIGN IN</button>
       </form>
       <button type="button" id="googleSignInBtn" class="btn btn-outline full-width">
-  Sign in with Google
-</button>
+        Sign in with Google
+      </button>
       <button class="text-button" id="authModeBtn">Need an account? Create one</button>
       <p class="form-message" id="authMessage"></p>
       <button class="btn btn-outline full-width hidden" id="signOutBtn">SIGN OUT</button>
@@ -304,3 +450,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+
