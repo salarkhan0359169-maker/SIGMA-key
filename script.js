@@ -1,10 +1,10 @@
 
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   Complete script.js
+   Complete Updated script.js
    + Unlimited Errors + Typing Correction
    + Instant Results + Top 100 + Google Profile Avatars
-   + Futuristic Keyboard + Both Hands Finger Guide
+   + Reference Keyboard Image + Live Key/Finger Guide
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
@@ -222,7 +222,9 @@ function createAvatar(name, url, size = 32) {
 })();
 
 /* ==========================================================
-   FUTURISTIC KEYBOARD + HAND GUIDE
+   REFERENCE KEYBOARD IMAGE — LIVE GUIDE
+   Uses the existing keyboard-reference.webp image.
+   Does NOT generate another keyboard or hands.
    ========================================================== */
 
 const KEYBOARD_ROWS = [
@@ -280,7 +282,57 @@ const SHIFTED_KEYS = {
   "<": ",", ">": ".", "?": "/", "|": "\\"
 };
 
-let keyboardGuideCreated = false;
+/*
+  Approximate normalized positions of the keys in the
+  supplied reference keyboard image.
+
+  Coordinates are percentages of referenceArtWrap.
+  They can be fine-tuned later if the image layout changes.
+*/
+
+const KEY_IMAGE_POSITIONS = {
+  "1": [23, 37], "2": [28, 37], "3": [33, 37],
+  "4": [37.5, 37], "5": [42, 37], "6": [47, 37],
+  "7": [51.5, 37], "8": [56, 37], "9": [61, 37],
+  "0": [66, 37], "-": [71, 37], "=": [76, 37],
+
+  "q": [26, 46], "w": [30.5, 46], "e": [35, 46],
+  "r": [40, 46], "t": [44.5, 46], "y": [49, 46],
+  "u": [53.5, 46], "i": [58, 46], "o": [63, 46],
+  "p": [67.5, 46], "[": [72, 46], "]": [76.5, 46],
+  "\\": [81, 46],
+
+  "a": [27, 55], "s": [31.5, 55], "d": [36, 55],
+  "f": [40.5, 55], "g": [45, 55], "h": [49.5, 55],
+  "j": [54, 55], "k": [58.5, 55], "l": [63, 55],
+  ";": [67.5, 55], "'": [72, 55],
+
+  "z": [30, 64], "x": [35, 64], "c": [40, 64],
+  "v": [44.5, 64], "b": [49, 64], "n": [53.5, 64],
+  "m": [58, 64], ",": [63, 64], ".": [67.5, 64],
+  "/": [72, 64],
+
+  "space": [50, 74]
+};
+
+/*
+  Approximate fingertip positions in the supplied image.
+  One marker moves to the assigned finger for each key.
+*/
+
+const FINGER_IMAGE_POSITIONS = {
+  "left-pinky": [29, 34],
+  "left-ring": [34, 31],
+  "left-middle": [39, 29],
+  "left-index": [44, 31],
+
+  "right-index": [55, 31],
+  "right-middle": [60, 29],
+  "right-ring": [65, 31],
+  "right-pinky": [70, 34],
+
+  "thumbs": [50, 47]
+};
 
 function getKeyboardKey(character) {
   if (character === " ") return "space";
@@ -306,454 +358,216 @@ function getCharacterFinger(character) {
   return null;
 }
 
-function injectKeyboardStyles() {
-  if ($("sigmaKeyboardStyles")) return;
+function injectReferenceGuideStyles() {
+  if ($("sigmaReferenceGuideStyles")) return;
 
   const style = document.createElement("style");
-  style.id = "sigmaKeyboardStyles";
+  style.id = "sigmaReferenceGuideStyles";
 
   style.textContent = `
-    .sigma-keyboard-guide {
+    #referenceArtWrap {
+      position:relative;
       width:100%;
-      margin:24px auto 18px;
-      padding:20px;
-      box-sizing:border-box;
-      border:1px solid rgba(38,255,126,.25);
-      border-radius:14px;
-      background:linear-gradient(145deg,rgba(5,20,13,.96),rgba(2,9,7,.97));
-      box-shadow:0 0 25px rgba(0,255,110,.07),inset 0 0 25px rgba(0,255,110,.025);
+      max-width:100%;
       overflow:hidden;
+      isolation:isolate;
+      line-height:0;
     }
 
-    .sigma-keyboard-guide * {
-      box-sizing:border-box;
-    }
-
-    .sigma-guide-heading {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      gap:8px;
-      margin-bottom:18px;
-    }
-
-    .sigma-guide-heading strong {
-      color:#70ffad;
-      font-size:13px;
-      letter-spacing:2px;
-    }
-
-    .sigma-guide-heading span {
-      color:#6d9c80;
-      font-size:10px;
-      letter-spacing:1px;
-    }
-
-    .sigma-keyboard {
+    #referenceArtWrap .reference-keyboard-art {
+      display:block;
       width:100%;
-      max-width:760px;
-      margin:auto;
-      padding:12px;
-      border:1px solid rgba(70,255,150,.18);
-      border-radius:12px;
-      background:linear-gradient(145deg,#07150e,#020805);
-      box-shadow:0 8px 24px rgba(0,0,0,.4);
-    }
-
-    .sigma-key-row {
-      display:flex;
-      justify-content:center;
-      gap:5px;
-      margin:5px 0;
-    }
-
-    .sigma-key {
-      position:relative;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      flex:1 1 0;
-      min-width:0;
-      max-width:52px;
-      height:39px;
-      border:1px solid #244d35;
-      border-bottom:3px solid #183b28;
-      border-radius:6px;
-      color:#a7cbb3;
-      background:linear-gradient(145deg,#10251a,#07130d);
-      font-family:Consolas,monospace;
-      font-size:12px;
-      font-weight:bold;
-      transition:all .12s ease;
+      height:auto;
+      max-width:100%;
+      object-fit:contain;
       user-select:none;
+      -webkit-user-drag:none;
     }
 
-    .sigma-key.home-key {
-      border-color:#9a7b36;
-      color:#ffe29a;
-    }
-
-    .sigma-key.active {
-      color:#03150b;
-      border-color:#9affc0;
-      background:linear-gradient(145deg,#baffd2,#31ff88);
-      box-shadow:0 0 8px #31ff88,0 0 22px rgba(49,255,136,.55);
-      transform:translateY(-3px);
-    }
-
-    .sigma-key.home-key.active {
-      color:#201400;
-      border-color:#fff0a7;
-      background:linear-gradient(145deg,#fff0a7,#ffc34b);
-      box-shadow:0 0 9px #ffc34b,0 0 24px rgba(255,195,75,.55);
-    }
-
-    .sigma-key-bump {
+    #referenceKeyMarker,
+    #referenceFingerMarker {
       position:absolute;
-      bottom:5px;
-      width:9px;
-      height:3px;
-      border-radius:5px;
-      background:#d2a94d;
-      box-shadow:0 0 5px rgba(255,190,65,.55);
+      display:none;
+      pointer-events:none;
+      z-index:5;
+      transform:translate(-50%,-50%);
+      transition:
+        left .13s ease,
+        top .13s ease,
+        opacity .13s ease,
+        width .13s ease,
+        height .13s ease;
     }
 
-    .sigma-key.active .sigma-key-bump {
-      background:#fff;
+    #referenceKeyMarker {
+      width:4.1%;
+      height:6.2%;
+      min-width:15px;
+      min-height:12px;
+      border:2px solid #fff0a7;
+      border-radius:7px;
+      background:rgba(255,196,69,.25);
+      box-shadow:
+        0 0 8px #ffc34b,
+        0 0 17px rgba(255,195,75,.85),
+        inset 0 0 10px rgba(255,220,130,.45);
+      animation:sigmaKeyPulse .8s ease-in-out infinite alternate;
     }
 
-    .sigma-space-row {
-      display:flex;
-      justify-content:center;
-      margin-top:8px;
+    #referenceFingerMarker {
+      width:3.2%;
+      aspect-ratio:1;
+      border:2px solid #aaffcf;
+      border-radius:50%;
+      background:rgba(49,255,136,.2);
+      box-shadow:
+        0 0 8px #31ff88,
+        0 0 18px rgba(49,255,136,.9),
+        inset 0 0 9px rgba(49,255,136,.45);
+      animation:sigmaFingerPulse .75s ease-in-out infinite alternate;
     }
 
-    .sigma-key.space-key {
-      flex:0 1 42%;
-      max-width:300px;
-      height:34px;
-      color:#7eac8c;
-      letter-spacing:3px;
-      font-size:10px;
-    }
-
-    .sigma-key.space-key.active {
-      color:#03150b;
-    }
-
-    .sigma-hands-title {
-      margin:24px 0 12px;
-      text-align:center;
-      color:#83c99e;
-      font-size:11px;
-      letter-spacing:2px;
-    }
-
-    .sigma-hands {
-      display:flex;
-      justify-content:center;
-      align-items:flex-end;
-      gap:50px;
-      padding:8px 0 14px;
-    }
-
-    .sigma-hand {
-      width:150px;
-      height:125px;
-      position:relative;
-      display:flex;
-      justify-content:center;
-      align-items:flex-end;
-    }
-
-    .sigma-palm {
+    #referenceFingerMarker::after {
+      content:"";
       position:absolute;
-      bottom:0;
-      left:34px;
-      width:82px;
-      height:58px;
-      border:2px solid #286b48;
-      border-radius:25px 25px 35px 35px;
-      background:linear-gradient(145deg,#153e29,#092316);
-      box-shadow:inset 0 0 14px rgba(55,255,135,.08);
+      inset:25%;
+      border-radius:50%;
+      background:#baffd2;
+      box-shadow:0 0 9px #31ff88;
     }
 
-    .sigma-finger {
-      position:absolute;
-      bottom:49px;
-      width:17px;
-      height:57px;
-      border:2px solid #286b48;
-      border-radius:12px 12px 8px 8px;
-      background:linear-gradient(90deg,#0b2918,#1b5132);
-      transition:all .15s ease;
+    @keyframes sigmaKeyPulse {
+      from {
+        opacity:.72;
+        box-shadow:0 0 6px #ffc34b,0 0 12px rgba(255,195,75,.6);
+      }
+      to {
+        opacity:1;
+        box-shadow:0 0 12px #ffc34b,0 0 25px rgba(255,195,75,1);
+      }
     }
 
-    .sigma-finger.left-pinky { left:22px; height:42px; }
-    .sigma-finger.left-ring { left:43px; height:58px; }
-    .sigma-finger.left-middle { left:64px; height:67px; }
-    .sigma-finger.left-index { left:85px; height:59px; }
-
-    .sigma-finger.right-index { left:43px; height:59px; }
-    .sigma-finger.right-middle { left:64px; height:67px; }
-    .sigma-finger.right-ring { left:85px; height:58px; }
-    .sigma-finger.right-pinky { left:106px; height:42px; }
-
-    .sigma-thumb {
-      position:absolute;
-      bottom:21px;
-      width:20px;
-      height:43px;
-      border:2px solid #286b48;
-      border-radius:13px;
-      background:linear-gradient(90deg,#0b2918,#1b5132);
-      transform:rotate(42deg);
-      transition:all .15s ease;
-    }
-
-    .sigma-hand.left .sigma-thumb { left:10px; }
-    .sigma-hand.right .sigma-thumb {
-      right:10px;
-      transform:rotate(-42deg);
-    }
-
-    .sigma-finger.active,
-    .sigma-thumb.active {
-      border-color:#a8ffd0;
-      background:linear-gradient(145deg,#c5ffdc,#24f77e);
-      box-shadow:0 0 9px #31ff88,0 0 20px rgba(49,255,136,.6);
-    }
-
-    .sigma-finger-label {
-      position:absolute;
-      bottom:-17px;
-      left:50%;
-      transform:translateX(-50%);
-      color:#6b9c7b;
-      font-size:8px;
-      letter-spacing:1px;
-      white-space:nowrap;
-    }
-
-    .sigma-finger.active .sigma-finger-label {
-      color:#aaffc7;
-    }
-
-    .sigma-finger-legend {
-      display:flex;
-      flex-wrap:wrap;
-      justify-content:center;
-      gap:7px;
-      margin-top:22px;
-    }
-
-    .sigma-finger-chip {
-      padding:6px 9px;
-      border:1px solid #244d35;
-      border-radius:5px;
-      color:#83a990;
-      background:#07150d;
-      font-size:9px;
-      letter-spacing:.5px;
-      transition:all .15s ease;
-    }
-
-    .sigma-finger-chip.active {
-      color:#03150b;
-      border-color:#70ffad;
-      background:#70ffad;
-      box-shadow:0 0 12px rgba(49,255,136,.4);
-      font-weight:bold;
-    }
-
-    .sigma-guide-hint {
-      margin:15px 0 0;
-      text-align:center;
-      color:#71947d;
-      font-size:10px;
-      line-height:1.6;
+    @keyframes sigmaFingerPulse {
+      from { transform:translate(-50%,-50%) scale(.88); }
+      to { transform:translate(-50%,-50%) scale(1.12); }
     }
 
     @media(max-width:600px) {
-      .sigma-keyboard-guide { padding:10px 6px; }
-      .sigma-keyboard { padding:6px 3px; }
-      .sigma-key-row { gap:2px; margin:4px 0; }
-      .sigma-key { height:29px; font-size:9px; border-radius:4px; }
-      .sigma-key-bump { width:6px; height:2px; bottom:4px; }
-      .sigma-hands { gap:5px; transform:scale(.82); transform-origin:top center; margin-bottom:-15px; }
-      .sigma-hand { width:140px; }
-      .sigma-finger-chip { font-size:8px; padding:5px 6px; }
+      #referenceKeyMarker {
+        border-width:1px;
+        border-radius:4px;
+        min-width:9px;
+        min-height:8px;
+      }
+
+      #referenceFingerMarker {
+        border-width:1px;
+        min-width:9px;
+      }
     }
   `;
 
   document.head.appendChild(style);
 }
 
-function createKeyboardGuide() {
-  if (keyboardGuideCreated) return;
+function setGuideMarkerPosition(marker, position) {
+  if (!marker || !position) return;
 
-  const target = $("targetText");
-  if (!target || !target.parentElement) return;
+  marker.style.left = `${position[0]}%`;
+  marker.style.top = `${position[1]}%`;
+}
 
-  injectKeyboardStyles();
+function hideReferenceMarkers() {
+  const keyMarker = $("referenceKeyMarker");
+  const fingerMarker = $("referenceFingerMarker");
 
-  const guide = document.createElement("section");
-  guide.id = "sigmaKeyboardGuide";
-  guide.className = "sigma-keyboard-guide";
-
-  guide.innerHTML = `
-    <div class="sigma-guide-heading">
-      <strong>TACTICAL KEYBOARD GUIDE</strong>
-      <span>LIVE FINGER POSITION SYSTEM</span>
-    </div>
-
-    <div class="sigma-keyboard" id="sigmaKeyboard"></div>
-
-    <div class="sigma-hands-title">
-      HAND POSITION // TOUCH TYPING GUIDE
-    </div>
-
-    <div class="sigma-hands">
-      <div class="sigma-hand left" id="sigmaLeftHand">
-        <div class="sigma-finger left-pinky" data-finger="left-pinky"></div>
-        <div class="sigma-finger left-ring" data-finger="left-ring"></div>
-        <div class="sigma-finger left-middle" data-finger="left-middle"></div>
-        <div class="sigma-finger left-index" data-finger="left-index"></div>
-        <div class="sigma-palm"></div>
-        <div class="sigma-thumb" data-finger="thumbs"></div>
-      </div>
-
-      <div class="sigma-hand right" id="sigmaRightHand">
-        <div class="sigma-finger right-index" data-finger="right-index"></div>
-        <div class="sigma-finger right-middle" data-finger="right-middle"></div>
-        <div class="sigma-finger right-ring" data-finger="right-ring"></div>
-        <div class="sigma-finger right-pinky" data-finger="right-pinky"></div>
-        <div class="sigma-palm"></div>
-        <div class="sigma-thumb" data-finger="thumbs"></div>
-      </div>
-    </div>
-
-    <div class="sigma-finger-legend" id="sigmaFingerLegend"></div>
-
-    <p class="sigma-guide-hint" id="sigmaGuideHint">
-      The next required key and its assigned finger will illuminate automatically.
-    </p>
-  `;
-
-  target.parentElement.insertAdjacentElement("afterend", guide);
-
-  const keyboard = $("sigmaKeyboard");
-
-  KEYBOARD_ROWS.forEach((row, rowIndex) => {
-    const rowElement = document.createElement("div");
-    rowElement.className = "sigma-key-row";
-
-    row.forEach(([key, finger]) => {
-      const keyElement = document.createElement("div");
-
-      keyElement.className = "sigma-key";
-      keyElement.dataset.key = key;
-      keyElement.dataset.finger = finger;
-      keyElement.textContent = key.toUpperCase();
-
-      if (rowIndex === 2 && ["a", "s", "d", "f", "j", "k", "l", ";"].includes(key)) {
-        keyElement.classList.add("home-key");
-      }
-
-      if (key === "f" || key === "j") {
-        const bump = document.createElement("span");
-        bump.className = "sigma-key-bump";
-        keyElement.appendChild(bump);
-      }
-
-      rowElement.appendChild(keyElement);
-    });
-
-    keyboard.appendChild(rowElement);
-  });
-
-  const spaceRow = document.createElement("div");
-  spaceRow.className = "sigma-space-row";
-
-  const spaceKey = document.createElement("div");
-  spaceKey.className = "sigma-key space-key";
-  spaceKey.dataset.key = "space";
-  spaceKey.dataset.finger = "thumbs";
-  spaceKey.textContent = "SPACE";
-
-  spaceRow.appendChild(spaceKey);
-  keyboard.appendChild(spaceRow);
-
-  const legend = $("sigmaFingerLegend");
-
-  FINGER_INFO.forEach((finger) => {
-    const chip = document.createElement("span");
-
-    chip.className = "sigma-finger-chip";
-    chip.dataset.finger = finger.id;
-    chip.textContent = finger.label;
-
-    legend.appendChild(chip);
-  });
-
-  // Add labels to the hand fingers.
-  document.querySelectorAll(".sigma-finger[data-finger]").forEach((finger) => {
-    const label = document.createElement("span");
-    label.className = "sigma-finger-label";
-
-    const fingerId = finger.dataset.finger;
-    const info = FINGER_INFO.find((item) => item.id === fingerId);
-
-    label.textContent = info
-      ? info.label.replace("LEFT ", "").replace("RIGHT ", "")
-      : "THUMB";
-
-    finger.appendChild(label);
-  });
-
-  keyboardGuideCreated = true;
-  updateKeyboardGuide();
+  if (keyMarker) keyMarker.style.display = "none";
+  if (fingerMarker) fingerMarker.style.display = "none";
 }
 
 function updateKeyboardGuide() {
-  const guide = $("sigmaKeyboardGuide");
-  if (!guide) return;
+  const wrap = $("referenceArtWrap");
 
-  guide.querySelectorAll(".sigma-key.active").forEach((key) => {
-    key.classList.remove("active");
-  });
+  if (!wrap) return;
 
-  guide.querySelectorAll(".active[data-finger]").forEach((item) => {
-    item.classList.remove("active");
-  });
+  injectReferenceGuideStyles();
 
-  if (state.finished || !state.started) {
-    $("sigmaGuideHint").textContent =
-      "Press START MISSION to activate the live keyboard and finger guide.";
+  const status = $("keyboardGuideStatus");
+  const instruction = $("keyboardGuideInstruction");
+  const characterDisplay = $("nextGuideCharacter");
+  const fingerDisplay = $("nextGuideFinger");
+
+  if (!state.started || state.finished) {
+    hideReferenceMarkers();
+
+    if (state.finished) {
+      if (status) {
+        status.textContent = "MISSION FINISHED";
+      }
+
+      if (instruction) {
+        instruction.textContent =
+          "Mission completed. Start a new mission to activate the live finger guide.";
+      }
+
+      if (characterDisplay) {
+        characterDisplay.textContent = "✓";
+      }
+
+      if (fingerDisplay) {
+        fingerDisplay.textContent = "Mission finished";
+      }
+    } else {
+      if (status) {
+        status.textContent = "WAITING FOR INPUT";
+      }
+
+      if (instruction) {
+        instruction.textContent =
+          "Press START MISSION to activate the live finger guide.";
+      }
+
+      if (characterDisplay) {
+        characterDisplay.textContent = "—";
+      }
+
+      if (fingerDisplay) {
+        fingerDisplay.textContent = "Waiting for mission...";
+      }
+    }
+
     return;
   }
 
   const typed = getTyped();
   const nextCharacter = state.target[typed.length];
 
-  if (nextCharacter === undefined) return;
+  if (nextCharacter === undefined) {
+    hideReferenceMarkers();
+    return;
+  }
 
   const keyName = getKeyboardKey(nextCharacter);
   const fingerName = getCharacterFinger(nextCharacter);
 
-  const matchingKey = Array.from(
-    guide.querySelectorAll(".sigma-key")
-  ).find((key) => key.dataset.key === keyName);
+  const keyPosition = KEY_IMAGE_POSITIONS[keyName];
+  const fingerPosition = FINGER_IMAGE_POSITIONS[fingerName];
 
-  if (matchingKey) {
-    matchingKey.classList.add("active");
+  const keyMarker = $("referenceKeyMarker");
+  const fingerMarker = $("referenceFingerMarker");
+
+  if (keyMarker && keyPosition) {
+    setGuideMarkerPosition(keyMarker, keyPosition);
+    keyMarker.style.display = "block";
+  } else if (keyMarker) {
+    keyMarker.style.display = "none";
   }
 
-  if (fingerName) {
-    guide.querySelectorAll(`[data-finger="${fingerName}"]`).forEach((item) => {
-      item.classList.add("active");
-    });
+  if (fingerMarker && fingerPosition) {
+    setGuideMarkerPosition(fingerMarker, fingerPosition);
+    fingerMarker.style.display = "block";
+  } else if (fingerMarker) {
+    fingerMarker.style.display = "none";
   }
 
   const readableKey = nextCharacter === " "
@@ -764,8 +578,23 @@ function updateKeyboardGuide() {
     (item) => item.id === fingerName
   )?.label || "ASSIGNED FINGER";
 
-  $("sigmaGuideHint").textContent =
-    `NEXT KEY: ${readableKey}  //  USE: ${readableFinger}`;
+  if (status) {
+    status.textContent = "LIVE FINGER GUIDE ACTIVE";
+  }
+
+  if (instruction) {
+    instruction.textContent =
+      `NEXT KEY: ${readableKey}  //  USE: ${readableFinger}`;
+  }
+
+  if (characterDisplay) {
+    characterDisplay.textContent =
+      nextCharacter === " " ? "SPACE" : nextCharacter.toUpperCase();
+  }
+
+  if (fingerDisplay) {
+    fingerDisplay.textContent = readableFinger;
+  }
 }
 
 /* ==========================================================
@@ -1103,6 +932,7 @@ function updateLiveStats() {
 
 // Wrong characters are blocked and counted.
 // There is NO mistake limit.
+
 $("typingInput").addEventListener("keydown", (event) => {
   if (!state.started || state.finished) return;
 
@@ -1386,11 +1216,12 @@ function renderHistory() {
 
     tr.innerHTML = `
       <td>${escapeHTML(date)}</td>
-      <td>${record.words}</td>
-      <td class="wpm-cell">${record.wpm}</td>
-      <td>${record.accuracy}%</td>
-      <td>${record.mistakes}</td>
-      <td class="score-cell">${record.score}</td>
+      <td>${escapeHTML(record.result || "—")}</td>
+      <td>${Number(record.words) || 0}</td>
+      <td class="wpm-cell">${Number(record.wpm) || 0}</td>
+      <td>${Number(record.accuracy) || 0}%</td>
+      <td>${Number(record.mistakes) || 0}</td>
+      <td class="score-cell">${Number(record.score) || 0}</td>
     `;
 
     tbody.appendChild(tr);
@@ -2048,7 +1879,7 @@ function initialize() {
   state.mode = $("modeSetting").value;
   state.caseMode = $("caseSetting").value;
 
-  createKeyboardGuide();
+  injectReferenceGuideStyles();
 
   prepareMission();
   renderHistory();
