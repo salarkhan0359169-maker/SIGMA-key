@@ -738,76 +738,8 @@ footer span:first-child { color: var(--text); }
 
 #recordsBody td { vertical-align: middle; }
 
-@media (max-width: 720px) {
-  .topbar {
-    flex-wrap: wrap;
-    padding: 13px 15px;
-  }
-
-  .brand { font-size: 17px; }
-
-  .brand-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .top-stats {
-    order: 3;
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .signin-btn { margin-left: auto; }
-
-  .nav-btn {
-    padding: 14px 13px;
-    font-size: 10px;
-  }
-
-  .container { padding-top: 25px; }
-
-  .section-heading { align-items: flex-start; }
-
-  .status-pill { font-size: 8px; }
-
-  .metrics { grid-template-columns: repeat(2, 1fr); }
-
-  .setting-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .setting-row select,
-  .setting-row input { width: 100%; }
-
-  .terminal { min-height: 370px; }
-
-  .result-word { letter-spacing: 2px; }
-
-  .result-stats { gap: 13px; }
-
-  #signInBtn {
-    max-width: 190px;
-    font-size: 9px;
-  }
-}
-
-@media (max-width: 400px) {
-  .section-heading { flex-direction: column; }
-
-  .status-pill { align-self: flex-start; }
-
-  .arena-actions .btn { flex: 1; }
-
-  .terminal-footer { gap: 10px; }
-
-  .modal { padding: 22px 17px; }
-}
-
 /* ==========================================================
-   SIGMA KEY — REFERENCE KEYBOARD AND HAND GUIDE
-   One image containing keyboard and both illustrated hands.
+   SIGMA KEY — ANIMATED CYBER KEYBOARD AND HAND GUIDE
    ========================================================== */
 
 .keyboard-guide {
@@ -882,75 +814,321 @@ footer span:first-child { color: var(--text); }
   font-size: 10px;
 }
 
-/* Centered, responsive keyboard image with both hands. */
+/* Main animated scene */
 
-.reference-art-wrap {
+.reference-art-wrap,
+.animated-typing-scene {
   position: relative;
   width: 100%;
-  max-width: 780px;
+  max-width: 920px;
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(141, 234, 255, .20);
+  border: 1px solid rgba(141, 234, 255, .25);
   border-radius: 12px;
-  background: #101d2a;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(0, 150, 180, .17), transparent 65%),
+    linear-gradient(145deg, #0a1927, #07111d 55%, #030a12);
   box-shadow:
-    0 0 0 1px rgba(141, 234, 255, .08),
+    0 0 0 1px rgba(141, 234, 255, .06),
     0 12px 30px rgba(0, 0, 0, .42),
-    0 0 24px rgba(0, 220, 235, .08);
+    0 0 30px rgba(0, 220, 235, .09);
   isolation: isolate;
 }
 
-.reference-keyboard-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-drag: none;
-}
+/* Decorative cyber grid */
 
-/* Live key and finger markers controlled by script.js. */
-
-.reference-key-marker,
-.reference-finger-marker {
+.animated-typing-scene::before {
+  content: "";
   position: absolute;
-  display: none;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(91, 206, 255, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 206, 255, .12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 95%);
 }
 
-.reference-key-marker.is-visible {
+.animated-typing-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(80, 225, 255, .035) 48%,
+    transparent 70%
+  );
+}
+
+.cyber-scene-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(141, 234, 255, .17);
+  background: rgba(0, 10, 19, .55);
+  color: #8deaff;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.cyber-scene-top span:last-child {
+  color: #6e9ba9;
+}
+
+.cyber-keyboard-frame {
+  position: relative;
+  width: min(96%, 760px);
+  margin: 24px auto 0;
+  padding: 13px;
+  border: 1px solid rgba(141, 234, 255, .24);
+  border-radius: 12px;
+  background:
+    linear-gradient(145deg, rgba(29, 53, 69, .96), rgba(5, 15, 25, .98));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    inset 0 -5px 12px rgba(0,0,0,.55),
+    0 12px 28px rgba(0,0,0,.48),
+    0 0 18px rgba(0,200,255,.08);
+  transform: perspective(900px) rotateX(5deg);
+  transform-origin: center bottom;
+}
+
+.cyber-keyboard {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: clamp(3px, .55vw, 7px);
+  width: 100%;
+  padding: 8px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #101f2b, #07111a);
+  box-shadow: inset 0 0 18px rgba(0,0,0,.8);
+}
+
+.cyber-keyboard .key,
+.cyber-keyboard [data-key] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: clamp(25px, 3.6vw, 43px);
+  padding: 3px 1px;
+  border: 1px solid rgba(123, 192, 220, .25);
+  border-radius: 5px;
+  color: #b7d5e2;
+  background: linear-gradient(145deg, #253a4a, #101e2a 75%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.09),
+    inset 0 -3px 0 rgba(0,0,0,.4),
+    0 3px 0 #030a10,
+    0 4px 7px rgba(0,0,0,.4);
+  font-size: clamp(7px, 1vw, 11px);
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+  transition:
+    transform .12s ease,
+    color .12s ease,
+    background .12s ease,
+    border-color .12s ease,
+    box-shadow .12s ease;
+}
+
+.cyber-keyboard .key:hover,
+.cyber-keyboard [data-key]:hover {
+  color: #eaffff;
+  border-color: rgba(141,234,255,.65);
+}
+
+.cyber-keyboard .key.active,
+.cyber-keyboard [data-key].active,
+.cyber-keyboard .key.is-active,
+.cyber-keyboard [data-key].is-active {
+  color: #001b24;
+  border-color: #8deaff;
+  background: linear-gradient(145deg, #b4f7ff, #48d8f4);
+  box-shadow:
+    0 0 8px #52eaff,
+    0 0 20px rgba(82,234,255,.65),
+    inset 0 1px 0 rgba(255,255,255,.8);
+  transform: translateY(2px);
+}
+
+.cyber-keyboard .key.pressed,
+.cyber-keyboard [data-key].pressed,
+.cyber-keyboard .key.is-pressed,
+.cyber-keyboard [data-key].is-pressed {
+  color: #001b0c;
+  border-color: #37ff91;
+  background: linear-gradient(145deg, #a2ffc9, #28df83);
+  box-shadow:
+    0 0 10px #37ff91,
+    0 0 24px rgba(55,255,145,.6);
+  transform: translateY(4px) scale(.97);
+}
+
+.cyber-keyboard .key.space,
+.cyber-keyboard [data-key=" "] {
+  grid-column: span 5;
+}
+
+.cyber-keyboard .key.wide {
+  grid-column: span 2;
+}
+
+.cyber-keyboard .key.extra-wide {
+  grid-column: span 3;
+}
+
+/* Hand illustration area */
+
+.typing-hands {
   display: block;
-  width: clamp(18px, 3.4vw, 42px);
-  height: clamp(18px, 3.4vw, 42px);
-  border: 2px solid #8deaff;
-  background: rgba(70, 235, 255, .18);
-  box-shadow: 0 0 10px #57eaff, 0 0 24px rgba(87, 234, 255, .75);
-  animation: referenceKeyPulse 1s ease-in-out infinite;
+  width: min(100%, 850px);
+  height: auto;
+  margin: -5px auto 0;
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px rgba(0,0,0,.45));
 }
 
-.reference-finger-marker.is-visible {
-  display: block;
-  width: clamp(14px, 2.5vw, 30px);
-  height: clamp(14px, 2.5vw, 30px);
-  border: 2px solid #ffe18a;
-  background: rgba(255, 206, 86, .22);
-  box-shadow: 0 0 12px #ffcf62, 0 0 24px rgba(255, 207, 98, .6);
+/* Palm styling */
+
+.typing-hands path:not([data-finger]) {
+  fill: url(#arenaHandGradient);
+  stroke: url(#arenaHandEdge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-@keyframes referenceKeyPulse {
-  0%, 100% {
-    opacity: .75;
-    transform: translate(-50%, -50%) scale(.92);
-  }
+/* Individual fingers */
 
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.12);
-  }
+.typing-hands [data-finger] {
+  fill: url(#arenaHandGradient);
+  stroke: url(#arenaHandEdge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition:
+    transform .22s cubic-bezier(.2,.8,.2,1),
+    fill .2s ease,
+    filter .2s ease,
+    stroke .2s ease;
 }
+
+/* Active finger moves toward its key */
+
+.typing-hands [data-finger].active,
+.typing-hands [data-finger].is-active {
+  fill: #b4f5ff;
+  stroke: #8deaff;
+  filter: drop-shadow(0 0 8px rgba(91,234,255,.95));
+  transform: translateY(-13px) rotate(-3deg);
+}
+
+/* Pressing animation */
+
+.typing-hands [data-finger].pressing,
+.typing-hands [data-finger].is-pressing {
+  fill: #a4ffc9;
+  stroke: #37ff91;
+  filter: drop-shadow(0 0 11px rgba(55,255,145,.9));
+  transform: translateY(-5px) rotate(2deg);
+}
+
+/* Individual finger movement directions */
+
+.typing-hands [data-finger="left-pinky"].active {
+  transform: translate(-9px, -15px) rotate(-9deg);
+}
+
+.typing-hands [data-finger="left-ring"].active {
+  transform: translate(-5px, -17px) rotate(-5deg);
+}
+
+.typing-hands [data-finger="left-middle"].active {
+  transform: translate(-2px, -19px) rotate(-2deg);
+}
+
+.typing-hands [data-finger="left-index"].active {
+  transform: translate(3px, -19px) rotate(3deg);
+}
+
+.typing-hands [data-finger="left-thumb"].active {
+  transform: translate(9px, -10px) rotate(10deg);
+}
+
+.typing-hands [data-finger="right-index"].active {
+  transform: translate(-3px, -19px) rotate(-3deg);
+}
+
+.typing-hands [data-finger="right-middle"].active {
+  transform: translate(2px, -19px) rotate(2deg);
+}
+
+.typing-hands [data-finger="right-ring"].active {
+  transform: translate(5px, -17px) rotate(5deg);
+}
+
+.typing-hands [data-finger="right-pinky"].active {
+  transform: translate(9px, -15px) rotate(9deg);
+}
+
+.typing-hands [data-finger="right-thumb"].active {
+  transform: translate(-9px, -10px) rotate(-10deg);
+}
+
+/* Learning scene may use its own gradient names */
+
+#learningVisualStage .typing-hands path:not([data-finger]) {
+  fill: url(#learningHandGradient);
+  stroke: url(#learningHandEdge);
+}
+
+#learningVisualStage .typing-hands [data-finger] {
+  fill: url(#learningHandGradient);
+  stroke: url(#learningHandEdge);
+}
+
+#learningVisualStage .typing-hands [data-finger].active,
+#learningVisualStage .typing-hands [data-finger].is-active {
+  fill: #b4f5ff;
+  stroke: #8deaff;
+  filter: drop-shadow(0 0 8px rgba(91,234,255,.95));
+}
+
+/* Animated scene status */
+
+.keyboard-guide.is-running .keyboard-guide-status {
+  border-color: rgba(55, 255, 145, .5);
+  color: var(--green);
+  box-shadow: 0 0 10px rgba(55, 255, 145, .10);
+}
+
+.keyboard-guide.is-complete .keyboard-guide-status {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.keyboard-guide.is-running .animated-typing-scene {
+  box-shadow:
+    0 0 0 1px rgba(55,255,145,.12),
+    0 12px 30px rgba(0,0,0,.42),
+    0 0 28px rgba(55,255,145,.10);
+}
+
+/* Next character and finger display */
 
 .next-finger-display {
   display: flex;
@@ -989,28 +1167,144 @@ footer span:first-child { color: var(--text); }
   font-size: 10px;
 }
 
-.keyboard-guide.is-running .keyboard-guide-status {
-  border-color: rgba(55, 255, 145, .5);
-  color: var(--green);
-  box-shadow: 0 0 10px rgba(55, 255, 145, .10);
+#learningVisualStatus {
+  color: #8deaff;
+  font-size: 10px;
 }
 
-.keyboard-guide.is-complete .keyboard-guide-status {
-  color: var(--green);
-  border-color: var(--green);
+#learningInstructionText {
+  color: #a8c9d6;
+  font-size: 11px;
+  line-height: 1.7;
 }
+
+#learningVisualPlaceholder {
+  color: #8baab8;
+}
+
+/* Learning page keyboard scene spacing */
+
+#learningVisualStage {
+  width: 100%;
+  margin: 15px auto;
+}
+
+/* Smooth transitions */
+
+@keyframes cyberGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(55,255,145,.15));
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(55,255,145,.55));
+  }
+}
+
+@keyframes keyPress {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(4px) scale(.97); }
+  100% { transform: translateY(0); }
+}
+
+.cyber-keyboard .key.key-press-animation,
+.cyber-keyboard [data-key].key-press-animation {
+  animation: keyPress .18s ease;
+}
+
+/* Mobile responsive layout */
 
 @media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 13px 15px;
+  }
+
+  .brand { font-size: 17px; }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .top-stats {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .signin-btn { margin-left: auto; }
+
+  .nav-btn {
+    padding: 14px 13px;
+    font-size: 10px;
+  }
+
+  .container { padding-top: 25px; }
+
+  .section-heading { align-items: flex-start; }
+
+  .status-pill { font-size: 8px; }
+
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+
+  .setting-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .setting-row select,
+  .setting-row input { width: 100%; }
+
+  .terminal { min-height: 370px; }
+
+  .result-word { letter-spacing: 2px; }
+
+  .result-stats { gap: 13px; }
+
+  #signInBtn {
+    max-width: 190px;
+    font-size: 9px;
+  }
+
   .keyboard-guide {
     padding: 13px 9px;
     margin-top: 22px;
   }
 
-  .reference-art-wrap { border-radius: 7px; }
+  .reference-art-wrap,
+  .animated-typing-scene {
+    border-radius: 7px;
+  }
 
-  .reference-keyboard-art {
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
+  .cyber-scene-top {
+    padding: 9px;
+    font-size: 7px;
+    letter-spacing: .7px;
+  }
+
+  .cyber-keyboard-frame {
+    width: 98%;
+    margin-top: 14px;
+    padding: 6px;
+    border-radius: 7px;
+  }
+
+  .cyber-keyboard {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .cyber-keyboard .key,
+  .cyber-keyboard [data-key] {
+    min-height: clamp(20px, 5vw, 31px);
+    font-size: clamp(6px, 1.6vw, 9px);
+    border-radius: 3px;
+  }
+
+  .typing-hands {
+    width: 100%;
+    margin-top: 0;
   }
 
   .next-finger-display {
@@ -1025,9 +1319,47 @@ footer span:first-child { color: var(--text); }
 }
 
 @media (max-width: 400px) {
+  .section-heading { flex-direction: column; }
+
+  .status-pill { align-self: flex-start; }
+
+  .arena-actions .btn { flex: 1; }
+
+  .terminal-footer { gap: 10px; }
+
+  .modal { padding: 22px 17px; }
+
   .keyboard-guide-header { align-items: flex-start; }
 
   .keyboard-guide-status { font-size: 7px; }
 
   .keyboard-guide-instruction { font-size: 9px; }
+
+  .cyber-keyboard-frame {
+    padding: 4px;
+  }
+
+  .cyber-keyboard {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .cyber-keyboard .key,
+  .cyber-keyboard [data-key] {
+    min-height: 19px;
+    font-size: 6px;
+  }
+}
+
+/* Accessibility: reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
