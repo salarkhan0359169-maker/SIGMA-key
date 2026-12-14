@@ -11,6 +11,8 @@
    + Persistent local mission history
    + Supabase authentication and leaderboard
    + Fixed Google OAuth session initialization
+   + English Small / Mix Alphabet settings
+   + Mixed/Hacker selectable character categories
    ========================================================== */
 
 
@@ -19,7 +21,8 @@
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+const SUPABASE_ANON_KEY = "sb_publishable_a0_W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+
 
 /* ==========================================================
    2. WORD DATABASE
@@ -100,6 +103,12 @@ const state = {
   mode: "words",
   caseMode: "strict",
 
+  // NEW: English alphabet setting
+  englishAlphabet: "small",
+
+  // NEW: Selected Mixed/Hacker categories
+  mixedCharacterTypes: ["small", "big", "numbers", "symbols"],
+
   target: "",
   typed: "",
 
@@ -146,9 +155,6 @@ if (
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-
-        // Supabase handles OAuth callback tokens automatically.
-        // Do not manually read the URL hash or call setSession().
         detectSessionInUrl: true
       }
     }
@@ -639,23 +645,107 @@ function selectedTime() {
   return Number(setting.value) || 60;
 }
 
+
+/* NEW: READ ENGLISH ALPHABET SETTING */
+
+function selectedEnglishAlphabet() {
+  return $("englishAlphabetSetting")?.value || "small";
+}
+
+
+/* NEW: READ CHECKED MIXED CHARACTER TYPES */
+
+function selectedMixedCharacterTypes() {
+  const options = [
+    ["mixedSmallAlphabet", "small"],
+    ["mixedBigAlphabet", "big"],
+    ["mixedNumbers", "numbers"],
+    ["mixedSymbols", "symbols"]
+  ];
+
+  return options
+    .filter(([id]) => $(id)?.checked)
+    .map(([, value]) => value);
+}
+
+
+/* NEW: SHOW/HIDE MODE-SPECIFIC SETTINGS */
+
+function updateModeOptionVisibility() {
+  const mode = $("modeSetting")?.value || "words";
+
+  $("englishAlphabetRow")?.classList.toggle(
+    "hidden",
+    mode !== "words"
+  );
+
+  $("mixedCharacterOptionsRow")?.classList.toggle(
+    "hidden",
+    mode !== "mixed"
+  );
+}
+
+
+/* WORD COUNT VISIBILITY */
+
 on("wordCountSetting", "change", () => {
-  $("customWordsRow")?.classList.toggle("hidden", $("wordCountSetting").value !== "custom");
+  $("customWordsRow")?.classList.toggle(
+    "hidden",
+    $("wordCountSetting").value !== "custom"
+  );
 });
+
+
+/* TIME VISIBILITY */
 
 on("timeSetting", "change", () => {
-  $("customTimeRow")?.classList.toggle("hidden", $("timeSetting").value !== "custom");
+  $("customTimeRow")?.classList.toggle(
+    "hidden",
+    $("timeSetting").value !== "custom"
+  );
 });
 
+
+/* MODE VISIBILITY */
+
+on("modeSetting", "change", () => {
+  updateModeOptionVisibility();
+});
+
+
+/* SAVE SETTINGS */
+
 on("saveSettingsBtn", "click", () => {
+  const selectedMode = $("modeSetting")?.value || "words";
+
+  const selectedMixedTypes = selectedMixedCharacterTypes();
+
+  // Do not allow an empty Mixed/Hacker configuration.
+  if (selectedMode === "mixed" && selectedMixedTypes.length === 0) {
+    setText(
+      "settingsMessage",
+      "Please select at least one Hacker Character option."
+    );
+    return;
+  }
+
   state.words = selectedWordCount();
   state.seconds = selectedTime();
-  state.mode = $("modeSetting")?.value || "words";
+  state.mode = selectedMode;
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  setText("settingsMessage", `Settings saved: ${state.words} words / ${state.seconds} seconds.`);
+  state.englishAlphabet = selectedEnglishAlphabet();
+  state.mixedCharacterTypes = selectedMixedTypes;
+
+  setText(
+    "settingsMessage",
+    `Settings saved: ${state.words} words / ${state.seconds} seconds.`
+  );
+
+  updateModeOptionVisibility();
 
   if (!state.started) prepareMission();
+
   updateTopStats();
 });
 
@@ -668,40 +758,117 @@ function randomItem(array) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
+
+/* EXISTING NUMBER GENERATOR — UNCHANGED */
+
 function randomNumberToken() {
   const length = 2 + Math.floor(Math.random() * 6);
   let output = "";
 
-  for (let i = 0; i < length; i++) output += Math.floor(Math.random() * 10);
+  for (let i = 0; i < length; i++) {
+    output += Math.floor(Math.random() * 10);
+  }
 
   return output;
 }
+
+
+/* EXISTING SYMBOL GENERATOR — UNCHANGED */
 
 function randomSymbolToken() {
   const length = 3 + Math.floor(Math.random() * 5);
   let output = "";
 
-  for (let i = 0; i < length; i++) output += randomItem(SYMBOLS);
+  for (let i = 0; i < length; i++) {
+    output += randomItem(SYMBOLS);
+  }
 
   return output;
 }
 
-function makeToken() {
-  if (state.mode === "numbers") return randomNumberToken();
-  if (state.mode === "symbols") return randomSymbolToken();
 
-  if (state.mode === "mixed") {
-    const kind = Math.floor(Math.random() * 3);
-    if (kind === 0) return randomNumberToken();
-    if (kind === 1) return randomSymbolToken();
-    return randomItem(WORDS);
-  }
+/* NEW: MIXED CASE ENGLISH WORD */
 
-  return randomItem(WORDS);
+function randomMixedCaseWord() {
+  const word = randomItem(WORDS);
+
+  return word
+    .split("")
+    .map(character => Math.random() < 0.5
+      ? character.toLowerCase()
+      : character.toUpperCase()
+    )
+    .join("");
 }
 
+
+/* NEW: ENGLISH WORD GENERATOR */
+
+function randomEnglishWord() {
+  if (state.englishAlphabet === "mix") {
+    return randomMixedCaseWord();
+  }
+
+  return randomItem(WORDS).toLowerCase();
+}
+
+
+/* NEW: MIXED/HACKER CHARACTER GENERATOR */
+
+function randomMixedCharacterToken() {
+  const selectedTypes = state.mixedCharacterTypes.length
+    ? state.mixedCharacterTypes
+    : ["small", "big", "numbers", "symbols"];
+
+  const selectedType = randomItem(selectedTypes);
+
+  switch (selectedType) {
+    case "small":
+      return randomItem(WORDS).toLowerCase();
+
+    case "big":
+      return randomItem(WORDS).toUpperCase();
+
+    case "numbers":
+      return randomNumberToken();
+
+    case "symbols":
+      return randomSymbolToken();
+
+    default:
+      return randomItem(WORDS).toLowerCase();
+  }
+}
+
+
+/* MAIN TOKEN GENERATOR */
+
+function makeToken() {
+  // Existing standalone Number mode
+  if (state.mode === "numbers") {
+    return randomNumberToken();
+  }
+
+  // Existing standalone Symbol mode
+  if (state.mode === "symbols") {
+    return randomSymbolToken();
+  }
+
+  // New Mixed/Hacker mode
+  if (state.mode === "mixed") {
+    return randomMixedCharacterToken();
+  }
+
+  // English Words mode
+  return randomEnglishWord();
+}
+
+
 function makeTarget() {
-  return Array.from({ length: state.words }, makeToken).join(" ");
+  return Array.from(
+    { length: state.words },
+    makeToken
+  ).join(" ");
 }
 
 
@@ -797,6 +964,16 @@ function prepareMission() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
+  // Load the current alphabet settings.
+  state.englishAlphabet = selectedEnglishAlphabet();
+
+  // Keep the selected Mixed/Hacker categories.
+  const selectedTypes = selectedMixedCharacterTypes();
+
+  state.mixedCharacterTypes = selectedTypes.length
+    ? selectedTypes
+    : ["small", "big", "numbers", "symbols"];
+
   state.target = makeTarget();
   state.typed = "";
 
@@ -859,7 +1036,9 @@ function renderTarget(typedText) {
     span.textContent = state.target[i];
 
     if (i < typedText.length) {
-      span.className = state.errorPositions.has(i) ? "typed-wrong" : "typed-correct";
+      span.className = state.errorPositions.has(i)
+        ? "typed-wrong"
+        : "typed-correct";
     } else if (i === typedText.length && state.started && !state.finished) {
       span.className = "next-char";
     }
@@ -920,7 +1099,9 @@ function getTyped() {
 }
 
 function compareChars(a, b) {
-  return state.caseMode === "ignore" ? a.toLowerCase() === b.toLowerCase() : a === b;
+  return state.caseMode === "ignore"
+    ? a.toLowerCase() === b.toLowerCase()
+    : a === b;
 }
 
 function isTargetComplete(typed) {
@@ -1466,7 +1647,6 @@ on("googleSignInBtn", "click", async () => {
   setText("authMessage", "Redirecting to Google sign-in...");
 
   try {
-    // Use the exact GitHub Pages application URL as the callback.
     const redirectTo = new URL(
       window.location.pathname,
       window.location.origin
@@ -1772,7 +1952,6 @@ async function initAuth() {
       updateAuthModal();
 
     } catch (error) {
-      // A profile-table issue should not sign the user out.
       console.error("Profile sync error:", error);
     } finally {
       if (profileSyncUserId === user.id) {
@@ -1780,12 +1959,6 @@ async function initAuth() {
       }
     }
   }
-
-  /*
-    Register the listener before checking the session.
-    Supabase itself restores the OAuth session from the callback URL.
-    Do not parse access_token/refresh_token manually.
-  */
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
     const user = session?.user || null;
@@ -1813,11 +1986,6 @@ async function initAuth() {
       return;
     }
 
-    /*
-      Only clear the account on an actual SIGNED_OUT event.
-      A temporary null INITIAL_SESSION must not erase the UI state.
-    */
-
     if (event === "SIGNED_OUT") {
       clearUserSession();
       profileSyncUserId = null;
@@ -1829,11 +1997,6 @@ async function initAuth() {
   });
 
   try {
-    /*
-      getSession() waits for Supabase auth initialization,
-      including its automatic OAuth callback processing.
-    */
-
     const { data, error } = await supabaseClient.auth.getSession();
 
     if (error) throw error;
@@ -1846,11 +2009,6 @@ async function initAuth() {
       await syncUserProfile(session.user);
 
     } else {
-      /*
-        Do not call clearUserSession() here.
-        The INITIAL_SESSION event controls the initial UI state.
-      */
-
       console.info("SIGMA KEY: No active login session was found.");
     }
 
@@ -1909,7 +2067,6 @@ async function publishScore(record) {
 
   const avatarUrl = getUserAvatar(user) || state.avatarUrl || null;
 
-  // Save/update player profile
   const { error: profileError } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
@@ -1928,7 +2085,6 @@ async function publishScore(record) {
   state.avatarUrl = avatarUrl || "";
   state.profileName = displayName;
 
-  // Prepare new score
   const scorePayload = {
     user_id: user.id,
     result: record.result,
@@ -1940,7 +2096,6 @@ async function publishScore(record) {
     created_at: record.date || new Date().toISOString()
   };
 
-  // Find existing best score
   const { data: existingRecord, error: fetchError } = await supabaseClient
     .from("sigma_scores")
     .select("id, score, wpm")
@@ -1953,7 +2108,6 @@ async function publishScore(record) {
 
   let savedRecord = existingRecord;
 
-  // First record for this user
   if (!existingRecord) {
     const { data, error } = await supabaseClient
       .from("sigma_scores")
@@ -1973,7 +2127,6 @@ async function publishScore(record) {
     const oldScore = Number(existingRecord.score) || 0;
     const newScore = Number(scorePayload.score) || 0;
 
-    // Update only if new score is higher
     if (newScore > oldScore) {
       const { data, error } = await supabaseClient
         .from("sigma_scores")
@@ -2030,7 +2183,6 @@ async function loadLeaderboard() {
   }
 
   try {
-    // Every user has only one row in this table.
     const { data: ranked, error: scoreError } = await supabaseClient
       .from("sigma_scores")
       .select("user_id, result, wpm, score, accuracy, mistakes, words, created_at")
@@ -2059,7 +2211,6 @@ async function loadLeaderboard() {
       return;
     }
 
-    // Load player profiles
     const userIds = [
       ...new Set(ranked.map(row => row.user_id).filter(Boolean))
     ];
@@ -2087,7 +2238,6 @@ async function loadLeaderboard() {
       ])
     );
 
-    // Render leaderboard
     ranked.forEach((row, index) => {
       if (!tbody) return;
 
@@ -2175,6 +2325,29 @@ function initialize() {
 
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
+
+  // Initialize the new settings.
+  state.englishAlphabet = selectedEnglishAlphabet();
+
+  const selectedTypes = selectedMixedCharacterTypes();
+
+  state.mixedCharacterTypes = selectedTypes.length
+    ? selectedTypes
+    : ["small", "big", "numbers", "symbols"];
+
+  // Show the correct settings for the selected mode.
+  updateModeOptionVisibility();
+
+  // Initialize custom setting visibility.
+  $("customWordsRow")?.classList.toggle(
+    "hidden",
+    $("wordCountSetting")?.value !== "custom"
+  );
+
+  $("customTimeRow")?.classList.toggle(
+    "hidden",
+    $("timeSetting")?.value !== "custom"
+  );
 
   prepareImageGuide();
   prepareKeyboardInputTarget();
