@@ -11,6 +11,7 @@
    + Live score and previous final score
    + Persistent local mission history
    + Supabase authentication and leaderboard
+   + Improved Google OAuth session handling
    ========================================================== */
 
 
@@ -998,7 +999,6 @@ function updateLiveStats() {
   setHTML("accuracy", `${accuracy}<span>%</span>`);
   setHTML("mistakes", `${state.mistakes} <span>ERRORS</span>`);
 
-  // Live provisional score: WPM multiplied by accuracy.
   const liveScore = Math.max(0, Math.round(wpm * accuracy));
   setText("score", String(liveScore));
 
@@ -1165,7 +1165,6 @@ function finishMission(success, message) {
   setText("finalScore", String(score));
   setText("finalMistakes", String(state.mistakes));
 
-  // Replace provisional live score with actual final score.
   setText("score", String(score));
 
   updateKeyboardGuide();
@@ -1190,7 +1189,6 @@ function finishMission(success, message) {
 
   writeLocalResults();
 
-  // Latest completed mission becomes the LAST result.
   updateLastMissionStats();
 
   renderHistory();
@@ -1458,26 +1456,34 @@ on("googleSignInBtn", "click", async () => {
   }
 
   const googleButton = $("googleSignInBtn");
+
   googleButton.disabled = true;
   googleButton.textContent = "CONNECTING TO GOOGLE...";
 
   setText("authMessage", "Redirecting to Google sign-in...");
 
   try {
-    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const redirectTo =
+      `${window.location.origin}${window.location.pathname}`;
 
     const { error } = await supabaseClient.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo,
-        queryParams: { prompt: "select_account" }
+        queryParams: {
+          prompt: "select_account"
+        }
       }
     });
 
     if (error) throw error;
 
   } catch (error) {
-    setText("authMessage", error.message || "Google sign-in could not be started.");
+    setText(
+      "authMessage",
+      error.message || "Google sign-in could not be started."
+    );
+
     googleButton.disabled = false;
     googleButton.textContent = "Sign in with Google";
   }
@@ -1681,71 +1687,128 @@ async function initAuth() {
     return;
   }
 
-  try {
-    const user = await getCurrentUser();
+  // Register the listener before checking the current session.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    state.user = session?.user || null;
 
-    if (user) {
-      try {
-        const { data: profile, error } = await supabaseClient
-          .from("sigma_profiles")
-          .select("display_name, avatar_url")
-          .eq("user_id", user.id)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (profile?.display_name) state.profileName = profile.display_name;
-
-        state.avatarUrl = profile?.avatar_url || getUserAvatar(user) || "";
-
-        if (!profile || !profile.avatar_url || !profile.display_name) {
-          await saveProfile(state.profileName);
-        }
-
-      } catch (error) {
-        console.error("Profile load error:", error);
-        setText("authMessage", `Signed in, but profile issue: ${error.message}`);
-      }
+    if (!state.user) {
+      state.profileName = "";
+      state.avatarUrl = "";
 
       updateAuthButton();
       updateAuthModal();
+
+      loadLeaderboard();
+      return;
     }
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-      state.user = session?.user || null;
+    state.profileName =
+      state.user.user_metadata?.display_name ||
+      state.user.user_metadata?.full_name ||
+      state.user.user_metadata?.name ||
+      state.user.email?.split("@")[0] ||
+      "Player";
 
-      if (!state.user) {
-        state.profileName = "";
-        state.avatarUrl = "";
-      } else {
-        state.profileName =
-          state.user.user_metadata?.display_name ||
-          state.user.user_metadata?.full_name ||
-          state.user.user_metadata?.name ||
-          state.user.email?.split("@")[0] ||
-          "Player";
+    state.avatarUrl = getUserAvatar(state.user);
 
-        state.avatarUrl = getUserAvatar(state.user);
-      }
+    updateAuthButton();
+    updateAuthModal();
 
-      updateAuthButton();
-      updateAuthModal();
+    // Keep profile operations outside the auth callback.
+    Promise.resolve().then(async () => {
+      try {
+        await saveProfile(state.profileName);
 
-      if (state.user) {
-        Promise.resolve().then(async () => {
-          try {
-            await saveProfile(state.profileName);
-            updateAuthButton();
-            updateAuthModal();
-            await loadLeaderboard();
-          } catch (error) {
-            console.error("Profile sync error:", error);
-          }
-        });
-      } else {
-        loadLeaderboard();
+        updateAuthButton();
+        updateAuthModal();
+
+        await loadLeaderboard();
+
+      } catch (error) {
+        console.error("Profile sync error:", error);
       }
     });
+  });
+
+  try {
+    // Allow Supabase to process the OAuth callback first.
+    let { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    let session = data?.session || null;
+
+    // Fallback for OAuth access-token responses in the URL hash.
+    if (!session && window.location.hash) {
+      const params = new URLSearchParams(
+        window.location.hash.substring(1)
+      );
+
+      const accessToken = params.get("access_token");
+      const refreshToken = params.get("refresh_token");
+
+      if (accessToken && refreshToken) {
+        const result = await supabaseClient.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken
+        });
+
+        if (result.error) throw result.error;
+
+        session = result.data?.session || null;
+      }
+    }
+
+    // Remove OAuth tokens from the visible URL after session handling.
+    if (
+      window.location.hash.includes("access_token=") ||
+      window.location.hash.includes("refresh_token=")
+    ) {
+      window.history.replaceState(
+        null,
+        document.title,
+        window.location.pathname + window.location.search
+      );
+    }
+
+    state.user = session?.user || null;
+
+    if (state.user) {
+      state.profileName =
+        state.user.user_metadata?.display_name ||
+        state.user.user_metadata?.full_name ||
+        state.user.user_metadata?.name ||
+        state.user.email?.split("@")[0] ||
+        "Player";
+
+      state.avatarUrl = getUserAvatar(state.user);
+
+      const { data: profile, error: profileError } = await supabaseClient
+        .from("sigma_profiles")
+        .select("display_name, avatar_url")
+        .eq("user_id", state.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile load error:", profileError);
+      } else {
+        if (profile?.display_name) {
+          state.profileName = profile.display_name;
+        }
+
+        state.avatarUrl =
+          profile?.avatar_url ||
+          getUserAvatar(state.user) ||
+          "";
+
+        if (!profile || !profile.display_name || !profile.avatar_url) {
+          await saveProfile(state.profileName);
+        }
+      }
+    }
+
+    updateAuthButton();
+    updateAuthModal();
 
     await loadLeaderboard();
 
@@ -1958,7 +2021,6 @@ function initialize() {
   prepareKeyboardInputTarget();
   prepareMission();
 
-  // Load the latest saved result into all LAST boxes.
   updateLastMissionStats();
 
   renderHistory();
