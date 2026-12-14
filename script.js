@@ -3,10 +3,16 @@
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
+   AUTOMATIC MISSION START
+   + No Start Mission button required
+   + First valid typed character starts the timer
+   + First character is counted immediately
+   + Escape key resets the current mission
+   + New mission waits for the first character
+
    KEYBR-STYLE KEYBOARD INPUT ENGINE
-   + No text entry into hidden textarea
    + Direct keyboard event handling
-   + No browser text-input suggestion target
+   + No text entry into hidden textarea
    + Wrong character blocking
    + Backspace correction
    + Error highlight after correction
@@ -125,8 +131,6 @@ const state = {
   caseMode: "strict",
 
   target: "",
-
-  /* New keyboard-only typing value */
   typed: "",
 
   started: false,
@@ -686,22 +690,22 @@ function updateKeyboardGuide() {
 
       setText(
         "keyboardGuideInstruction",
-        "Mission completed. Start a new mission to activate the live image guide."
+        "Mission completed. Type any character to begin a new mission."
       );
 
       setText("nextGuideCharacter", "✓");
       setText("nextGuideFinger", "Mission finished");
 
     } else {
-      setText("keyboardGuideStatus", "WAITING FOR INPUT");
+      setText("keyboardGuideStatus", "MISSION READY");
 
       setText(
         "keyboardGuideInstruction",
-        "Press START MISSION to activate the image-based key guide."
+        "Type any character to begin your mission."
       );
 
       setText("nextGuideCharacter", "—");
-      setText("nextGuideFinger", "Waiting for mission...");
+      setText("nextGuideFinger", "Waiting for first key...");
     }
 
     return;
@@ -903,14 +907,6 @@ function makeTarget() {
    16. KEYBOARD INPUT TARGET
    ========================================================== */
 
-/*
-  The target text becomes the keyboard focus target.
-
-  It is a normal non-editable DIV, not an input or textarea.
-  This means browser text prediction has no text-entry field
-  to attach to during the typing mission.
-*/
-
 function prepareKeyboardInputTarget() {
   const target = $("targetText");
   if (!target) return;
@@ -936,18 +932,13 @@ function prepareKeyboardInputTarget() {
     oldInput.setAttribute("writingsuggestions", "false");
   }
 
-  /*
-    Clicking the terminal or target text focuses the
-    non-editable target, but does not activate other controls.
-  */
-
   const terminal = $("terminal");
 
   if (terminal && !terminal.dataset.keyboardFocusReady) {
     terminal.dataset.keyboardFocusReady = "true";
 
     terminal.addEventListener("click", event => {
-      if (!state.started || state.finished) return;
+      if (state.finished) return;
 
       if (
         event.target.closest(
@@ -965,7 +956,7 @@ function prepareKeyboardInputTarget() {
     target.dataset.keyboardFocusReady = "true";
 
     target.addEventListener("click", () => {
-      if (state.started && !state.finished) {
+      if (!state.finished) {
         focusTypingTarget();
       }
     });
@@ -975,7 +966,7 @@ function prepareKeyboardInputTarget() {
 function focusTypingTarget() {
   const target = $("targetText");
 
-  if (!target || !state.started || state.finished) return;
+  if (!target) return;
 
   target.focus({ preventScroll: true });
 }
@@ -987,6 +978,11 @@ function focusTypingTarget() {
 
 function prepareMission() {
   stopTimer();
+
+  state.words = selectedWordCount();
+  state.seconds = selectedTime();
+  state.mode = $("modeSetting")?.value || "words";
+  state.caseMode = $("caseSetting")?.value || "strict";
 
   state.target = makeTarget();
   state.typed = "";
@@ -1013,8 +1009,8 @@ function prepareMission() {
 
   prepareKeyboardInputTarget();
 
-  setText("inputStatus", "LOCKED");
-  setText("missionHint", "Press START MISSION to begin.");
+  setText("inputStatus", "READY");
+  setText("missionHint", "Type any character to begin.");
 
   setHTML("timeLeft", `${state.seconds}<span>s</span>`);
   setHTML("wpm", `0 <span>WPM</span>`);
@@ -1026,13 +1022,6 @@ function prepareMission() {
 
   $("resultOverlay")?.classList.add("hidden");
   $("resultOverlay")?.classList.remove("failed");
-
-  const startButton = $("startBtn");
-
-  if (startButton) {
-    startButton.disabled = false;
-    startButton.textContent = "▶ START MISSION";
-  }
 
   renderTarget("");
   updateKeyboardGuide();
@@ -1075,27 +1064,26 @@ function renderTarget(typedText) {
 
 
 /* ==========================================================
-   19. START MISSION
+   19. START MISSION — AUTOMATIC
    ========================================================== */
 
+/*
+  Mission target is already prepared before typing.
+
+  This function does NOT generate a new target.
+  It only starts the timer when the first valid character
+  is entered, so the first character is not lost.
+*/
+
 function startMission() {
-  if (state.started && !state.finished) return;
+  if (state.started || state.finished) return;
 
-  state.words = selectedWordCount();
-  state.seconds = selectedTime();
-
-  state.mode = $("modeSetting")?.value || "words";
-  state.caseMode = $("caseSetting")?.value || "strict";
-
-  prepareMission();
+  if (!state.target) {
+    prepareMission();
+  }
 
   state.started = true;
   state.startTime = Date.now();
-
-  /*
-    Do not focus the hidden textarea.
-    Focus the non-editable target text instead.
-  */
 
   prepareKeyboardInputTarget();
   focusTypingTarget();
@@ -1103,16 +1091,9 @@ function startMission() {
   setText("inputStatus", "ACTIVE");
   setText("missionHint", "MISSION ACTIVE // Type the target exactly.");
 
-  const startButton = $("startBtn");
-
-  if (startButton) {
-    startButton.disabled = true;
-    startButton.textContent = "MISSION RUNNING";
-  }
-
   state.timerId = window.setInterval(updateTimer, 100);
 
-  renderTarget("");
+  renderTarget(state.typed);
   updateLearningScene();
 }
 
@@ -1246,30 +1227,27 @@ function updateLiveStats() {
    23. KEYBOARD-ONLY TYPING ENGINE
    ========================================================== */
 
-/*
-  Only the focused targetText area receives game keystrokes.
+function isInteractiveElement(element) {
+  if (!element || !element.closest) return false;
 
-  No input event is used.
-  No textarea value is changed.
-  No browser text insertion is allowed.
+  return Boolean(
+    element.closest(
+      "input, textarea, select, button, a, form, [contenteditable='true']"
+    )
+  );
+}
 
-  Wrong keys:
-  - Prevent default
-  - Increase mistakes
-  - Keep current position unchanged
+function isArenaActive() {
+  const arena = $("page-arena");
 
-  Correct keys:
-  - Add character to state.typed
-  - Move to next character
-  - Mark previously corrected error red
-*/
+  return Boolean(arena && arena.classList.contains("active"));
+}
 
 function handleGameKeydown(event) {
-  if (!state.started || state.finished) return;
-
-  const target = $("targetText");
-
-  if (!target || document.activeElement !== target) return;
+  /*
+    Do not interfere with browser or operating-system
+    shortcuts such as Ctrl, Alt, Meta or IME composition.
+  */
 
   if (
     event.ctrlKey ||
@@ -1281,8 +1259,71 @@ function handleGameKeydown(event) {
   }
 
   /*
-    Prevent browser behavior for Backspace.
-    Backspace is handled by the game itself.
+    ESCAPE RESTART
+
+    Escape restarts the current mission and prepares a
+    fresh target. The timer remains stopped until the
+    user types the first character of the new mission.
+  */
+
+  if (event.key === "Escape") {
+    if (!isArenaActive()) return;
+
+    if (!$("authModal")?.classList.contains("hidden")) {
+      return;
+    }
+
+    event.preventDefault();
+
+    prepareMission();
+    focusTypingTarget();
+
+    return;
+  }
+
+  if (!isArenaActive()) return;
+
+  if (state.finished) return;
+
+  /*
+    Do not capture typing intended for settings, forms,
+    navigation buttons or other interactive controls.
+  */
+
+  if (isInteractiveElement(event.target)) return;
+
+  const target = $("targetText");
+
+  if (!target) return;
+
+  /*
+    First printable character automatically starts
+    the mission. The same character is then processed
+    normally below, so it is not lost.
+  */
+
+  if (!state.started) {
+    if (event.key.length !== 1 && event.key !== "Backspace") {
+      return;
+    }
+
+    if (event.key === "Backspace") return;
+
+    event.preventDefault();
+
+    startMission();
+
+  } else {
+    /*
+      During an active mission, keyboard input is
+      accepted only while the typing target has focus.
+    */
+
+    if (document.activeElement !== target) return;
+  }
+
+  /*
+    Backspace correction.
   */
 
   if (event.key === "Backspace") {
@@ -1314,9 +1355,7 @@ function handleGameKeydown(event) {
   }
 
   /*
-    Ignore non-printable keys.
-    Tab is prevented to keep focus inside the game while
-    a mission is active.
+    Keep Tab inside the typing experience.
   */
 
   if (event.key === "Tab") {
@@ -1324,11 +1363,14 @@ function handleGameKeydown(event) {
     return;
   }
 
+  /*
+    Ignore non-printable keys.
+  */
+
   if (event.key.length !== 1) return;
 
   /*
-    Prevent the browser from inserting the typed character
-    into any element.
+    Prevent browser text insertion.
   */
 
   event.preventDefault();
@@ -1370,10 +1412,6 @@ function handleGameKeydown(event) {
   state.typed += enteredChar;
   state.lastTyped = state.typed;
 
-  /*
-    Update the image guide for the next character.
-  */
-
   renderTarget(state.typed);
   updateLiveStats();
 
@@ -1381,11 +1419,6 @@ function handleGameKeydown(event) {
     finishMission(true, "MISSION COMPLETE");
   }
 }
-
-/*
-  One document-level listener is used because targetText
-  receives focus and keyboard events bubble to document.
-*/
 
 document.addEventListener(
   "keydown",
@@ -1429,14 +1462,7 @@ function finishMission(success, message) {
 
   $("targetText")?.blur();
 
-  setText("inputStatus", "LOCKED");
-
-  const startButton = $("startBtn");
-
-  if (startButton) {
-    startButton.disabled = false;
-    startButton.textContent = "▶ START NEW MISSION";
-  }
+  setText("inputStatus", "MISSION COMPLETE");
 
   const overlay = $("resultOverlay");
 
@@ -1488,16 +1514,19 @@ function finishMission(success, message) {
 
 
 /* ==========================================================
-   25. MISSION BUTTONS
+   25. RESULT RETRY
    ========================================================== */
 
-on("startBtn", "click", startMission);
+/*
+  The result overlay retry button, if present, prepares
+  a fresh mission but does not start its timer.
 
-on("resetBtn", "click", prepareMission);
+  The next first typed character starts the new mission.
+*/
 
 on("overlayRetry", "click", () => {
   prepareMission();
-  startMission();
+  focusTypingTarget();
 });
 
 
@@ -1540,7 +1569,7 @@ function updateTopStats() {
   setText("bestScore", String(bestLocal("score")));
 
   setHTML("recordBestWpm", `${bestLocal("wpm")} <span>WPM</span>`);
-  setText("recordBestScore", String(bestLocal("score")));
+  setText("recordBestScore", String(bestLocal("score)"));
 }
 
 
