@@ -83,6 +83,7 @@
         </div>
       </div>
 
+      <!-- SEPARATE TYPING TERMINAL -->
       <div class="terminal panel" id="terminal">
         <div class="terminal-top">
           <div class="window-dots"><i></i><i></i><i></i></div>
@@ -99,7 +100,7 @@
             Press START MISSION to begin.
           </p>
 
-          <!-- TARGET TEXT -->
+          <!-- TYPING TEXT ONLY -->
           <div
             id="targetText"
             class="target-text"
@@ -107,65 +108,9 @@
             aria-live="polite"
           ></div>
 
-          <!-- ORIGINAL IMAGE-BASED KEYBOARD GUIDE -->
-          <section class="keyboard-guide image-mode" id="keyboardGuide" aria-label="Keyboard finger guide">
-
-            <div class="keyboard-guide-header">
-              <div>
-                <p class="eyebrow">// TOUCH TYPING SYSTEM</p>
-                <h2>KEYBOARD <span class="green">FINGER GUIDE</span></h2>
-              </div>
-
-              <span class="keyboard-guide-status" id="keyboardGuideStatus">
-                WAITING FOR INPUT
-              </span>
-            </div>
-
-            <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
-              Press START MISSION to activate the keyboard guide.
-            </p>
-
-            <div
-              class="reference-art-wrap"
-              id="referenceArtWrap"
-              data-typing-scene="arena"
-            >
-
-              <div class="cyber-scene-top">
-                <span>SIGMA KEY // TOUCH TYPING VISUALIZER</span>
-                <span>LIVE KEY HIGHLIGHT</span>
-              </div>
-
-              <div class="keyboard-reference-stage" id="keyboardReferenceStage">
-
-                <img
-                  src="./keyboard-reference.webp"
-                  alt="SIGMA KEY QWERTY keyboard finger placement reference"
-                  class="keyboard-reference-image"
-                  id="keyboardReferenceImage"
-                  draggable="false"
-                >
-
-                <div
-                  class="reference-key-marker"
-                  id="referenceKeyMarker"
-                  aria-hidden="true"
-                ></div>
-
-                <div
-                  class="reference-finger-marker"
-                  id="referenceFingerMarker"
-                  aria-hidden="true"
-                ></div>
-
-              </div>
-            </div>
-
-          </section>
-
           <label class="sr-only" for="typingInput">Type the target text here</label>
 
-          <!-- HIDDEN INPUT: PRESERVED FOR SCRIPT.JS -->
+          <!-- HIDDEN INPUT PRESERVED FOR SCRIPT.JS -->
           <textarea
             id="typingInput"
             class="sr-only"
@@ -190,6 +135,7 @@
           </div>
         </div>
 
+        <!-- RESULT OVERLAY PRESERVED -->
         <div class="result-overlay hidden" id="resultOverlay" aria-live="polite">
           <div class="result-word" id="resultWord">SUCCESS</div>
           <p id="resultMessage">MISSION COMPLETE</p>
@@ -203,6 +149,64 @@
           <button class="btn btn-primary" id="overlayRetry">RUN NEW MISSION</button>
         </div>
       </div>
+
+      <!-- SEPARATE KEYBOARD PANEL -->
+      <section
+        class="keyboard-guide image-mode"
+        id="keyboardGuide"
+        aria-label="Keyboard finger guide"
+      >
+
+        <div class="keyboard-guide-header">
+          <div>
+            <p class="eyebrow">// TOUCH TYPING SYSTEM</p>
+            <h2>KEYBOARD <span class="green">FINGER GUIDE</span></h2>
+          </div>
+
+          <span class="keyboard-guide-status" id="keyboardGuideStatus">
+            WAITING FOR INPUT
+          </span>
+        </div>
+
+        <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
+          Press START MISSION to activate the keyboard guide.
+        </p>
+
+        <div
+          class="reference-art-wrap"
+          id="referenceArtWrap"
+          data-typing-scene="arena"
+        >
+          <div class="cyber-scene-top">
+            <span>SIGMA KEY // TOUCH TYPING VISUALIZER</span>
+            <span>LIVE KEY HIGHLIGHT</span>
+          </div>
+
+          <div class="keyboard-reference-stage" id="keyboardReferenceStage">
+
+            <img
+              src="./keyboard-reference.webp"
+              alt="SIGMA KEY QWERTY keyboard finger placement reference"
+              class="keyboard-reference-image"
+              id="keyboardReferenceImage"
+              draggable="false"
+            >
+
+            <div
+              class="reference-key-marker"
+              id="referenceKeyMarker"
+              aria-hidden="true"
+            ></div>
+
+            <div
+              class="reference-finger-marker"
+              id="referenceFingerMarker"
+              aria-hidden="true"
+            ></div>
+
+          </div>
+        </div>
+      </section>
 
       <div class="arena-actions">
         <button class="btn btn-primary" id="startBtn">▶ START MISSION</button>
