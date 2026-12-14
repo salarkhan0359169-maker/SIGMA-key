@@ -97,18 +97,15 @@
           </p>
 
           <p class="terminal-hint" id="missionHint">
-            Press START MISSION to begin.
+            Type any character to begin.
           </p>
 
-          <!--
-            NON-EDITABLE TYPING TARGET
-            No input, textarea, or contenteditable element.
-          -->
+          <!-- NON-EDITABLE TYPING TARGET -->
           <div
             id="targetText"
             class="target-text"
             tabindex="0"
-            aria-label="SIGMA KEY typing target. Press Start Mission and type the displayed text."
+            aria-label="SIGMA KEY typing target. Type any character to begin."
             aria-live="polite"
             spellcheck="false"
             autocorrect="off"
@@ -120,7 +117,7 @@
           ></div>
 
           <div class="terminal-footer">
-            <span>INPUT: <b id="inputStatus">LOCKED</b></span>
+            <span>INPUT: <b id="inputStatus">READY</b></span>
             <span>CHARACTERS: <b id="charCount">0</b></span>
             <span>WORDS: <b id="wordCount">0 / 20</b></span>
           </div>
@@ -159,7 +156,7 @@
         </div>
 
         <p class="keyboard-guide-instruction" id="keyboardGuideInstruction">
-          Press START MISSION to activate the keyboard guide.
+          Type any character in the typing area to activate the keyboard guide.
         </p>
 
         <div
@@ -196,16 +193,6 @@
         </div>
       </section>
 
-      <div class="arena-actions">
-        <button class="btn btn-primary" id="startBtn">▶ START MISSION</button>
-        <button class="btn btn-outline" id="resetBtn">↻ RESET</button>
-        <span class="muted small">Complete the target before time expires. Mistakes are unlimited.</span>
-      </div>
-
-      <div class="tip-line">
-        <span class="green">[TIP]</span>
-        Your result appears here immediately. Your detailed report remains available in Results.
-      </div>
     </section>
 
     <!-- SETTINGS -->
@@ -408,7 +395,7 @@
     </section>
   </main>
 
-  <!-- SEO CONTENT -->
+  <!-- SEO CONTENT - PRESERVED -->
   <section class="seo-section panel">
     <h2>ABOUT SIGMA KEY – ONLINE TYPING SPEED TEST</h2>
     <p>
@@ -431,10 +418,10 @@
 
     <h2>HOW TO USE SIGMA KEY</h2>
     <p>
-      Select your preferred typing settings, start a mission,
-      and type the displayed text before the timer expires.
-      Track your words per minute, accuracy and mistakes
-      after completing each challenge.
+      Select your preferred typing settings, start typing
+      the displayed text, and complete the mission before
+      the timer expires. Track your words per minute,
+      accuracy and mistakes after completing each challenge.
     </p>
 
     <h2>IMPROVE YOUR TYPING SKILLS</h2>
