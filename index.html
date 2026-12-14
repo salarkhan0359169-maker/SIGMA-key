@@ -245,7 +245,7 @@
 
         <div class="setting-row hidden" id="customWordsRow">
           <div><h3>CUSTOM WORDS</h3><p>Enter a number between 1 and 5000.</p></div>
-          <input id="customWords" type="number" min="1" max="5000" value="30">
+          <input id="customWords" type="number" min="1" max="5000" value="30" spellcheck="false" autocomplete="off">
         </div>
 
         <div class="setting-row">
@@ -261,7 +261,7 @@
 
         <div class="setting-row hidden" id="customTimeRow">
           <div><h3>CUSTOM TIME</h3><p>Enter 10 to 3600 seconds.</p></div>
-          <input id="customTime" type="number" min="10" max="3600" value="90">
+          <input id="customTime" type="number" min="10" max="3600" value="90" spellcheck="false" autocomplete="off">
         </div>
 
         <div class="setting-row">
@@ -435,15 +435,15 @@
       <h2 id="authTitle">SIGN <span class="green">IN</span></h2>
       <p class="muted small">Sign in to publish your results to All Records.</p>
 
-      <form id="authForm">
+      <form id="authForm" autocomplete="off">
         <label for="playerName" id="nameLabel">PLAYER NAME</label>
-        <input id="playerName" type="text" maxlength="24" placeholder="Your display name">
+        <input id="playerName" type="text" maxlength="24" placeholder="Your display name" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
 
         <label for="authEmail">EMAIL</label>
-        <input id="authEmail" type="email" required placeholder="you@example.com">
+        <input id="authEmail" type="email" required placeholder="you@example.com" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
 
         <label for="authPassword">PASSWORD</label>
-        <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters">
+        <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" spellcheck="false">
 
         <button class="btn btn-primary full-width" id="authSubmitBtn" type="submit">SIGN IN</button>
       </form>
