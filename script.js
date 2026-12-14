@@ -1,38 +1,16 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
-   AUTOMATIC MISSION START
-   + No Start Mission button required
-   + First valid typed character starts the timer
-   + First character is counted immediately
-   + Escape key resets the current mission
-   + New mission waits for the first character
-
-   KEYBR-STYLE KEYBOARD INPUT ENGINE
-   + Direct keyboard event handling
-   + No text entry into hidden textarea
-   + Wrong character blocking
-   + Backspace correction
-   + Error highlight after correction
-
-   IMAGE-BASED KEYBOARD GUIDE
-   + Existing keyboard-reference.webp
-   + Small translucent glass key marker
-   + No generated keyboard
-   + No animated hands or fingers
-
-   GAME
-   + Unlimited errors
-   + Words / Numbers / Symbols / Mixed
-   + Custom word count and timer
-   + Local mission history
-
-   SUPABASE
-   + Email authentication
-   + Google sign in
-   + Persistent player profiles
-   + Shared Top 100 leaderboard
+   + Automatic mission start
+   + Direct keyboard input engine
+   + Wrong character blocking and correction
+   + Existing image-based keyboard guide
+   + Live current and previous mission statistics
+   + Live score and previous final score
+   + Persistent local mission history
+   + Supabase authentication and leaderboard
    ========================================================== */
 
 
@@ -40,11 +18,8 @@
    1. SUPABASE CONFIGURATION
    ========================================================== */
 
-const SUPABASE_URL =
-  "https://aswswcrhebinwygrwqkz.supabase.co";
-
-const SUPABASE_ANON_KEY =
-  "sb_publishable_a0_WZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_a0_WZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
 
 
 /* ==========================================================
@@ -86,7 +61,7 @@ const SYMBOLS = [
    3. HELPERS
    ========================================================== */
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 function on(id, event, callback) {
   const element = $(id);
@@ -110,11 +85,8 @@ function safeNumber(value, fallback = 0) {
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
   }[char]));
 }
 
@@ -199,9 +171,7 @@ function getUserAvatar(user) {
 }
 
 function getInitials(name) {
-  const words = String(name || "Player")
-    .trim()
-    .split(/\s+/);
+  const words = String(name || "Player").trim().split(/\s+/);
 
   if (words.length > 1) {
     return (words[0][0] + words[1][0]).toUpperCase();
@@ -214,7 +184,6 @@ function createAvatar(name, url, size = 32) {
   const wrapper = document.createElement("span");
 
   wrapper.className = "sigma-avatar";
-
   wrapper.style.cssText = `
     display:inline-flex;
     flex:0 0 ${size}px;
@@ -234,11 +203,9 @@ function createAvatar(name, url, size = 32) {
 
   if (url) {
     const img = document.createElement("img");
-
     img.src = url;
     img.alt = `${name || "Player"} profile picture`;
     img.referrerPolicy = "no-referrer";
-
     img.style.cssText =
       "width:100%;height:100%;object-fit:cover;border-radius:50%;";
 
@@ -279,7 +246,6 @@ function createAvatar(name, url, size = 32) {
 
     canvas.width = Math.floor(width * ratio);
     canvas.height = Math.floor(height * ratio);
-
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
 
@@ -294,7 +260,6 @@ function createAvatar(name, url, size = 32) {
   function draw() {
     ctx.fillStyle = "rgba(2, 8, 5, 0.12)";
     ctx.fillRect(0, 0, width, height);
-
     ctx.font = "13px Consolas, monospace";
 
     for (let i = 0; i < drops.length; i++) {
@@ -302,11 +267,7 @@ function createAvatar(name, url, size = 32) {
         ? "rgba(145,255,190,0.9)"
         : "rgba(38,255,126,0.52)";
 
-      ctx.fillText(
-        Math.random() > 0.5 ? "1" : "0",
-        i * 17,
-        drops[i] * 17
-      );
+      ctx.fillText(Math.random() > 0.5 ? "1" : "0", i * 17, drops[i] * 17);
 
       if (drops[i] * 17 > height && Math.random() > 0.975) {
         drops[i] = 0;
@@ -319,7 +280,6 @@ function createAvatar(name, url, size = 32) {
   }
 
   window.addEventListener("resize", resize);
-
   resize();
   draw();
 })();
@@ -335,7 +295,6 @@ const FINGER_INFO = {
   "left-middle": "LEFT MIDDLE",
   "left-index": "LEFT INDEX",
   "left-thumb": "LEFT THUMB",
-
   "right-index": "RIGHT INDEX",
   "right-middle": "RIGHT MIDDLE",
   "right-ring": "RIGHT RING",
@@ -345,56 +304,33 @@ const FINGER_INFO = {
 
 const KEY_FINGER_MAP = {
   "`": "left-pinky",
-  "1": "left-pinky",
-  "2": "left-ring",
-  "3": "left-middle",
-  "4": "left-index",
-  "5": "left-index",
-  "6": "right-index",
-  "7": "right-index",
-  "8": "right-middle",
-  "9": "right-ring",
-  "0": "right-pinky",
-  "-": "right-pinky",
-  "=": "right-pinky",
+  "1": "left-pinky", "2": "left-ring",
+  "3": "left-middle", "4": "left-index",
+  "5": "left-index", "6": "right-index",
+  "7": "right-index", "8": "right-middle",
+  "9": "right-ring", "0": "right-pinky",
+  "-": "right-pinky", "=": "right-pinky",
 
-  "q": "left-pinky",
-  "w": "left-ring",
-  "e": "left-middle",
-  "r": "left-index",
-  "t": "left-index",
-  "y": "right-index",
-  "u": "right-index",
-  "i": "right-middle",
-  "o": "right-ring",
-  "p": "right-pinky",
-  "[": "right-pinky",
-  "]": "right-pinky",
+  "q": "left-pinky", "w": "left-ring",
+  "e": "left-middle", "r": "left-index",
+  "t": "left-index", "y": "right-index",
+  "u": "right-index", "i": "right-middle",
+  "o": "right-ring", "p": "right-pinky",
+  "[": "right-pinky", "]": "right-pinky",
   "\\": "right-pinky",
 
-  "a": "left-pinky",
-  "s": "left-ring",
-  "d": "left-middle",
-  "f": "left-index",
-  "g": "left-index",
-  "h": "right-index",
-  "j": "right-index",
-  "k": "right-middle",
-  "l": "right-ring",
-  ";": "right-pinky",
+  "a": "left-pinky", "s": "left-ring",
+  "d": "left-middle", "f": "left-index",
+  "g": "left-index", "h": "right-index",
+  "j": "right-index", "k": "right-middle",
+  "l": "right-ring", ";": "right-pinky",
   "'": "right-pinky",
 
-  "z": "left-pinky",
-  "x": "left-ring",
-  "c": "left-middle",
-  "v": "left-index",
-  "b": "left-index",
-  "n": "right-index",
-  "m": "right-index",
-  ",": "right-middle",
-  ".": "right-ring",
-  "/": "right-pinky",
-
+  "z": "left-pinky", "x": "left-ring",
+  "c": "left-middle", "v": "left-index",
+  "b": "left-index", "n": "right-index",
+  "m": "right-index", ",": "right-middle",
+  ".": "right-ring", "/": "right-pinky",
   " ": "right-thumb"
 };
 
@@ -408,17 +344,12 @@ const SHIFTED_KEYS = {
 
 function getKeyboardKey(character) {
   if (character === " ") return "space";
-
-  if (SHIFTED_KEYS[character]) {
-    return SHIFTED_KEYS[character];
-  }
-
+  if (SHIFTED_KEYS[character]) return SHIFTED_KEYS[character];
   return String(character || "").toLowerCase();
 }
 
 function getCharacterFinger(character) {
   if (character === " ") return "right-thumb";
-
   return KEY_FINGER_MAP[getKeyboardKey(character)] || null;
 }
 
@@ -433,7 +364,6 @@ function getFingerLabel(fingerName) {
 
 const KEY_IMAGE_POSITIONS = {
   "`": { x: 17.8, y: 33.333 },
-
   "1": { x: 22.6, y: 33.333 },
   "2": { x: 27.3, y: 33.333 },
   "3": { x: 32.1, y: 33.333 },
@@ -500,13 +430,8 @@ let keyboardGuideElements = {
 };
 
 function hideImageKeyMarker() {
-  const marker =
-    keyboardGuideElements.marker ||
-    $("referenceKeyMarker");
-
-  if (!marker) return;
-
-  marker.style.setProperty("display", "none", "important");
+  const marker = keyboardGuideElements.marker || $("referenceKeyMarker");
+  if (marker) marker.style.setProperty("display", "none", "important");
 }
 
 function prepareImageGuide() {
@@ -515,135 +440,86 @@ function prepareImageGuide() {
   const marker = $("referenceKeyMarker");
   const fingerMarker = $("referenceFingerMarker");
 
-  keyboardGuideElements.stage = stage;
-  keyboardGuideElements.image = image;
-  keyboardGuideElements.marker = marker;
-  keyboardGuideElements.fingerMarker = fingerMarker;
+  keyboardGuideElements = { stage, image, marker, fingerMarker };
 
   if (!stage || !image || !marker) {
-    console.warn(
-      "SIGMA KEY: Keyboard image guide elements were not found. Check the existing HTML IDs."
-    );
+    console.warn("SIGMA KEY: Keyboard image guide elements were not found.");
     return;
   }
 
-  document.querySelectorAll(
-    "#cyberKeyboardFrame, #cyberKeyboard"
-  ).forEach(element => {
-    element.style.setProperty("display", "none", "important");
-  });
+  document.querySelectorAll("#cyberKeyboardFrame, #cyberKeyboard")
+    .forEach(element => element.style.setProperty("display", "none", "important"));
 
-  stage.querySelectorAll(
-    "[data-hand], .finger, .hand-palm"
-  ).forEach(element => {
-    element.style.setProperty("display", "none", "important");
-  });
+  stage.querySelectorAll("[data-hand], .finger, .hand-palm")
+    .forEach(element => element.style.setProperty("display", "none", "important"));
 
-  stage.style.setProperty("position", "relative", "important");
-  stage.style.setProperty("display", "block", "important");
-  stage.style.setProperty("width", "100%", "important");
-  stage.style.setProperty("max-width", "100%", "important");
-  stage.style.setProperty("aspect-ratio", "1000 / 420", "important");
-  stage.style.setProperty("overflow", "hidden", "important");
-  stage.style.setProperty("padding", "0", "important");
-  stage.style.setProperty("margin", "0", "important");
-  stage.style.setProperty("box-sizing", "border-box", "important");
-  stage.style.setProperty("background", "transparent", "important");
-  stage.style.setProperty("border", "0", "important");
-  stage.style.setProperty("box-shadow", "none", "important");
-  stage.style.setProperty("min-height", "0", "important");
-  stage.style.setProperty("height", "auto", "important");
+  Object.entries({
+    position: "relative",
+    display: "block",
+    width: "100%",
+    "max-width": "100%",
+    "aspect-ratio": "1000 / 420",
+    overflow: "hidden",
+    padding: "0",
+    margin: "0",
+    "box-sizing": "border-box",
+    background: "transparent",
+    border: "0",
+    "box-shadow": "none",
+    "min-height": "0",
+    height: "auto"
+  }).forEach(([key, value]) => stage.style.setProperty(key, value, "important"));
 
-  image.style.setProperty("display", "block", "important");
-  image.style.setProperty("width", "100%", "important");
-  image.style.setProperty("height", "auto", "important");
-  image.style.setProperty("max-width", "100%", "important");
-  image.style.setProperty("object-fit", "contain", "important");
-  image.style.setProperty("user-select", "none", "important");
-  image.style.setProperty("pointer-events", "none", "important");
-  image.style.setProperty("position", "relative", "important");
-  image.style.setProperty("z-index", "1", "important");
+  Object.entries({
+    display: "block",
+    width: "100%",
+    height: "auto",
+    "max-width": "100%",
+    "object-fit": "contain",
+    "user-select": "none",
+    "pointer-events": "none",
+    position: "relative",
+    "z-index": "1"
+  }).forEach(([key, value]) => image.style.setProperty(key, value, "important"));
 
   image.draggable = false;
 
-  marker.style.setProperty("position", "absolute", "important");
-  marker.style.setProperty("display", "none", "important");
-  marker.style.setProperty("z-index", "20", "important");
-  marker.style.setProperty(
-    "width",
-    "clamp(18px, 2.8vw, 28px)",
-    "important"
-  );
-  marker.style.setProperty(
-    "height",
-    "clamp(18px, 2.8vw, 28px)",
-    "important"
-  );
-  marker.style.setProperty("box-sizing", "border-box", "important");
-  marker.style.setProperty(
-    "border",
-    "2px solid rgba(95,255,165,.95)",
-    "important"
-  );
-  marker.style.setProperty("border-radius", "7px", "important");
-  marker.style.setProperty(
-    "background",
-    "rgba(25,255,125,.18)",
-    "important"
-  );
-  marker.style.setProperty(
-    "box-shadow",
-    "0 0 7px rgba(30,255,130,.75), 0 0 16px rgba(30,255,130,.4), inset 0 0 5px rgba(180,255,210,.3)",
-    "important"
-  );
-  marker.style.setProperty(
-    "transform",
-    "translate(-50%, -50%)",
-    "important"
-  );
-  marker.style.setProperty("pointer-events", "none", "important");
-  marker.style.setProperty(
-    "transition",
-    "left .12s ease, top .12s ease",
-    "important"
-  );
-  marker.style.setProperty("margin", "0", "important");
-  marker.style.setProperty("padding", "0", "important");
+  Object.entries({
+    position: "absolute",
+    display: "none",
+    "z-index": "20",
+    width: "clamp(18px, 2.8vw, 28px)",
+    height: "clamp(18px, 2.8vw, 28px)",
+    "box-sizing": "border-box",
+    border: "2px solid rgba(95,255,165,.95)",
+    "border-radius": "7px",
+    background: "rgba(25,255,125,.18)",
+    "box-shadow": "0 0 7px rgba(30,255,130,.75), 0 0 16px rgba(30,255,130,.4), inset 0 0 5px rgba(180,255,210,.3)",
+    transform: "translate(-50%, -50%)",
+    "pointer-events": "none",
+    transition: "left .12s ease, top .12s ease",
+    margin: "0",
+    padding: "0"
+  }).forEach(([key, value]) => marker.style.setProperty(key, value, "important"));
 
-  if (fingerMarker) {
-    fingerMarker.style.setProperty("display", "none", "important");
-  }
+  if (fingerMarker) fingerMarker.style.setProperty("display", "none", "important");
 
   hideImageKeyMarker();
 }
 
 function setImageKeyMarker(character) {
-  const marker =
-    keyboardGuideElements.marker ||
-    $("referenceKeyMarker");
-
+  const marker = keyboardGuideElements.marker || $("referenceKeyMarker");
   if (!marker) return;
 
-  const keyboardKey = getKeyboardKey(character);
-  const position = KEY_IMAGE_POSITIONS[keyboardKey];
+  const position = KEY_IMAGE_POSITIONS[getKeyboardKey(character)];
 
   if (!position) {
     hideImageKeyMarker();
     return;
   }
 
-  marker.style.setProperty(
-    "left",
-    `${position.x}%`,
-    "important"
-  );
-
-  marker.style.setProperty(
-    "top",
-    `${position.y}%`,
-    "important"
-  );
-
+  marker.style.setProperty("left", `${position.x}%`, "important");
+  marker.style.setProperty("top", `${position.y}%`, "important");
   marker.style.setProperty("display", "block", "important");
 }
 
@@ -654,31 +530,16 @@ function setImageKeyMarker(character) {
 
 function updateGuideText(character) {
   const fingerName = getCharacterFinger(character);
-
-  const readableKey =
-    character === " "
-      ? "SPACE"
-      : String(character).toUpperCase();
-
+  const readableKey = character === " " ? "SPACE" : String(character).toUpperCase();
   const readableFinger = getFingerLabel(fingerName);
 
   setText("keyboardGuideStatus", "LIVE IMAGE GUIDE ACTIVE");
-
-  setText(
-    "keyboardGuideInstruction",
-    `NEXT KEY: ${readableKey} // USE: ${readableFinger}`
-  );
-
+  setText("keyboardGuideInstruction", `NEXT KEY: ${readableKey} // USE: ${readableFinger}`);
   setText("nextGuideCharacter", readableKey);
   setText("nextGuideFinger", readableFinger);
 
   setImageKeyMarker(character);
 }
-
-
-/* ==========================================================
-   12. UPDATE KEYBOARD GUIDE
-   ========================================================== */
 
 function updateKeyboardGuide() {
   if (!state.started || state.finished) {
@@ -686,23 +547,12 @@ function updateKeyboardGuide() {
 
     if (state.finished) {
       setText("keyboardGuideStatus", "MISSION FINISHED");
-
-      setText(
-        "keyboardGuideInstruction",
-        "Mission completed. Type any character to begin a new mission."
-      );
-
+      setText("keyboardGuideInstruction", "Mission completed. Type any character to begin a new mission.");
       setText("nextGuideCharacter", "✓");
       setText("nextGuideFinger", "Mission finished");
-
     } else {
       setText("keyboardGuideStatus", "MISSION READY");
-
-      setText(
-        "keyboardGuideInstruction",
-        "Type any character to begin your mission."
-      );
-
+      setText("keyboardGuideInstruction", "Type any character to begin your mission.");
       setText("nextGuideCharacter", "—");
       setText("nextGuideFinger", "Waiting for first key...");
     }
@@ -710,8 +560,7 @@ function updateKeyboardGuide() {
     return;
   }
 
-  const typed = getTyped();
-  const nextCharacter = state.target[typed.length];
+  const nextCharacter = state.target[getTyped().length];
 
   if (nextCharacter === undefined) {
     hideImageKeyMarker();
@@ -722,15 +571,7 @@ function updateKeyboardGuide() {
 }
 
 function updateAnimatedKeyboard(character) {
-  if (
-    character === undefined ||
-    character === null ||
-    !state.started ||
-    state.finished
-  ) {
-    return;
-  }
-
+  if (character === undefined || character === null || !state.started || state.finished) return;
   updateGuideText(character);
 }
 
@@ -738,15 +579,12 @@ function pressSceneKey() {
   if (!state.started || state.finished) return;
 
   const nextCharacter = state.target[getTyped().length];
-
-  if (nextCharacter !== undefined) {
-    updateAnimatedKeyboard(nextCharacter);
-  }
+  if (nextCharacter !== undefined) updateAnimatedKeyboard(nextCharacter);
 }
 
 
 /* ==========================================================
-   13. NAVIGATION
+   12. NAVIGATION
    ========================================================== */
 
 function switchPage(pageName) {
@@ -772,7 +610,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
 
 /* ==========================================================
-   14. SETTINGS
+   13. SETTINGS
    ========================================================== */
 
 function selectedWordCount() {
@@ -781,16 +619,7 @@ function selectedWordCount() {
 
   if (setting.value === "custom") {
     const custom = Number($("customWords")?.value);
-
-    return Math.max(
-      1,
-      Math.min(
-        5000,
-        Number.isFinite(custom) && custom > 0
-          ? Math.floor(custom)
-          : 20
-      )
-    );
+    return Math.max(1, Math.min(5000, Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 20));
   }
 
   return Number(setting.value) || 50;
@@ -802,33 +631,18 @@ function selectedTime() {
 
   if (setting.value === "custom") {
     const custom = Number($("customTime")?.value);
-
-    return Math.max(
-      10,
-      Math.min(
-        3600,
-        Number.isFinite(custom) && custom > 0
-          ? Math.floor(custom)
-          : 60
-      )
-    );
+    return Math.max(10, Math.min(3600, Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 60));
   }
 
   return Number(setting.value) || 60;
 }
 
 on("wordCountSetting", "change", () => {
-  $("customWordsRow")?.classList.toggle(
-    "hidden",
-    $("wordCountSetting").value !== "custom"
-  );
+  $("customWordsRow")?.classList.toggle("hidden", $("wordCountSetting").value !== "custom");
 });
 
 on("timeSetting", "change", () => {
-  $("customTimeRow")?.classList.toggle(
-    "hidden",
-    $("timeSetting").value !== "custom"
-  );
+  $("customTimeRow")?.classList.toggle("hidden", $("timeSetting").value !== "custom");
 });
 
 on("saveSettingsBtn", "click", () => {
@@ -837,19 +651,15 @@ on("saveSettingsBtn", "click", () => {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  setText(
-    "settingsMessage",
-    `Settings saved: ${state.words} words / ${state.seconds} seconds.`
-  );
+  setText("settingsMessage", `Settings saved: ${state.words} words / ${state.seconds} seconds.`);
 
   if (!state.started) prepareMission();
-
   updateTopStats();
 });
 
 
 /* ==========================================================
-   15. MISSION GENERATION
+   14. MISSION GENERATION
    ========================================================== */
 
 function randomItem(array) {
@@ -860,9 +670,7 @@ function randomNumberToken() {
   const length = 2 + Math.floor(Math.random() * 6);
   let output = "";
 
-  for (let i = 0; i < length; i++) {
-    output += Math.floor(Math.random() * 10);
-  }
+  for (let i = 0; i < length; i++) output += Math.floor(Math.random() * 10);
 
   return output;
 }
@@ -871,9 +679,7 @@ function randomSymbolToken() {
   const length = 3 + Math.floor(Math.random() * 5);
   let output = "";
 
-  for (let i = 0; i < length; i++) {
-    output += randomItem(SYMBOLS);
-  }
+  for (let i = 0; i < length; i++) output += randomItem(SYMBOLS);
 
   return output;
 }
@@ -884,10 +690,8 @@ function makeToken() {
 
   if (state.mode === "mixed") {
     const kind = Math.floor(Math.random() * 3);
-
     if (kind === 0) return randomNumberToken();
     if (kind === 1) return randomSymbolToken();
-
     return randomItem(WORDS);
   }
 
@@ -895,15 +699,12 @@ function makeToken() {
 }
 
 function makeTarget() {
-  return Array.from(
-    { length: state.words },
-    makeToken
-  ).join(" ");
+  return Array.from({ length: state.words }, makeToken).join(" ");
 }
 
 
 /* ==========================================================
-   16. KEYBOARD INPUT TARGET
+   15. KEYBOARD INPUT TARGET
    ========================================================== */
 
 function prepareKeyboardInputTarget() {
@@ -939,13 +740,7 @@ function prepareKeyboardInputTarget() {
     terminal.addEventListener("click", event => {
       if (state.finished) return;
 
-      if (
-        event.target.closest(
-          "button, input, select, textarea, a, form"
-        )
-      ) {
-        return;
-      }
+      if (event.target.closest("button, input, select, textarea, a, form")) return;
 
       focusTypingTarget();
     });
@@ -955,19 +750,36 @@ function prepareKeyboardInputTarget() {
     target.dataset.keyboardFocusReady = "true";
 
     target.addEventListener("click", () => {
-      if (!state.finished) {
-        focusTypingTarget();
-      }
+      if (!state.finished) focusTypingTarget();
     });
   }
 }
 
 function focusTypingTarget() {
   const target = $("targetText");
+  if (target) target.focus({ preventScroll: true });
+}
 
-  if (!target) return;
 
-  target.focus({ preventScroll: true });
+/* ==========================================================
+   16. PREVIOUS MISSION STATISTICS
+   ========================================================== */
+
+function updateLastMissionStats() {
+  const last = state.results[0];
+
+  if (!last) {
+    setText("lastWpm", "—");
+    setText("lastAccuracy", "—");
+    setText("lastMistakes", "—");
+    setText("lastScore", "—");
+    return;
+  }
+
+  setText("lastWpm", `${safeNumber(last.wpm)} WPM`);
+  setText("lastAccuracy", `${safeNumber(last.accuracy)}%`);
+  setText("lastMistakes", String(safeNumber(last.mistakes)));
+  setText("lastScore", String(safeNumber(last.score)));
 }
 
 
@@ -1015,6 +827,9 @@ function prepareMission() {
   setHTML("wpm", `0 <span>WPM</span>`);
   setHTML("accuracy", `100<span>%</span>`);
   setHTML("mistakes", `0 <span>ERRORS</span>`);
+  setText("score", "0");
+
+  updateLastMissionStats();
 
   setText("charCount", "0");
   setText("wordCount", `0 / ${state.words}`);
@@ -1039,18 +854,11 @@ function renderTarget(typedText) {
 
   for (let i = 0; i < state.target.length; i++) {
     const span = document.createElement("span");
-
     span.textContent = state.target[i];
 
     if (i < typedText.length) {
-      span.className = state.errorPositions.has(i)
-        ? "typed-wrong"
-        : "typed-correct";
-    } else if (
-      i === typedText.length &&
-      state.started &&
-      !state.finished
-    ) {
+      span.className = state.errorPositions.has(i) ? "typed-wrong" : "typed-correct";
+    } else if (i === typedText.length && state.started && !state.finished) {
       span.className = "next-char";
     }
 
@@ -1069,9 +877,7 @@ function renderTarget(typedText) {
 function startMission() {
   if (state.started || state.finished) return;
 
-  if (!state.target) {
-    prepareMission();
-  }
+  if (!state.target) prepareMission();
 
   state.started = true;
   state.startTime = Date.now();
@@ -1090,7 +896,7 @@ function startMission() {
 
 
 /* ==========================================================
-   20. TIMER HELPERS
+   20. TIMER AND STAT HELPERS
    ========================================================== */
 
 function stopTimer() {
@@ -1104,7 +910,6 @@ function elapsedSeconds() {
   if (!state.startTime) return 0;
 
   const end = state.finished ? state.endTime : Date.now();
-
   return Math.max(0.001, (end - state.startTime) / 1000);
 }
 
@@ -1113,9 +918,7 @@ function getTyped() {
 }
 
 function compareChars(a, b) {
-  return state.caseMode === "ignore"
-    ? a.toLowerCase() === b.toLowerCase()
-    : a === b;
+  return state.caseMode === "ignore" ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 function isTargetComplete(typed) {
@@ -1138,10 +941,7 @@ function countCorrectChars(typed) {
 
 function getWpm() {
   const correct = countCorrectChars(getTyped());
-
-  return Math.round(
-    (correct / 5) / (elapsedSeconds() / 60)
-  ) || 0;
+  return Math.round((correct / 5) / (elapsedSeconds() / 60)) || 0;
 }
 
 function getAccuracy() {
@@ -1149,15 +949,12 @@ function getAccuracy() {
 
   return Math.max(
     0,
-    Math.round(
-      ((state.totalKeys - state.mistakes) / state.totalKeys) * 100
-    )
+    Math.round(((state.totalKeys - state.mistakes) / state.totalKeys) * 100)
   );
 }
 
 function getScore(wpm, accuracy, won) {
   const base = Math.round(wpm * accuracy);
-
   return won ? Math.max(0, base) : Math.max(0, Math.round(base * 0.25));
 }
 
@@ -1178,11 +975,7 @@ function updateTimer() {
 
   if (remaining <= 0) {
     const success = isTargetComplete(getTyped());
-
-    finishMission(
-      success,
-      success ? "MISSION COMPLETE" : "TIME EXPIRED"
-    );
+    finishMission(success, success ? "MISSION COMPLETE" : "TIME EXPIRED");
   }
 }
 
@@ -1205,12 +998,12 @@ function updateLiveStats() {
   setHTML("accuracy", `${accuracy}<span>%</span>`);
   setHTML("mistakes", `${state.mistakes} <span>ERRORS</span>`);
 
-  setText("charCount", String(typed.length));
+  // Live provisional score: WPM multiplied by accuracy.
+  const liveScore = Math.max(0, Math.round(wpm * accuracy));
+  setText("score", String(liveScore));
 
-  setText(
-    "wordCount",
-    `${Math.min(completedWords, state.words)} / ${state.words}`
-  );
+  setText("charCount", String(typed.length));
+  setText("wordCount", `${Math.min(completedWords, state.words)} / ${state.words}`);
 }
 
 
@@ -1222,64 +1015,40 @@ function isInteractiveElement(element) {
   if (!element || !element.closest) return false;
 
   return Boolean(
-    element.closest(
-      "input, textarea, select, button, a, form, [contenteditable='true']"
-    )
+    element.closest("input, textarea, select, button, a, form, [contenteditable='true']")
   );
 }
 
 function isArenaActive() {
   const arena = $("page-arena");
-
   return Boolean(arena && arena.classList.contains("active"));
 }
 
 function handleGameKeydown(event) {
-  if (
-    event.ctrlKey ||
-    event.metaKey ||
-    event.altKey ||
-    event.isComposing
-  ) {
-    return;
-  }
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
 
   if (event.key === "Escape") {
     if (!isArenaActive()) return;
-
-    if (!$("authModal")?.classList.contains("hidden")) {
-      return;
-    }
+    if (!$("authModal")?.classList.contains("hidden")) return;
 
     event.preventDefault();
-
     prepareMission();
     focusTypingTarget();
-
     return;
   }
 
-  if (!isArenaActive()) return;
-
-  if (state.finished) return;
-
+  if (!isArenaActive() || state.finished) return;
   if (isInteractiveElement(event.target)) return;
 
   const target = $("targetText");
-
   if (!target) return;
 
   if (!state.started) {
-    if (event.key.length !== 1 && event.key !== "Backspace") {
-      return;
-    }
-
+    if (event.key.length !== 1 && event.key !== "Backspace") return;
     if (event.key === "Backspace") return;
 
     event.preventDefault();
-
     startMission();
-
   } else {
     if (document.activeElement !== target) return;
   }
@@ -1295,20 +1064,15 @@ function handleGameKeydown(event) {
     const newLength = state.typed.length;
 
     for (const position of state.errorPositions) {
-      if (position >= newLength) {
-        state.errorPositions.delete(position);
-      }
+      if (position >= newLength) state.errorPositions.delete(position);
     }
 
     for (const position of state.pendingErrorPositions) {
-      if (position >= newLength) {
-        state.pendingErrorPositions.delete(position);
-      }
+      if (position >= newLength) state.pendingErrorPositions.delete(position);
     }
 
     renderTarget(state.typed);
     updateLiveStats();
-
     return;
   }
 
@@ -1331,12 +1095,10 @@ function handleGameKeydown(event) {
 
   if (!compareChars(enteredChar, expectedChar)) {
     state.mistakes++;
-
     state.pendingErrorPositions.add(position);
 
     updateLiveStats();
     renderTarget(state.typed);
-
     return;
   }
 
@@ -1356,11 +1118,7 @@ function handleGameKeydown(event) {
   }
 }
 
-document.addEventListener(
-  "keydown",
-  handleGameKeydown,
-  true
-);
+document.addEventListener("keydown", handleGameKeydown, true);
 
 
 /* ==========================================================
@@ -1377,16 +1135,11 @@ function finishMission(success, message) {
   stopTimer();
 
   const typed = getTyped();
-
   const wpm = getWpm();
   const accuracy = getAccuracy();
-
   const score = getScore(wpm, accuracy, success);
 
-  const elapsed = Math.min(
-    state.seconds,
-    Math.round(elapsedSeconds())
-  );
+  const elapsed = Math.min(state.seconds, Math.round(elapsedSeconds()));
 
   const input = $("typingInput");
 
@@ -1412,6 +1165,9 @@ function finishMission(success, message) {
   setText("finalScore", String(score));
   setText("finalMistakes", String(state.mistakes));
 
+  // Replace provisional live score with actual final score.
+  setText("score", String(score));
+
   updateKeyboardGuide();
 
   const record = {
@@ -1433,6 +1189,10 @@ function finishMission(success, message) {
   state.results = state.results.slice(0, 100);
 
   writeLocalResults();
+
+  // Latest completed mission becomes the LAST result.
+  updateLastMissionStats();
+
   renderHistory();
   updateTopStats();
 
@@ -1441,10 +1201,7 @@ function finishMission(success, message) {
   publishScore(record).catch(error => {
     console.error("Score publishing error:", error);
 
-    setText(
-      "recordsStatus",
-      `Record not saved: ${error.message || "Unknown error"}`
-    );
+    setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
   });
 }
 
@@ -1465,10 +1222,7 @@ on("overlayRetry", "click", () => {
 
 function readLocalResults() {
   try {
-    const saved = JSON.parse(
-      localStorage.getItem("sigmaKeyResults") || "[]"
-    );
-
+    const saved = JSON.parse(localStorage.getItem("sigmaKeyResults") || "[]");
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -1477,10 +1231,7 @@ function readLocalResults() {
 
 function writeLocalResults() {
   try {
-    localStorage.setItem(
-      "sigmaKeyResults",
-      JSON.stringify(state.results)
-    );
+    localStorage.setItem("sigmaKeyResults", JSON.stringify(state.results));
   } catch (error) {
     console.warn("Local history could not be saved.", error);
   }
@@ -1514,10 +1265,7 @@ function renderHistory() {
 
   if (!state.results.length) {
     const tr = document.createElement("tr");
-
-    tr.innerHTML =
-      '<td colspan="7" class="muted">No records yet.</td>';
-
+    tr.innerHTML = '<td colspan="7" class="muted">No records yet.</td>';
     tbody.appendChild(tr);
 
     setHTML(
@@ -1530,41 +1278,35 @@ function renderHistory() {
 
   const latest = state.results[0];
 
-  setHTML(
-    "latestReport",
-    `
-      <p class="eyebrow">// LATEST MISSION REPORT</p>
-      <h2>MISSION REPORT</h2>
+  setHTML("latestReport", `
+    <p class="eyebrow">// LATEST MISSION REPORT</p>
+    <h2>MISSION REPORT</h2>
 
-      <div class="metrics">
-        <div class="metric">
-          <small>SPEED</small>
-          <strong>${safeNumber(latest.wpm)}<span> WPM</span></strong>
-        </div>
-
-        <div class="metric">
-          <small>SCORE</small>
-          <strong>${safeNumber(latest.score)}</strong>
-        </div>
-
-        <div class="metric">
-          <small>ACCURACY</small>
-          <strong>${safeNumber(latest.accuracy)}<span>%</span></strong>
-        </div>
-
-        <div class="metric">
-          <small>MISTAKES</small>
-          <strong>${safeNumber(latest.mistakes)}</strong>
-        </div>
+    <div class="metrics">
+      <div class="metric">
+        <small>SPEED</small>
+        <strong>${safeNumber(latest.wpm)}<span> WPM</span></strong>
       </div>
+      <div class="metric">
+        <small>SCORE</small>
+        <strong>${safeNumber(latest.score)}</strong>
+      </div>
+      <div class="metric">
+        <small>ACCURACY</small>
+        <strong>${safeNumber(latest.accuracy)}<span>%</span></strong>
+      </div>
+      <div class="metric">
+        <small>MISTAKES</small>
+        <strong>${safeNumber(latest.mistakes)}</strong>
+      </div>
+    </div>
 
-      <p class="muted small">
-        Words configured: ${safeNumber(latest.words)}
-        · Time used: ${safeNumber(latest.seconds)}s
-        · Mode: ${escapeHTML(latest.mode || "words")}
-      </p>
-    `
-  );
+    <p class="muted small">
+      Words configured: ${safeNumber(latest.words)}
+      · Time used: ${safeNumber(latest.seconds)}s
+      · Mode: ${escapeHTML(latest.mode || "words")}
+    </p>
+  `);
 
   state.results.forEach(record => {
     const tr = document.createElement("tr");
@@ -1608,14 +1350,8 @@ function updateLearningScene() {
   );
 
   if (activeKey) {
-    const lessonName =
-      activeKey.dataset.lesson ||
-      activeKey.textContent.trim();
-
-    setText(
-      "learningVisualStatus",
-      `TRAINING MODE // ${lessonName.toUpperCase()}`
-    );
+    const lessonName = activeKey.dataset.lesson || activeKey.textContent.trim();
+    setText("learningVisualStatus", `TRAINING MODE // ${lessonName.toUpperCase()}`);
   }
 }
 
@@ -1626,7 +1362,6 @@ document.querySelectorAll("[data-lesson]").forEach(button => {
     });
 
     button.classList.add("active");
-
     updateLearningScene();
 
     const lesson = button.dataset.lesson;
@@ -1657,16 +1392,8 @@ function closeAuthModal() {
 function updateAuthModal() {
   const signedIn = Boolean(state.user);
 
-  $("nameLabel")?.classList.toggle(
-    "hidden",
-    state.authMode !== "signup" || signedIn
-  );
-
-  $("playerName")?.classList.toggle(
-    "hidden",
-    state.authMode !== "signup" || signedIn
-  );
-
+  $("nameLabel")?.classList.toggle("hidden", state.authMode !== "signup" || signedIn);
+  $("playerName")?.classList.toggle("hidden", state.authMode !== "signup" || signedIn);
   $("authForm")?.classList.toggle("hidden", signedIn);
   $("authModeBtn")?.classList.toggle("hidden", signedIn);
   $("signOutBtn")?.classList.toggle("hidden", !signedIn);
@@ -1681,10 +1408,7 @@ function updateAuthModal() {
         : `SIGN <span class="green">IN</span>`
   );
 
-  setText(
-    "authSubmitBtn",
-    state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN"
-  );
+  setText("authSubmitBtn", state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN");
 
   let modalAvatar = $("modalProfileAvatar");
 
@@ -1692,16 +1416,11 @@ function updateAuthModal() {
     if (!modalAvatar) {
       modalAvatar = document.createElement("div");
       modalAvatar.id = "modalProfileAvatar";
-
-      modalAvatar.style.cssText =
-        "display:flex;justify-content:center;margin:18px 0;";
-
+      modalAvatar.style.cssText = "display:flex;justify-content:center;margin:18px 0;";
       $("authTitle")?.insertAdjacentElement("afterend", modalAvatar);
     }
 
-    modalAvatar.replaceChildren(
-      createAvatar(state.profileName, state.avatarUrl, 64)
-    );
+    modalAvatar.replaceChildren(createAvatar(state.profileName, state.avatarUrl, 64));
   } else if (modalAvatar) {
     modalAvatar.remove();
   }
@@ -1710,11 +1429,7 @@ function updateAuthModal() {
     "authMessage",
     signedIn
       ? `Signed in as ${state.profileName || state.user.email}.`
-      : (
-        supabaseClient
-          ? ""
-          : "Add your Supabase URL and public key in script.js first."
-      )
+      : (supabaseClient ? "" : "Add your Supabase URL and public key in script.js first.")
   );
 }
 
@@ -1726,9 +1441,7 @@ on("authModal", "click", event => {
 });
 
 on("authModeBtn", "click", () => {
-  state.authMode =
-    state.authMode === "signin" ? "signup" : "signin";
-
+  state.authMode = state.authMode === "signin" ? "signup" : "signin";
   setText("authMessage", "");
   updateAuthModal();
 });
@@ -1740,43 +1453,31 @@ on("authModeBtn", "click", () => {
 
 on("googleSignInBtn", "click", async () => {
   if (!supabaseClient) {
-    setText(
-      "authMessage",
-      "Supabase is not configured. Please check the project URL and public key."
-    );
+    setText("authMessage", "Supabase is not configured. Please check the project URL and public key.");
     return;
   }
 
   const googleButton = $("googleSignInBtn");
-
   googleButton.disabled = true;
   googleButton.textContent = "CONNECTING TO GOOGLE...";
 
   setText("authMessage", "Redirecting to Google sign-in...");
 
   try {
-    const redirectTo =
-      `${window.location.origin}${window.location.pathname}`;
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
 
-    const { error } =
-      await supabaseClient.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          queryParams: {
-            prompt: "select_account"
-          }
-        }
-      });
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        queryParams: { prompt: "select_account" }
+      }
+    });
 
     if (error) throw error;
 
   } catch (error) {
-    setText(
-      "authMessage",
-      error.message || "Google sign-in could not be started."
-    );
-
+    setText("authMessage", error.message || "Google sign-in could not be started.");
     googleButton.disabled = false;
     googleButton.textContent = "Sign in with Google";
   }
@@ -1791,38 +1492,26 @@ on("authForm", "submit", async event => {
   event.preventDefault();
 
   if (!supabaseClient) {
-    setText(
-      "authMessage",
-      "Supabase is not configured yet. Add your project URL and public key."
-    );
+    setText("authMessage", "Supabase is not configured yet. Add your project URL and public key.");
     return;
   }
 
   const email = $("authEmail")?.value.trim() || "";
   const password = $("authPassword")?.value || "";
-
-  const displayName =
-    $("playerName")?.value.trim() ||
-    email.split("@")[0];
+  const displayName = $("playerName")?.value.trim() || email.split("@")[0];
 
   const submitButton = $("authSubmitBtn");
-
   if (submitButton) submitButton.disabled = true;
 
   setText("authMessage", "Please wait...");
 
   try {
     if (state.authMode === "signup") {
-      const { data, error } =
-        await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              display_name: displayName
-            }
-          }
-        });
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: displayName } }
+      });
 
       if (error) throw error;
 
@@ -1831,24 +1520,19 @@ on("authForm", "submit", async event => {
         state.avatarUrl = getUserAvatar(data.user);
 
         await saveProfile(displayName);
-
         state.profileName = displayName;
 
         setText("authMessage", "Account created and signed in.");
       } else {
-        setText(
-          "authMessage",
-          "Account request sent. Check your email to confirm, then sign in."
-        );
+        setText("authMessage", "Account request sent. Check your email to confirm, then sign in.");
         return;
       }
 
     } else {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
 
       if (error) throw error;
 
@@ -1860,21 +1544,15 @@ on("authForm", "submit", async event => {
         data.user.email.split("@")[0];
 
       await saveProfile(state.profileName);
-
       setText("authMessage", "Signed in successfully.");
     }
 
     updateAuthButton();
     updateAuthModal();
-
     await loadLeaderboard();
 
   } catch (error) {
-    setText(
-      "authMessage",
-      error.message || "Authentication failed."
-    );
-
+    setText("authMessage", error.message || "Authentication failed.");
   } finally {
     if (submitButton) submitButton.disabled = false;
   }
@@ -1888,27 +1566,19 @@ on("authForm", "submit", async event => {
 async function saveProfile(displayName) {
   if (!supabaseClient || !state.user) return;
 
-  const safeName =
-    String(displayName || "Player").trim().slice(0, 24) || "Player";
-
-  const avatarUrl =
-    getUserAvatar(state.user) ||
-    state.avatarUrl ||
-    null;
+  const safeName = String(displayName || "Player").trim().slice(0, 24) || "Player";
+  const avatarUrl = getUserAvatar(state.user) || state.avatarUrl || null;
 
   const { error } = await supabaseClient
     .from("sigma_profiles")
-    .upsert(
-      {
-        user_id: state.user.id,
-        display_name: safeName,
-        avatar_url: avatarUrl,
-        updated_at: new Date().toISOString()
-      },
-      {
-        onConflict: "user_id"
-      }
-    );
+    .upsert({
+      user_id: state.user.id,
+      display_name: safeName,
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
 
   if (error) throw error;
 
@@ -1937,7 +1607,6 @@ on("signOutBtn", "click", async () => {
 
   updateAuthButton();
   updateAuthModal();
-
   await loadLeaderboard();
 });
 
@@ -1953,25 +1622,18 @@ function updateAuthButton() {
   button.replaceChildren();
 
   if (state.user) {
-    const name =
-      state.profileName ||
-      state.user.email?.split("@")[0] ||
-      "Player";
+    const name = state.profileName || state.user.email?.split("@")[0] || "Player";
 
-    button.appendChild(
-      createAvatar(name, state.avatarUrl, 25)
-    );
+    button.appendChild(createAvatar(name, state.avatarUrl, 25));
 
     const label = document.createElement("span");
     label.textContent = `ACCOUNT: ${name.slice(0, 12)}`;
-
     button.appendChild(label);
 
     button.style.display = "inline-flex";
     button.style.alignItems = "center";
     button.style.justifyContent = "center";
     button.style.gap = "8px";
-
   } else {
     button.textContent = "SIGN IN";
     button.style.display = "";
@@ -1985,17 +1647,12 @@ function updateAuthButton() {
    ========================================================== */
 
 async function getCurrentUser() {
-  if (!supabaseClient) {
-    throw new Error("Supabase client is not initialized.");
-  }
+  if (!supabaseClient) throw new Error("Supabase client is not initialized.");
 
-  const { data, error } =
-    await supabaseClient.auth.getSession();
-
+  const { data, error } = await supabaseClient.auth.getSession();
   if (error) throw error;
 
   const user = data?.session?.user || null;
-
   state.user = user;
 
   if (user) {
@@ -2007,10 +1664,7 @@ async function getCurrentUser() {
       user.email?.split("@")[0] ||
       "Player";
 
-    state.avatarUrl =
-      getUserAvatar(user) ||
-      state.avatarUrl ||
-      "";
+    state.avatarUrl = getUserAvatar(user) || state.avatarUrl || "";
   }
 
   return user;
@@ -2023,10 +1677,7 @@ async function getCurrentUser() {
 
 async function initAuth() {
   if (!supabaseClient) {
-    setText(
-      "recordsStatus",
-      "Shared leaderboard is not configured. Check your Supabase URL and public key."
-    );
+    setText("recordsStatus", "Shared leaderboard is not configured. Check your Supabase URL and public key.");
     return;
   }
 
@@ -2035,39 +1686,25 @@ async function initAuth() {
 
     if (user) {
       try {
-        const { data: profile, error } =
-          await supabaseClient
-            .from("sigma_profiles")
-            .select("display_name, avatar_url")
-            .eq("user_id", user.id)
-            .maybeSingle();
+        const { data: profile, error } = await supabaseClient
+          .from("sigma_profiles")
+          .select("display_name, avatar_url")
+          .eq("user_id", user.id)
+          .maybeSingle();
 
         if (error) throw error;
 
-        if (profile?.display_name) {
-          state.profileName = profile.display_name;
-        }
+        if (profile?.display_name) state.profileName = profile.display_name;
 
-        state.avatarUrl =
-          profile?.avatar_url ||
-          getUserAvatar(user) ||
-          "";
+        state.avatarUrl = profile?.avatar_url || getUserAvatar(user) || "";
 
-        if (
-          !profile ||
-          !profile.avatar_url ||
-          !profile.display_name
-        ) {
+        if (!profile || !profile.avatar_url || !profile.display_name) {
           await saveProfile(state.profileName);
         }
 
       } catch (error) {
         console.error("Profile load error:", error);
-
-        setText(
-          "authMessage",
-          `Signed in, but profile issue: ${error.message}`
-        );
+        setText("authMessage", `Signed in, but profile issue: ${error.message}`);
       }
 
       updateAuthButton();
@@ -2098,10 +1735,8 @@ async function initAuth() {
         Promise.resolve().then(async () => {
           try {
             await saveProfile(state.profileName);
-
             updateAuthButton();
             updateAuthModal();
-
             await loadLeaderboard();
           } catch (error) {
             console.error("Profile sync error:", error);
@@ -2116,11 +1751,7 @@ async function initAuth() {
 
   } catch (error) {
     console.error("Authentication initialization error:", error);
-
-    setText(
-      "recordsStatus",
-      `Authentication error: ${error.message}`
-    );
+    setText("recordsStatus", `Authentication error: ${error.message}`);
   }
 }
 
@@ -2130,21 +1761,14 @@ async function initAuth() {
    ========================================================== */
 
 async function publishScore(record) {
-  if (!supabaseClient) {
-    throw new Error("Supabase client is not initialized.");
-  }
+  if (!supabaseClient) throw new Error("Supabase client is not initialized.");
 
   const user = await getCurrentUser();
 
   if (!user) {
-    setText(
-      "recordsStatus",
-      "Record saved locally, but you are not signed in. Please sign in."
-    );
+    setText("recordsStatus", "Record saved locally, but you are not signed in. Please sign in.");
 
-    throw new Error(
-      "No active Supabase login session. Please sign in again."
-    );
+    throw new Error("No active Supabase login session. Please sign in again.");
   }
 
   const displayName =
@@ -2155,29 +1779,20 @@ async function publishScore(record) {
     user.email?.split("@")[0] ||
     "Player";
 
-  const avatarUrl =
-    getUserAvatar(user) ||
-    state.avatarUrl ||
-    null;
+  const avatarUrl = getUserAvatar(user) || state.avatarUrl || null;
 
-  const { error: profileError } =
-    await supabaseClient
-      .from("sigma_profiles")
-      .upsert(
-        {
-          user_id: user.id,
-          display_name: displayName,
-          avatar_url: avatarUrl,
-          updated_at: new Date().toISOString()
-        },
-        {
-          onConflict: "user_id"
-        }
-      );
+  const { error: profileError } = await supabaseClient
+    .from("sigma_profiles")
+    .upsert({
+      user_id: user.id,
+      display_name: displayName,
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
 
-  if (profileError) {
-    throw new Error(`Profile save failed: ${profileError.message}`);
-  }
+  if (profileError) throw new Error(`Profile save failed: ${profileError.message}`);
 
   state.avatarUrl = avatarUrl || "";
   state.profileName = displayName;
@@ -2193,23 +1808,16 @@ async function publishScore(record) {
     created_at: record.date || new Date().toISOString()
   };
 
-  const { data, error } =
-    await supabaseClient
-      .from("sigma_scores")
-      .insert(scorePayload)
-      .select();
+  const { data, error } = await supabaseClient
+    .from("sigma_scores")
+    .insert(scorePayload)
+    .select();
 
-  if (error) {
-    throw new Error(`Score insert failed: ${error.message}`);
-  }
+  if (error) throw new Error(`Score insert failed: ${error.message}`);
 
-  setText(
-    "recordsStatus",
-    "Your mission record has been saved to shared records."
-  );
+  setText("recordsStatus", "Your mission record has been saved to shared records.");
 
   await loadLeaderboard();
-
   return data;
 }
 
@@ -2220,10 +1828,7 @@ async function publishScore(record) {
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
-    setText(
-      "recordsStatus",
-      "Supabase setup required. Local results are available in the Results tab."
-    );
+    setText("recordsStatus", "Supabase setup required. Local results are available in the Results tab.");
     return;
   }
 
@@ -2232,57 +1837,42 @@ async function loadLeaderboard() {
   const tbody = $("recordsBody");
 
   if (tbody) {
-    tbody.innerHTML =
-      '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
   }
 
   try {
-    const { data: ranked, error: scoreError } =
-      await supabaseClient
-        .from("sigma_scores")
-        .select(
-          "user_id, result, wpm, score, accuracy, mistakes, words, created_at"
-        )
-        .order("score", { ascending: false })
-        .order("wpm", { ascending: false })
-        .order("created_at", { ascending: true })
-        .limit(100);
+    const { data: ranked, error: scoreError } = await supabaseClient
+      .from("sigma_scores")
+      .select("user_id, result, wpm, score, accuracy, mistakes, words, created_at")
+      .order("score", { ascending: false })
+      .order("wpm", { ascending: false })
+      .order("created_at", { ascending: true })
+      .limit(100);
 
     if (scoreError) throw scoreError;
 
     setText("recordCount", String(ranked?.length || 0));
-
     if (tbody) tbody.replaceChildren();
 
     if (!ranked || !ranked.length) {
       if (tbody) {
-        tbody.innerHTML =
-          '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
       }
 
-      setText(
-        "recordsStatus",
-        "No shared records yet. Complete a mission while signed in."
-      );
-
+      setText("recordsStatus", "No shared records yet. Complete a mission while signed in.");
       return;
     }
 
-    const userIds = [
-      ...new Set(ranked.map(row => row.user_id).filter(Boolean))
-    ];
-
+    const userIds = [...new Set(ranked.map(row => row.user_id).filter(Boolean))];
     let profiles = [];
 
     if (userIds.length) {
-      const { data, error: profileError } =
-        await supabaseClient
-          .from("sigma_profiles")
-          .select("user_id, display_name, avatar_url")
-          .in("user_id", userIds);
+      const { data, error: profileError } = await supabaseClient
+        .from("sigma_profiles")
+        .select("user_id, display_name, avatar_url")
+        .in("user_id", userIds);
 
       if (profileError) throw profileError;
-
       profiles = data || [];
     }
 
@@ -2301,11 +1891,10 @@ async function loadLeaderboard() {
 
       const tr = document.createElement("tr");
 
-      const profile =
-        profileMap.get(row.user_id) || {
-          name: "Player",
-          avatar: ""
-        };
+      const profile = profileMap.get(row.user_id) || {
+        name: "Player",
+        avatar: ""
+      };
 
       const rankCell = document.createElement("td");
       rankCell.textContent = String(index + 1);
@@ -2313,16 +1902,11 @@ async function loadLeaderboard() {
       const playerCell = document.createElement("td");
       const playerLayout = document.createElement("div");
 
-      playerLayout.style.cssText =
-        "display:flex;align-items:center;gap:10px;min-width:130px;";
-
-      playerLayout.appendChild(
-        createAvatar(profile.name, profile.avatar, 30)
-      );
+      playerLayout.style.cssText = "display:flex;align-items:center;gap:10px;min-width:130px;";
+      playerLayout.appendChild(createAvatar(profile.name, profile.avatar, 30));
 
       const playerName = document.createElement("span");
       playerName.textContent = profile.name;
-
       playerLayout.appendChild(playerName);
       playerCell.appendChild(playerLayout);
 
@@ -2337,33 +1921,19 @@ async function loadLeaderboard() {
       const accuracyCell = document.createElement("td");
       accuracyCell.textContent = `${safeNumber(row.accuracy)}%`;
 
-      tr.append(
-        rankCell,
-        playerCell,
-        wpmCell,
-        scoreCell,
-        accuracyCell
-      );
-
+      tr.append(rankCell, playerCell, wpmCell, scoreCell, accuracyCell);
       tbody.appendChild(tr);
     });
 
-    setText(
-      "recordsStatus",
-      `Showing the Top ${ranked.length} individual records.`
-    );
+    setText("recordsStatus", `Showing the Top ${ranked.length} individual records.`);
 
   } catch (error) {
     console.error("Leaderboard error:", error);
 
-    setText(
-      "recordsStatus",
-      `Could not load records: ${error.message || "Check Supabase setup and policies."}`
-    );
+    setText("recordsStatus", `Could not load records: ${error.message || "Check Supabase setup and policies."}`);
 
     if (tbody) {
-      tbody.innerHTML =
-        '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
     }
   }
 }
@@ -2385,10 +1955,11 @@ function initialize() {
   state.caseMode = $("caseSetting")?.value || "strict";
 
   prepareImageGuide();
-
   prepareKeyboardInputTarget();
-
   prepareMission();
+
+  // Load the latest saved result into all LAST boxes.
+  updateLastMissionStats();
 
   renderHistory();
   updateTopStats();
@@ -2405,11 +1976,7 @@ function initialize() {
    ========================================================== */
 
 if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    initialize,
-    { once: true }
-  );
+  document.addEventListener("DOMContentLoaded", initialize, { once: true });
 } else {
   initialize();
 }
