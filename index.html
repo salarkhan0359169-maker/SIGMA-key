@@ -99,7 +99,7 @@
             Press START MISSION to begin.
           </p>
 
-          <!-- TARGET TEXT DISPLAY -->
+          <!-- TARGET TEXT -->
           <div
             id="targetText"
             class="target-text"
@@ -136,7 +136,6 @@
                 <span>LIVE KEY HIGHLIGHT</span>
               </div>
 
-              <!-- ORIGINAL KEYBOARD IMAGE -->
               <div class="keyboard-reference-stage" id="keyboardReferenceStage">
 
                 <img
@@ -147,14 +146,12 @@
                   draggable="false"
                 >
 
-                <!-- ONLY THE TARGET KEY MARKER -->
                 <div
                   class="reference-key-marker"
                   id="referenceKeyMarker"
                   aria-hidden="true"
                 ></div>
 
-                <!-- DISABLED FINGER MARKER -->
                 <div
                   class="reference-finger-marker"
                   id="referenceFingerMarker"
@@ -172,11 +169,17 @@
           <textarea
             id="typingInput"
             class="sr-only"
-            rows="2"
+            rows="1"
             spellcheck="false"
             autocomplete="off"
+            autocorrect="off"
             autocapitalize="off"
-            placeholder="Your typing input appears here..."
+            inputmode="none"
+            data-gramm="false"
+            data-lt-active="false"
+            data-enable-grammarly="false"
+            aria-label="Typing input"
+            placeholder=""
             disabled
           ></textarea>
 
