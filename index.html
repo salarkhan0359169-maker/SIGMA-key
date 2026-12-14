@@ -119,6 +119,8 @@
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
+            writingsuggestions="false"
+            aria-autocomplete="none"
             inputmode="none"
             data-gramm="false"
             data-lt-active="false"
@@ -435,15 +437,15 @@
       <h2 id="authTitle">SIGN <span class="green">IN</span></h2>
       <p class="muted small">Sign in to publish your results to All Records.</p>
 
-      <form id="authForm" autocomplete="off">
+      <form id="authForm">
         <label for="playerName" id="nameLabel">PLAYER NAME</label>
-        <input id="playerName" type="text" maxlength="24" placeholder="Your display name" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+        <input id="playerName" type="text" maxlength="24" placeholder="Your display name">
 
         <label for="authEmail">EMAIL</label>
-        <input id="authEmail" type="email" required placeholder="you@example.com" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+        <input id="authEmail" type="email" required placeholder="you@example.com">
 
         <label for="authPassword">PASSWORD</label>
-        <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" spellcheck="false">
+        <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters">
 
         <button class="btn btn-primary full-width" id="authSubmitBtn" type="submit">SIGN IN</button>
       </form>
