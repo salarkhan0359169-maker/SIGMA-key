@@ -1678,132 +1678,230 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   36. INITIALIZE AUTHENTICATION
+   36. INITIALIZE AUTHENTICATION — FIXED
    ========================================================== */
 
 async function initAuth() {
   if (!supabaseClient) {
-    setText("recordsStatus", "Shared leaderboard is not configured. Check your Supabase URL and public key.");
+    setText(
+      "recordsStatus",
+      "Shared leaderboard is not configured. Check your Supabase URL and public key."
+    );
     return;
   }
 
-  // Register the listener before checking the current session.
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    state.user = session?.user || null;
+  let profileSyncUserId = null;
 
-    if (!state.user) {
-      state.profileName = "";
-      state.avatarUrl = "";
+  function applyUserSession(user) {
+    if (!user) return;
+
+    state.user = user;
+
+    state.profileName =
+      user.user_metadata?.display_name ||
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "Player";
+
+    state.avatarUrl = getUserAvatar(user) || "";
+
+    updateAuthButton();
+    updateAuthModal();
+  }
+
+  function clearUserSession() {
+    state.user = null;
+    state.profileName = "";
+    state.avatarUrl = "";
+
+    updateAuthButton();
+    updateAuthModal();
+  }
+
+  async function syncUserProfile(user) {
+    if (!user || !supabaseClient) return;
+
+    if (profileSyncUserId === user.id) return;
+
+    profileSyncUserId = user.id;
+
+    try {
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("sigma_profiles")
+          .select("display_name, avatar_url")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      // Do not update an account that has since changed.
+      if (state.user?.id !== user.id) return;
+
+      if (profile?.display_name) {
+        state.profileName = profile.display_name;
+      }
+
+      state.avatarUrl =
+        profile?.avatar_url ||
+        getUserAvatar(user) ||
+        "";
+
+      if (
+        !profile ||
+        !profile.display_name ||
+        !profile.avatar_url
+      ) {
+        await saveProfile(state.profileName);
+      }
 
       updateAuthButton();
       updateAuthModal();
 
-      loadLeaderboard();
+    } catch (error) {
+      console.error("Profile sync error:", error);
+    } finally {
+      if (profileSyncUserId === user.id) {
+        profileSyncUserId = null;
+      }
+    }
+  }
+
+  /*
+    IMPORTANT:
+    Keep this callback synchronous.
+    Supabase auth callbacks should not directly await
+    database requests or other Supabase auth operations.
+  */
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    const user = session?.user || null;
+
+    if (user) {
+      applyUserSession(user);
+
+      // Defer database work until after the auth callback.
+      if (
+        event === "SIGNED_IN" ||
+        event === "USER_UPDATED" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "INITIAL_SESSION"
+      ) {
+        window.setTimeout(() => {
+          syncUserProfile(user);
+        }, 0);
+      }
+
+      window.setTimeout(() => {
+        if (state.user?.id === user.id) {
+          loadLeaderboard();
+        }
+      }, 0);
+
       return;
     }
 
-    state.profileName =
-      state.user.user_metadata?.display_name ||
-      state.user.user_metadata?.full_name ||
-      state.user.user_metadata?.name ||
-      state.user.email?.split("@")[0] ||
-      "Player";
+    /*
+      Do not clear the user for an empty INITIAL_SESSION.
+      It can arrive while the OAuth session is being restored.
+      Only a real SIGNED_OUT event clears the account.
+    */
 
-    state.avatarUrl = getUserAvatar(state.user);
+    if (event === "SIGNED_OUT") {
+      clearUserSession();
+      profileSyncUserId = null;
 
-    updateAuthButton();
-    updateAuthModal();
-
-    // Keep profile operations outside the auth callback.
-    Promise.resolve().then(async () => {
-      try {
-        await saveProfile(state.profileName);
-
-        updateAuthButton();
-        updateAuthModal();
-
-        await loadLeaderboard();
-
-      } catch (error) {
-        console.error("Profile sync error:", error);
-      }
-    });
+      window.setTimeout(() => {
+        loadLeaderboard();
+      }, 0);
+    }
   });
 
   try {
-    // Allow Supabase to process the OAuth callback first.
-    let { data, error } = await supabaseClient.auth.getSession();
+    /*
+      First ask Supabase for an existing persisted session.
+    */
+
+    let { data, error } =
+      await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
     let session = data?.session || null;
 
-    // Fallback for OAuth access-token responses in the URL hash.
-    if (!session && window.location.hash) {
-      const params = new URLSearchParams(
-        window.location.hash.substring(1)
-      );
+    /*
+      Fallback:
+      If OAuth returned tokens in the URL hash but no session
+      was restored automatically, exchange those tokens.
+    */
 
-      const accessToken = params.get("access_token");
-      const refreshToken = params.get("refresh_token");
+    const hashParams = new URLSearchParams(
+      window.location.hash.replace(/^#/, "")
+    );
 
-      if (accessToken && refreshToken) {
-        const result = await supabaseClient.auth.setSession({
+    const accessToken = hashParams.get("access_token");
+    const refreshToken = hashParams.get("refresh_token");
+
+    const hasOAuthTokens = Boolean(
+      accessToken && refreshToken
+    );
+
+    if (!session && hasOAuthTokens) {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken
         });
 
-        if (result.error) throw result.error;
+      if (sessionError) throw sessionError;
 
-        session = result.data?.session || null;
+      session = sessionData?.session || null;
+    }
+
+    /*
+      Verify the session again after OAuth processing.
+    */
+
+    const verifiedResult =
+      await supabaseClient.auth.getSession();
+
+    if (verifiedResult.error) {
+      throw verifiedResult.error;
+    }
+
+    session = verifiedResult.data?.session || session;
+
+    if (session?.user) {
+      applyUserSession(session.user);
+
+      /*
+        Remove OAuth tokens from the URL only after a valid
+        session has been confirmed.
+      */
+
+      if (hasOAuthTokens) {
+        window.history.replaceState(
+          null,
+          document.title,
+          window.location.pathname + window.location.search
+        );
       }
-    }
 
-    // Remove OAuth tokens from the visible URL after session handling.
-    if (
-      window.location.hash.includes("access_token=") ||
-      window.location.hash.includes("refresh_token=")
-    ) {
-      window.history.replaceState(
-        null,
-        document.title,
-        window.location.pathname + window.location.search
-      );
-    }
+      await syncUserProfile(session.user);
 
-    state.user = session?.user || null;
+    } else {
+      clearUserSession();
 
-    if (state.user) {
-      state.profileName =
-        state.user.user_metadata?.display_name ||
-        state.user.user_metadata?.full_name ||
-        state.user.user_metadata?.name ||
-        state.user.email?.split("@")[0] ||
-        "Player";
+      /*
+        Keep the URL intact if tokens were received but session
+        restoration failed. This makes the failure diagnosable.
+      */
 
-      state.avatarUrl = getUserAvatar(state.user);
-
-      const { data: profile, error: profileError } = await supabaseClient
-        .from("sigma_profiles")
-        .select("display_name, avatar_url")
-        .eq("user_id", state.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Profile load error:", profileError);
-      } else {
-        if (profile?.display_name) {
-          state.profileName = profile.display_name;
-        }
-
-        state.avatarUrl =
-          profile?.avatar_url ||
-          getUserAvatar(state.user) ||
-          "";
-
-        if (!profile || !profile.display_name || !profile.avatar_url) {
-          await saveProfile(state.profileName);
-        }
+      if (hasOAuthTokens) {
+        console.error(
+          "SIGMA KEY: OAuth tokens were received, but Supabase did not restore a valid session."
+        );
       }
     }
 
@@ -1813,8 +1911,20 @@ async function initAuth() {
     await loadLeaderboard();
 
   } catch (error) {
-    console.error("Authentication initialization error:", error);
-    setText("recordsStatus", `Authentication error: ${error.message}`);
+    console.error(
+      "Authentication initialization error:",
+      error
+    );
+
+    setText(
+      "recordsStatus",
+      `Authentication error: ${error.message || "Unknown error"}`
+    );
+
+    if (state.user) {
+      updateAuthButton();
+      updateAuthModal();
+    }
   }
 }
 
