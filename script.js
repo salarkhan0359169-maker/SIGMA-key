@@ -1,3 +1,4 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
@@ -6,11 +7,10 @@
    + Direct keyboard input engine
    + Wrong character blocking and correction
    + Existing image-based keyboard guide
-   + Live current and previous mission statistics
-   + Live score and previous final score
+   + Live mission statistics
    + Persistent local mission history
    + Supabase authentication and leaderboard
-   + Improved Google OAuth session handling
+   + Fixed Google OAuth session initialization
    ========================================================== */
 
 
@@ -147,6 +147,9 @@ if (
       auth: {
         persistSession: true,
         autoRefreshToken: true,
+
+        // Supabase handles OAuth callback tokens automatically.
+        // Do not manually read the URL hash or call setSession().
         detectSessionInUrl: true
       }
     }
@@ -1456,14 +1459,19 @@ on("googleSignInBtn", "click", async () => {
 
   const googleButton = $("googleSignInBtn");
 
-  googleButton.disabled = true;
-  googleButton.textContent = "CONNECTING TO GOOGLE...";
+  if (googleButton) {
+    googleButton.disabled = true;
+    googleButton.textContent = "CONNECTING TO GOOGLE...";
+  }
 
   setText("authMessage", "Redirecting to Google sign-in...");
 
   try {
-    const redirectTo =
-      `${window.location.origin}${window.location.pathname}`;
+    // Use the exact GitHub Pages application URL as the callback.
+    const redirectTo = new URL(
+      window.location.pathname,
+      window.location.origin
+    ).toString();
 
     const { error } = await supabaseClient.auth.signInWithOAuth({
       provider: "google",
@@ -1478,13 +1486,17 @@ on("googleSignInBtn", "click", async () => {
     if (error) throw error;
 
   } catch (error) {
+    console.error("Google sign-in error:", error);
+
     setText(
       "authMessage",
       error.message || "Google sign-in could not be started."
     );
 
-    googleButton.disabled = false;
-    googleButton.textContent = "Sign in with Google";
+    if (googleButton) {
+      googleButton.disabled = false;
+      googleButton.textContent = "Sign in with Google";
+    }
   }
 });
 
@@ -1670,6 +1682,8 @@ async function getCurrentUser() {
       "Player";
 
     state.avatarUrl = getUserAvatar(user) || state.avatarUrl || "";
+
+    updateAuthButton();
   }
 
   return user;
@@ -1677,7 +1691,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   36. INITIALIZE AUTHENTICATION — FIXED
+   36. INITIALIZE AUTHENTICATION — GOOGLE OAUTH FIX
    ========================================================== */
 
 async function initAuth() {
@@ -1690,6 +1704,7 @@ async function initAuth() {
   }
 
   let profileSyncUserId = null;
+  let initializationComplete = false;
 
   function applyUserSession(user) {
     if (!user) return;
@@ -1758,6 +1773,7 @@ async function initAuth() {
       updateAuthModal();
 
     } catch (error) {
+      // A profile-table issue should not sign the user out.
       console.error("Profile sync error:", error);
     } finally {
       if (profileSyncUserId === user.id) {
@@ -1767,9 +1783,9 @@ async function initAuth() {
   }
 
   /*
-    Keep this callback synchronous.
-    Supabase auth callbacks should not directly await
-    database requests or other Supabase auth operations.
+    Register the listener before checking the session.
+    Supabase itself restores the OAuth session from the callback URL.
+    Do not parse access_token/refresh_token manually.
   */
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1798,6 +1814,11 @@ async function initAuth() {
       return;
     }
 
+    /*
+      Only clear the account on an actual SIGNED_OUT event.
+      A temporary null INITIAL_SESSION must not erase the UI state.
+    */
+
     if (event === "SIGNED_OUT") {
       clearUserSession();
       profileSyncUserId = null;
@@ -1809,82 +1830,32 @@ async function initAuth() {
   });
 
   try {
-    let { data, error } =
-      await supabaseClient.auth.getSession();
+    /*
+      getSession() waits for Supabase auth initialization,
+      including its automatic OAuth callback processing.
+    */
+
+    const { data, error } = await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
-    let session = data?.session || null;
-
-    /*
-      OAuth fallback:
-      If Google returns tokens in the URL hash but no session
-      was restored automatically, attempt to restore the session.
-    */
-
-    const hashParams = new URLSearchParams(
-      window.location.hash.replace(/^#/, "")
-    );
-
-    const accessToken = hashParams.get("access_token");
-    const refreshToken = hashParams.get("refresh_token");
-
-    const hasOAuthTokens = Boolean(
-      accessToken && refreshToken
-    );
-
-    if (!session && hasOAuthTokens) {
-      const { data: sessionData, error: sessionError } =
-        await supabaseClient.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken
-        });
-
-      if (sessionError) throw sessionError;
-
-      session = sessionData?.session || null;
-    }
-
-    /*
-      Verify session again after OAuth processing.
-    */
-
-    const verifiedResult =
-      await supabaseClient.auth.getSession();
-
-    if (verifiedResult.error) {
-      throw verifiedResult.error;
-    }
-
-    session = verifiedResult.data?.session || session;
+    const session = data?.session || null;
 
     if (session?.user) {
       applyUserSession(session.user);
 
-      /*
-        Remove OAuth tokens from the URL only after a valid
-        session has been confirmed.
-      */
-
-      if (hasOAuthTokens) {
-        window.history.replaceState(
-          null,
-          document.title,
-          window.location.pathname + window.location.search
-        );
-      }
-
       await syncUserProfile(session.user);
 
     } else {
-      clearUserSession();
+      /*
+        Do not call clearUserSession() here.
+        The INITIAL_SESSION event controls the initial UI state.
+      */
 
-      if (hasOAuthTokens) {
-        console.error(
-          "SIGMA KEY: OAuth tokens were received, but Supabase did not restore a valid session."
-        );
-      }
+      console.info("SIGMA KEY: No active login session was found.");
     }
+
+    initializationComplete = true;
 
     updateAuthButton();
     updateAuthModal();
@@ -1892,10 +1863,7 @@ async function initAuth() {
     await loadLeaderboard();
 
   } catch (error) {
-    console.error(
-      "Authentication initialization error:",
-      error
-    );
+    console.error("Authentication initialization error:", error);
 
     setText(
       "recordsStatus",
@@ -1907,6 +1875,8 @@ async function initAuth() {
       updateAuthModal();
     }
   }
+
+  return initializationComplete;
 }
 
 
