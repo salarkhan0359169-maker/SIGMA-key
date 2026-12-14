@@ -1880,16 +1880,21 @@ async function initAuth() {
 
 
 /* ==========================================================
-   37. SCORE PUBLISHING
+   37. SCORE PUBLISHING — ONE BEST SCORE PER USER
    ========================================================== */
 
 async function publishScore(record) {
-  if (!supabaseClient) throw new Error("Supabase client is not initialized.");
+  if (!supabaseClient) {
+    throw new Error("Supabase client is not initialized.");
+  }
 
   const user = await getCurrentUser();
 
   if (!user) {
-    setText("recordsStatus", "Record saved locally, but you are not signed in. Please sign in.");
+    setText(
+      "recordsStatus",
+      "Record saved locally, but you are not signed in. Please sign in."
+    );
 
     throw new Error("No active Supabase login session. Please sign in again.");
   }
@@ -1904,6 +1909,7 @@ async function publishScore(record) {
 
   const avatarUrl = getUserAvatar(user) || state.avatarUrl || null;
 
+  // Save/update player profile
   const { error: profileError } = await supabaseClient
     .from("sigma_profiles")
     .upsert({
@@ -1915,11 +1921,14 @@ async function publishScore(record) {
       onConflict: "user_id"
     });
 
-  if (profileError) throw new Error(`Profile save failed: ${profileError.message}`);
+  if (profileError) {
+    throw new Error(`Profile save failed: ${profileError.message}`);
+  }
 
   state.avatarUrl = avatarUrl || "";
   state.profileName = displayName;
 
+  // Prepare new score
   const scorePayload = {
     user_id: user.id,
     result: record.result,
@@ -1931,39 +1940,97 @@ async function publishScore(record) {
     created_at: record.date || new Date().toISOString()
   };
 
-  const { data, error } = await supabaseClient
+  // Find existing best score
+  const { data: existingRecord, error: fetchError } = await supabaseClient
     .from("sigma_scores")
-    .insert(scorePayload)
-    .select();
+    .select("id, score, wpm")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-  if (error) throw new Error(`Score insert failed: ${error.message}`);
+  if (fetchError) {
+    throw new Error(`Existing score lookup failed: ${fetchError.message}`);
+  }
 
-  setText("recordsStatus", "Your mission record has been saved to shared records.");
+  let savedRecord = existingRecord;
+
+  // First record for this user
+  if (!existingRecord) {
+    const { data, error } = await supabaseClient
+      .from("sigma_scores")
+      .insert(scorePayload)
+      .select()
+      .single();
+
+    if (error) {
+      throw new Error(`Score insert failed: ${error.message}`);
+    }
+
+    savedRecord = data;
+
+    setText("recordsStatus", "Your first leaderboard record has been saved!");
+
+  } else {
+    const oldScore = Number(existingRecord.score) || 0;
+    const newScore = Number(scorePayload.score) || 0;
+
+    // Update only if new score is higher
+    if (newScore > oldScore) {
+      const { data, error } = await supabaseClient
+        .from("sigma_scores")
+        .update(scorePayload)
+        .eq("id", existingRecord.id)
+        .select()
+        .single();
+
+      if (error) {
+        throw new Error(`Best score update failed: ${error.message}`);
+      }
+
+      savedRecord = data;
+
+      setText(
+        "recordsStatus",
+        `New personal best! Your score improved from ${oldScore} to ${newScore}.`
+      );
+
+    } else {
+      setText(
+        "recordsStatus",
+        `Your score was ${newScore}. Your personal best remains ${oldScore}.`
+      );
+    }
+  }
 
   await loadLeaderboard();
-  return data;
+
+  return savedRecord;
 }
 
 
 /* ==========================================================
-   38. SHARED TOP 100 RECORDS
+   38. SHARED TOP 100 RECORDS — ONE RECORD PER USER
    ========================================================== */
 
 async function loadLeaderboard() {
   if (!supabaseClient) {
-    setText("recordsStatus", "Supabase setup required. Local results are available in the Results tab.");
+    setText(
+      "recordsStatus",
+      "Supabase setup required. Local results are available in the Results tab."
+    );
     return;
   }
 
-  setText("recordsStatus", "Loading Top 100 records...");
+  setText("recordsStatus", "Loading Top 100 players...");
 
   const tbody = $("recordsBody");
 
   if (tbody) {
-    tbody.innerHTML = '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
   }
 
   try {
+    // Every user has only one row in this table.
     const { data: ranked, error: scoreError } = await supabaseClient
       .from("sigma_scores")
       .select("user_id, result, wpm, score, accuracy, mistakes, words, created_at")
@@ -1975,18 +2042,28 @@ async function loadLeaderboard() {
     if (scoreError) throw scoreError;
 
     setText("recordCount", String(ranked?.length || 0));
+
     if (tbody) tbody.replaceChildren();
 
-    if (!ranked || !ranked.length) {
+    if (!ranked || ranked.length === 0) {
       if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
+        tbody.innerHTML =
+          '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
       }
 
-      setText("recordsStatus", "No shared records yet. Complete a mission while signed in.");
+      setText(
+        "recordsStatus",
+        "No shared records yet. Complete a mission while signed in."
+      );
+
       return;
     }
 
-    const userIds = [...new Set(ranked.map(row => row.user_id).filter(Boolean))];
+    // Load player profiles
+    const userIds = [
+      ...new Set(ranked.map(row => row.user_id).filter(Boolean))
+    ];
+
     let profiles = [];
 
     if (userIds.length) {
@@ -1996,6 +2073,7 @@ async function loadLeaderboard() {
         .in("user_id", userIds);
 
       if (profileError) throw profileError;
+
       profiles = data || [];
     }
 
@@ -2009,6 +2087,7 @@ async function loadLeaderboard() {
       ])
     );
 
+    // Render leaderboard
     ranked.forEach((row, index) => {
       if (!tbody) return;
 
@@ -2025,11 +2104,16 @@ async function loadLeaderboard() {
       const playerCell = document.createElement("td");
       const playerLayout = document.createElement("div");
 
-      playerLayout.style.cssText = "display:flex;align-items:center;gap:10px;min-width:130px;";
-      playerLayout.appendChild(createAvatar(profile.name, profile.avatar, 30));
+      playerLayout.style.cssText =
+        "display:flex;align-items:center;gap:10px;min-width:130px;";
+
+      playerLayout.appendChild(
+        createAvatar(profile.name, profile.avatar, 30)
+      );
 
       const playerName = document.createElement("span");
       playerName.textContent = profile.name;
+
       playerLayout.appendChild(playerName);
       playerCell.appendChild(playerLayout);
 
@@ -2042,21 +2126,36 @@ async function loadLeaderboard() {
       scoreCell.textContent = String(safeNumber(row.score));
 
       const accuracyCell = document.createElement("td");
-      accuracyCell.textContent = `${safeNumber(row.accuracy)}%`;
+      accuracyCell.textContent =
+        `${safeNumber(row.accuracy)}%`;
 
-      tr.append(rankCell, playerCell, wpmCell, scoreCell, accuracyCell);
+      tr.append(
+        rankCell,
+        playerCell,
+        wpmCell,
+        scoreCell,
+        accuracyCell
+      );
+
       tbody.appendChild(tr);
     });
 
-    setText("recordsStatus", `Showing the Top ${ranked.length} individual records.`);
+    setText(
+      "recordsStatus",
+      `Showing the Top ${ranked.length} players by personal best score.`
+    );
 
   } catch (error) {
     console.error("Leaderboard error:", error);
 
-    setText("recordsStatus", `Could not load records: ${error.message || "Check Supabase setup and policies."}`);
+    setText(
+      "recordsStatus",
+      `Could not load records: ${error.message || "Check Supabase setup and policies."}`
+    );
 
     if (tbody) {
-      tbody.innerHTML = '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
+      tbody.innerHTML =
+        '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
     }
   }
 }
