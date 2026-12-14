@@ -3,17 +3,22 @@
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
+   KEYBR-STYLE KEYBOARD INPUT ENGINE
+   + No text entry into hidden textarea
+   + Direct keyboard event handling
+   + No browser text-input suggestion target
+   + Wrong character blocking
+   + Backspace correction
+   + Error highlight after correction
+
    IMAGE-BASED KEYBOARD GUIDE
-   + Uses existing keyboard-reference.webp
+   + Existing keyboard-reference.webp
    + Small translucent glass key marker
-   + Marker moves to the next required key
    + No generated keyboard
    + No animated hands or fingers
 
    GAME
    + Unlimited errors
-   + Wrong character blocking
-   + Error highlight after correction
    + Words / Numbers / Symbols / Mixed
    + Custom word count and timer
    + Local mission history
@@ -22,7 +27,6 @@
    + Email authentication
    + Google sign in
    + Persistent player profiles
-   + Google avatars
    + Shared Top 100 leaderboard
    ========================================================== */
 
@@ -35,7 +39,7 @@ const SUPABASE_URL =
   "https://aswswcrhebinwygrwqkz.supabase.co";
 
 const SUPABASE_ANON_KEY =
-  "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+  "sb_publishable_a0_WZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
 
 
 /* ==========================================================
@@ -121,6 +125,9 @@ const state = {
   caseMode: "strict",
 
   target: "",
+
+  /* New keyboard-only typing value */
+  typed: "",
 
   started: false,
   finished: false,
@@ -419,7 +426,6 @@ function getFingerLabel(fingerName) {
 
 /* ==========================================================
    9. IMAGE KEYBOARD POSITIONS
-   Coordinates are percentages of the keyboard image.
    ========================================================== */
 
 const KEY_IMAGE_POSITIONS = {
@@ -490,9 +496,6 @@ let keyboardGuideElements = {
   fingerMarker: null
 };
 
-
-/* Hide the glass marker */
-
 function hideImageKeyMarker() {
   const marker =
     keyboardGuideElements.marker ||
@@ -502,9 +505,6 @@ function hideImageKeyMarker() {
 
   marker.style.setProperty("display", "none", "important");
 }
-
-
-/* Prepare existing keyboard image and marker */
 
 function prepareImageGuide() {
   const stage = $("keyboardReferenceStage");
@@ -524,8 +524,6 @@ function prepareImageGuide() {
     return;
   }
 
-  /* Hide old generated keyboard elements */
-
   document.querySelectorAll(
     "#cyberKeyboardFrame, #cyberKeyboard"
   ).forEach(element => {
@@ -537,8 +535,6 @@ function prepareImageGuide() {
   ).forEach(element => {
     element.style.setProperty("display", "none", "important");
   });
-
-  /* Image stage */
 
   stage.style.setProperty("position", "relative", "important");
   stage.style.setProperty("display", "block", "important");
@@ -555,8 +551,6 @@ function prepareImageGuide() {
   stage.style.setProperty("min-height", "0", "important");
   stage.style.setProperty("height", "auto", "important");
 
-  /* Existing keyboard reference image */
-
   image.style.setProperty("display", "block", "important");
   image.style.setProperty("width", "100%", "important");
   image.style.setProperty("height", "auto", "important");
@@ -568,8 +562,6 @@ function prepareImageGuide() {
   image.style.setProperty("z-index", "1", "important");
 
   image.draggable = false;
-
-  /* Small glass marker */
 
   marker.style.setProperty("position", "absolute", "important");
   marker.style.setProperty("display", "none", "important");
@@ -584,11 +576,7 @@ function prepareImageGuide() {
     "clamp(18px, 2.8vw, 28px)",
     "important"
   );
-  marker.style.setProperty(
-    "box-sizing",
-    "border-box",
-    "important"
-  );
+  marker.style.setProperty("box-sizing", "border-box", "important");
   marker.style.setProperty(
     "border",
     "2px solid rgba(95,255,165,.95)",
@@ -610,11 +598,7 @@ function prepareImageGuide() {
     "translate(-50%, -50%)",
     "important"
   );
-  marker.style.setProperty(
-    "pointer-events",
-    "none",
-    "important"
-  );
+  marker.style.setProperty("pointer-events", "none", "important");
   marker.style.setProperty(
     "transition",
     "left .12s ease, top .12s ease",
@@ -623,21 +607,12 @@ function prepareImageGuide() {
   marker.style.setProperty("margin", "0", "important");
   marker.style.setProperty("padding", "0", "important");
 
-  /* Finger marker is not used */
-
   if (fingerMarker) {
-    fingerMarker.style.setProperty(
-      "display",
-      "none",
-      "important"
-    );
+    fingerMarker.style.setProperty("display", "none", "important");
   }
 
   hideImageKeyMarker();
 }
-
-
-/* Move marker to the requested image key */
 
 function setImageKeyMarker(character) {
   const marker =
@@ -666,11 +641,7 @@ function setImageKeyMarker(character) {
     "important"
   );
 
-  marker.style.setProperty(
-    "display",
-    "block",
-    "important"
-  );
+  marker.style.setProperty("display", "block", "important");
 }
 
 
@@ -688,10 +659,7 @@ function updateGuideText(character) {
 
   const readableFinger = getFingerLabel(fingerName);
 
-  setText(
-    "keyboardGuideStatus",
-    "LIVE IMAGE GUIDE ACTIVE"
-  );
+  setText("keyboardGuideStatus", "LIVE IMAGE GUIDE ACTIVE");
 
   setText(
     "keyboardGuideInstruction",
@@ -750,11 +718,6 @@ function updateKeyboardGuide() {
   updateGuideText(nextCharacter);
 }
 
-
-/* Compatibility function:
-   This now updates only the image marker.
-   It does not create or animate a keyboard. */
-
 function updateAnimatedKeyboard(character) {
   if (
     character === undefined ||
@@ -767,9 +730,6 @@ function updateAnimatedKeyboard(character) {
 
   updateGuideText(character);
 }
-
-
-/* Update marker when a correct key is pressed */
 
 function pressSceneKey() {
   if (!state.started || state.finished) return;
@@ -940,13 +900,96 @@ function makeTarget() {
 
 
 /* ==========================================================
-   16. PREPARE MISSION
+   16. KEYBOARD INPUT TARGET
+   ========================================================== */
+
+/*
+  The target text becomes the keyboard focus target.
+
+  It is a normal non-editable DIV, not an input or textarea.
+  This means browser text prediction has no text-entry field
+  to attach to during the typing mission.
+*/
+
+function prepareKeyboardInputTarget() {
+  const target = $("targetText");
+  if (!target) return;
+
+  target.setAttribute("tabindex", "0");
+  target.setAttribute("aria-label", "SIGMA KEY typing area");
+  target.setAttribute("spellcheck", "false");
+  target.setAttribute("autocorrect", "off");
+  target.setAttribute("autocapitalize", "off");
+
+  target.style.setProperty("outline", "none", "important");
+  target.style.setProperty("user-select", "none", "important");
+
+  const oldInput = $("typingInput");
+
+  if (oldInput) {
+    oldInput.value = "";
+    oldInput.disabled = true;
+    oldInput.setAttribute("autocomplete", "off");
+    oldInput.setAttribute("spellcheck", "false");
+    oldInput.setAttribute("autocorrect", "off");
+    oldInput.setAttribute("autocapitalize", "off");
+    oldInput.setAttribute("writingsuggestions", "false");
+  }
+
+  /*
+    Clicking the terminal or target text focuses the
+    non-editable target, but does not activate other controls.
+  */
+
+  const terminal = $("terminal");
+
+  if (terminal && !terminal.dataset.keyboardFocusReady) {
+    terminal.dataset.keyboardFocusReady = "true";
+
+    terminal.addEventListener("click", event => {
+      if (!state.started || state.finished) return;
+
+      if (
+        event.target.closest(
+          "button, input, select, textarea, a, form"
+        )
+      ) {
+        return;
+      }
+
+      focusTypingTarget();
+    });
+  }
+
+  if (!target.dataset.keyboardFocusReady) {
+    target.dataset.keyboardFocusReady = "true";
+
+    target.addEventListener("click", () => {
+      if (state.started && !state.finished) {
+        focusTypingTarget();
+      }
+    });
+  }
+}
+
+function focusTypingTarget() {
+  const target = $("targetText");
+
+  if (!target || !state.started || state.finished) return;
+
+  target.focus({ preventScroll: true });
+}
+
+
+/* ==========================================================
+   17. PREPARE MISSION
    ========================================================== */
 
 function prepareMission() {
   stopTimer();
 
   state.target = makeTarget();
+  state.typed = "";
 
   state.started = false;
   state.finished = false;
@@ -965,7 +1008,10 @@ function prepareMission() {
   if (input) {
     input.value = "";
     input.disabled = true;
+    input.blur();
   }
+
+  prepareKeyboardInputTarget();
 
   setText("inputStatus", "LOCKED");
   setText("missionHint", "Press START MISSION to begin.");
@@ -994,7 +1040,7 @@ function prepareMission() {
 
 
 /* ==========================================================
-   17. TARGET TEXT RENDERING
+   18. TARGET TEXT RENDERING
    ========================================================== */
 
 function renderTarget(typedText) {
@@ -1029,7 +1075,7 @@ function renderTarget(typedText) {
 
 
 /* ==========================================================
-   18. START MISSION
+   19. START MISSION
    ========================================================== */
 
 function startMission() {
@@ -1046,12 +1092,13 @@ function startMission() {
   state.started = true;
   state.startTime = Date.now();
 
-  const input = $("typingInput");
+  /*
+    Do not focus the hidden textarea.
+    Focus the non-editable target text instead.
+  */
 
-  if (input) {
-    input.disabled = false;
-    input.focus();
-  }
+  prepareKeyboardInputTarget();
+  focusTypingTarget();
 
   setText("inputStatus", "ACTIVE");
   setText("missionHint", "MISSION ACTIVE // Type the target exactly.");
@@ -1071,7 +1118,7 @@ function startMission() {
 
 
 /* ==========================================================
-   19. TIMER HELPERS
+   20. TIMER HELPERS
    ========================================================== */
 
 function stopTimer() {
@@ -1090,7 +1137,7 @@ function elapsedSeconds() {
 }
 
 function getTyped() {
-  return $("typingInput")?.value || "";
+  return state.typed;
 }
 
 function compareChars(a, b) {
@@ -1144,7 +1191,7 @@ function getScore(wpm, accuracy, won) {
 
 
 /* ==========================================================
-   20. TIMER UPDATE
+   21. TIMER UPDATE
    ========================================================== */
 
 function updateTimer() {
@@ -1169,7 +1216,7 @@ function updateTimer() {
 
 
 /* ==========================================================
-   21. LIVE STATISTICS
+   22. LIVE STATISTICS
    ========================================================== */
 
 function updateLiveStats() {
@@ -1196,140 +1243,155 @@ function updateLiveStats() {
 
 
 /* ==========================================================
-   22. TYPING INPUT
+   23. KEYBOARD-ONLY TYPING ENGINE
    ========================================================== */
 
-on("typingInput", "keydown", event => {
+/*
+  Only the focused targetText area receives game keystrokes.
+
+  No input event is used.
+  No textarea value is changed.
+  No browser text insertion is allowed.
+
+  Wrong keys:
+  - Prevent default
+  - Increase mistakes
+  - Keep current position unchanged
+
+  Correct keys:
+  - Add character to state.typed
+  - Move to next character
+  - Mark previously corrected error red
+*/
+
+function handleGameKeydown(event) {
   if (!state.started || state.finished) return;
+
+  const target = $("targetText");
+
+  if (!target || document.activeElement !== target) return;
 
   if (
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
     event.isComposing
-  ) return;
-
-  if (
-    event.key === "Backspace" ||
-    event.key.startsWith("Arrow") ||
-    event.key === "Tab"
-  ) return;
-
-  if (event.key.length !== 1) return;
-
-  const input = $("typingInput");
-  const position = input.selectionStart ?? input.value.length;
-
-  if (position !== input.value.length) return;
-
-  const expectedChar = state.target[position];
-
-  if (expectedChar === undefined) {
-    event.preventDefault();
+  ) {
     return;
   }
 
-  if (!compareChars(event.key, expectedChar)) {
+  /*
+    Prevent browser behavior for Backspace.
+    Backspace is handled by the game itself.
+  */
+
+  if (event.key === "Backspace") {
     event.preventDefault();
 
-    state.totalKeys++;
-    state.mistakes++;
+    if (state.typed.length === 0) return;
 
-    state.pendingErrorPositions.add(position);
+    state.typed = state.typed.slice(0, -1);
+    state.lastTyped = state.typed;
 
-    updateLiveStats();
-    renderTarget(getTyped());
+    const newLength = state.typed.length;
 
-    return;
-  }
-
-  pressSceneKey();
-});
-
-on("typingInput", "paste", event => {
-  if (state.started && !state.finished) {
-    event.preventDefault();
-  }
-});
-
-
-/* ==========================================================
-   23. INPUT VALIDATION
-   ========================================================== */
-
-on("typingInput", "input", () => {
-  if (!state.started || state.finished) return;
-
-  const input = $("typingInput");
-  const typed = getTyped();
-  const previous = state.lastTyped;
-
-  if (typed.length < previous.length) {
     for (const position of state.errorPositions) {
-      if (position >= typed.length) {
+      if (position >= newLength) {
         state.errorPositions.delete(position);
       }
     }
 
     for (const position of state.pendingErrorPositions) {
-      if (position >= typed.length) {
+      if (position >= newLength) {
         state.pendingErrorPositions.delete(position);
       }
     }
 
-    state.lastTyped = typed;
-
-    renderTarget(typed);
+    renderTarget(state.typed);
     updateLiveStats();
 
     return;
   }
 
-  if (typed.length > previous.length) {
-    let validTyped = previous;
+  /*
+    Ignore non-printable keys.
+    Tab is prevented to keep focus inside the game while
+    a mission is active.
+  */
 
-    for (let i = previous.length; i < typed.length; i++) {
-      const enteredChar = typed[i];
-      const expectedChar = state.target[i];
-
-      if (
-        expectedChar === undefined ||
-        !compareChars(enteredChar, expectedChar)
-      ) {
-        state.totalKeys++;
-        state.mistakes++;
-
-        state.pendingErrorPositions.add(i);
-
-        input.value = validTyped;
-        state.lastTyped = validTyped;
-
-        renderTarget(validTyped);
-        updateLiveStats();
-
-        return;
-      }
-
-      state.totalKeys++;
-
-      if (state.pendingErrorPositions.has(i)) {
-        state.errorPositions.add(i);
-        state.pendingErrorPositions.delete(i);
-      }
-
-      validTyped += enteredChar;
-    }
+  if (event.key === "Tab") {
+    event.preventDefault();
+    return;
   }
 
-  state.lastTyped = typed;
+  if (event.key.length !== 1) return;
 
-  renderTarget(typed);
+  /*
+    Prevent the browser from inserting the typed character
+    into any element.
+  */
+
+  event.preventDefault();
+
+  const position = state.typed.length;
+  const expectedChar = state.target[position];
+  const enteredChar = event.key;
+
+  if (expectedChar === undefined) return;
+
+  state.totalKeys++;
+
+  /*
+    Incorrect key:
+    Do not move the typing position.
+  */
+
+  if (!compareChars(enteredChar, expectedChar)) {
+    state.mistakes++;
+
+    state.pendingErrorPositions.add(position);
+
+    updateLiveStats();
+    renderTarget(state.typed);
+
+    return;
+  }
+
+  /*
+    Correct key:
+    Add the character to the game state.
+  */
+
+  if (state.pendingErrorPositions.has(position)) {
+    state.errorPositions.add(position);
+    state.pendingErrorPositions.delete(position);
+  }
+
+  state.typed += enteredChar;
+  state.lastTyped = state.typed;
+
+  /*
+    Update the image guide for the next character.
+  */
+
+  renderTarget(state.typed);
   updateLiveStats();
 
-  if (isTargetComplete(typed)) {
+  if (isTargetComplete(state.typed)) {
     finishMission(true, "MISSION COMPLETE");
   }
-});
+}
+
+/*
+  One document-level listener is used because targetText
+  receives focus and keyboard events bubble to document.
+*/
+
+document.addEventListener(
+  "keydown",
+  handleGameKeydown,
+  true
+);
 
 
 /* ==========================================================
@@ -1358,7 +1420,14 @@ function finishMission(success, message) {
   );
 
   const input = $("typingInput");
-  if (input) input.disabled = true;
+
+  if (input) {
+    input.disabled = true;
+    input.value = "";
+    input.blur();
+  }
+
+  $("targetText")?.blur();
 
   setText("inputStatus", "LOCKED");
 
@@ -2357,10 +2426,9 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  /* Prepare the existing image-based keyboard guide.
-     No generated keyboard or animated hands. */
-
   prepareImageGuide();
+
+  prepareKeyboardInputTarget();
 
   prepareMission();
 
@@ -2392,4 +2460,3 @@ if (document.readyState === "loading") {
 /* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
-
