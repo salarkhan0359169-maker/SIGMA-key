@@ -396,8 +396,8 @@ p {
 }
 
 /* ==========================================================
-   TARGET TEXT — IMPORTANT VISIBILITY FIX
-   JavaScript creates individual span elements inside this box.
+   TARGET TEXT — VISIBILITY
+   JavaScript creates individual spans inside #targetText.
    ========================================================== */
 
 #targetText,
@@ -432,7 +432,7 @@ p {
   border-left: 2px solid rgba(55, 255, 145, .45);
 }
 
-/* Make every generated character visible */
+/* Generated characters */
 
 #targetText span,
 .target-text span {
@@ -445,7 +445,7 @@ p {
   line-height: inherit;
 }
 
-/* Correctly typed characters */
+/* Correct characters */
 
 #targetText span.typed-correct,
 .target-text span.typed-correct {
@@ -477,7 +477,7 @@ p {
 
 /* ==========================================================
    HIDE GREEN TYPING INPUT BOX
-   Keep textarea in DOM for JavaScript functionality.
+   Keep textarea available for JavaScript.
    ========================================================== */
 
 #typingInput {
