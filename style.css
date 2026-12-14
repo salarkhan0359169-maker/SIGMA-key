@@ -8,7 +8,7 @@
    + Compact Keyboard Scene
    + Smaller Glass Key Marker
    + Soft Cyan Glow
-   + TARGET TEXT VISIBLE
+   + TARGET TEXT VISIBILITY FIX
    + GREEN TYPING BOX HIDDEN
    ========================================================== */
 
@@ -381,6 +381,7 @@ p {
 }
 
 .terminal-content {
+  position: relative;
   padding: clamp(17px, 3vw, 30px);
 }
 
@@ -395,26 +396,83 @@ p {
 }
 
 /* ==========================================================
-   TARGET TEXT — VISIBLE TYPING TASK
+   TARGET TEXT — IMPORTANT VISIBILITY FIX
+   JavaScript creates individual span elements inside this box.
    ========================================================== */
 
 #targetText,
 .target-text {
   display: block !important;
   visibility: visible !important;
-  position: relative;
+  position: relative !important;
+  z-index: 2;
   width: 100%;
-  min-height: 45px;
+  min-height: 55px;
+  height: auto;
   margin: 14px 0;
-  padding: 12px 14px;
-  color: var(--text);
+  padding: 14px 16px;
+
+  color: #d6f5e2 !important;
+  background: rgba(4, 20, 12, .55);
+
   font-family: var(--font);
   font-size: clamp(15px, 2vw, 19px);
-  line-height: 1.8;
+  font-weight: 600;
+  line-height: 1.9;
   letter-spacing: 1px;
-  overflow-wrap: anywhere;
+
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+
   opacity: 1 !important;
+  text-indent: 0;
+  text-shadow: 0 0 5px rgba(55, 255, 145, .18);
+
+  border-left: 2px solid rgba(55, 255, 145, .45);
+}
+
+/* Make every generated character visible */
+
+#targetText span,
+.target-text span {
+  display: inline !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #d6f5e2;
+  font-family: var(--font);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Correctly typed characters */
+
+#targetText span.typed-correct,
+.target-text span.typed-correct {
+  color: #37ff91 !important;
+  opacity: 1 !important;
+}
+
+/* Incorrect characters */
+
+#targetText span.typed-wrong,
+.target-text span.typed-wrong {
+  color: #ff3e55 !important;
+  background: rgba(255, 62, 85, .12);
+  border-radius: 2px;
+  opacity: 1 !important;
+}
+
+/* Current character */
+
+#targetText span.next-char,
+.target-text span.next-char {
+  color: #8deaff !important;
+  background: rgba(141, 234, 255, .13);
+  outline: 1px solid rgba(141, 234, 255, .45);
+  border-radius: 2px;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(141, 234, 255, .65);
 }
 
 /* ==========================================================
@@ -1382,6 +1440,13 @@ footer span:first-child {
   .keyboard-guide {
     padding: 10px 8px;
     margin-top: 16px;
+  }
+
+  #targetText,
+  .target-text {
+    padding: 11px 10px;
+    font-size: 15px;
+    line-height: 1.8;
   }
 }
 
