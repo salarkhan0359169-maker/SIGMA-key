@@ -168,6 +168,30 @@
       border-color: #00ff9c !important;
     }
 
+    /* NEW CHARACTER OPTIONS */
+    .character-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .character-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .character-option input {
+      accent-color: #00ff9c;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+
     @media (max-width: 600px) {
       .menubar {
         width: 100%;
@@ -456,6 +480,7 @@
           <input id="customTime" type="number" min="10" max="3600" value="90" spellcheck="false" autocomplete="off">
         </div>
 
+        <!-- MAIN MISSION MODE: EXISTING FOUR MODES PRESERVED -->
         <div class="setting-row">
           <div>
             <h3>MISSION MODE</h3>
@@ -467,6 +492,48 @@
             <option value="symbols">SYMBOLS</option>
             <option value="mixed">MIXED / HACKER</option>
           </select>
+        </div>
+
+        <!-- ENGLISH WORD SUB-SETTING -->
+        <div class="setting-row hidden" id="englishAlphabetRow">
+          <div>
+            <h3>ENGLISH ALPHABET</h3>
+            <p>Choose lowercase or first-letter uppercase words.</p>
+          </div>
+          <select id="englishAlphabetSetting">
+            <option value="small">SMALL ALPHABET</option>
+            <option value="mix">MIX ALPHABET</option>
+          </select>
+        </div>
+
+        <!-- MIXED / HACKER CHARACTER OPTIONS -->
+        <div class="setting-row hidden" id="mixedCharacterOptionsRow">
+          <div>
+            <h3>HACKER CHARACTERS</h3>
+            <p>Choose which character types appear in the typing task.</p>
+          </div>
+
+          <div class="character-options" id="mixedCharacterOptions">
+            <label class="character-option">
+              <input type="checkbox" id="mixedSmallAlphabet" value="small" checked>
+              <span>SMALL ALPHABET</span>
+            </label>
+
+            <label class="character-option">
+              <input type="checkbox" id="mixedBigAlphabet" value="big" checked>
+              <span>BIG ALPHABET</span>
+            </label>
+
+            <label class="character-option">
+              <input type="checkbox" id="mixedNumbers" value="numbers" checked>
+              <span>NUMBER</span>
+            </label>
+
+            <label class="character-option">
+              <input type="checkbox" id="mixedSymbols" value="symbols" checked>
+              <span>SYMBOL</span>
+            </label>
+          </div>
         </div>
 
         <div class="setting-row">
