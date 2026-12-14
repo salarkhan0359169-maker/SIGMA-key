@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- TERMINAL STATS FIX: index.html only -->
   <style>
+    /* TERMINAL STATS FIX */
     .terminal-top {
       display: flex;
       align-items: center;
@@ -66,17 +66,119 @@
         grid-template-columns: repeat(9, minmax(68px, 1fr));
       }
     }
-    /* TOP BEST SPEED & BEST SCORE — GREEN */
-.top-stats small {
-  color: #00ff9c !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-}
 
-.top-stats strong,
-.top-stats strong i {
-  color: #00ff9c !important;
-}
+    /* TOP BEST SPEED & BEST SCORE — GREEN */
+    .top-stats small {
+      color: #00ff9c !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+    }
+
+    .top-stats strong,
+    .top-stats strong i {
+      color: #00ff9c !important;
+    }
+
+    /* GREEN DROPDOWN NAVIGATION MENU */
+    .menubar {
+      display: flex !important;
+      justify-content: flex-start;
+      align-items: flex-start;
+      position: relative;
+      flex-wrap: wrap;
+      overflow: visible !important;
+    }
+
+    .menu-dropdown {
+      position: relative;
+      z-index: 1000;
+    }
+
+    .menu-dropdown summary {
+      list-style: none;
+      cursor: pointer;
+      color: #00ff9c;
+      border: 1px solid #00ff9c;
+      background: rgba(0, 255, 156, 0.08);
+      padding: 11px 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 13px;
+      user-select: none;
+      transition: 0.2s ease;
+    }
+
+    .menu-dropdown summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .menu-dropdown summary::after {
+      content: " ▼";
+      font-size: 10px;
+    }
+
+    .menu-dropdown[open] summary::after {
+      content: " ▲";
+    }
+
+    .menu-dropdown summary:hover {
+      background: rgba(0, 255, 156, 0.18);
+      box-shadow: 0 0 12px rgba(0, 255, 156, 0.25);
+    }
+
+    .menu-links {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px;
+      background: #030907;
+      border: 1px solid #00ff9c;
+      box-shadow: 0 8px 25px rgba(0, 255, 156, 0.15);
+      z-index: 1001;
+    }
+
+    .menu-links .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: #00ff9c !important;
+      border: 1px solid rgba(0, 255, 156, 0.25) !important;
+      background: rgba(0, 255, 156, 0.05) !important;
+      padding: 12px 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .menu-links .nav-btn:hover,
+    .menu-links .nav-btn.active {
+      color: #030907 !important;
+      background: #00ff9c !important;
+      border-color: #00ff9c !important;
+    }
+
+    @media (max-width: 600px) {
+      .menubar {
+        width: 100%;
+      }
+
+      .menu-dropdown {
+        width: 100%;
+      }
+
+      .menu-dropdown summary {
+        width: fit-content;
+      }
+
+      .menu-links {
+        width: 100%;
+        box-sizing: border-box;
+      }
+    }
   </style>
 </head>
 
@@ -107,12 +209,19 @@
     <button class="btn btn-outline signin-btn" id="signInBtn">SIGN IN</button>
   </header>
 
+  <!-- MAIN NAVIGATION DROPDOWN -->
   <nav class="menubar" aria-label="Main navigation">
-    <button class="nav-btn active" data-page="arena">01 / ARENA</button>
-    <button class="nav-btn" data-page="settings">02 / SETTINGS</button>
-    <button class="nav-btn" data-page="results">03 / RESULTS</button>
-    <button class="nav-btn" data-page="records">04 / ALL RECORDS</button>
-    <button class="nav-btn" data-page="online">05 / ONLINE</button>
+    <details class="menu-dropdown">
+      <summary>MENU</summary>
+
+      <div class="menu-links">
+        <button class="nav-btn active" data-page="arena">01 / ARENA</button>
+        <button class="nav-btn" data-page="settings">02 / SETTINGS</button>
+        <button class="nav-btn" data-page="results">03 / RESULTS</button>
+        <button class="nav-btn" data-page="records">04 / ALL RECORDS</button>
+        <button class="nav-btn" data-page="online">05 / ONLINE</button>
+      </div>
+    </details>
   </nav>
 
   <main class="container">
@@ -136,9 +245,7 @@
         <div class="terminal-top">
           <div class="window-dots"><i></i><i></i><i></i></div>
 
-          <!-- CURRENT AND LAST MISSION STATS -->
           <div class="metrics terminal-metrics">
-
             <div class="metric">
               <small>TIME</small>
               <strong id="timeLeft">60<span>s</span></strong>
@@ -183,7 +290,6 @@
               <small>LAST SCORE</small>
               <strong id="lastScore">—</strong>
             </div>
-
           </div>
 
           <span class="terminal-live">LIVE</span>
@@ -194,7 +300,6 @@
             Type any character to begin.
           </p>
 
-          <!-- NON-EDITABLE TYPING TARGET -->
           <div
             id="targetText"
             class="target-text"
@@ -286,7 +391,6 @@
           </div>
         </div>
       </section>
-
     </section>
 
     <!-- SETTINGS -->
