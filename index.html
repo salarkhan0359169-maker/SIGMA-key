@@ -83,7 +83,7 @@
         </div>
       </div>
 
-      <!-- SEPARATE TYPING TERMINAL -->
+      <!-- TYPING TERMINAL -->
       <div class="terminal panel" id="terminal">
         <div class="terminal-top">
           <div class="window-dots"><i></i><i></i><i></i></div>
@@ -100,35 +100,24 @@
             Press START MISSION to begin.
           </p>
 
-          <!-- TYPING TEXT ONLY -->
+          <!--
+            NON-EDITABLE TYPING TARGET
+            No input, textarea, or contenteditable element.
+          -->
           <div
             id="targetText"
             class="target-text"
-            aria-label="Text to type"
+            tabindex="0"
+            aria-label="SIGMA KEY typing target. Press Start Mission and type the displayed text."
             aria-live="polite"
-          ></div>
-
-          <label class="sr-only" for="typingInput">Type the target text here</label>
-
-          <!-- HIDDEN INPUT PRESERVED FOR SCRIPT.JS -->
-          <textarea
-            id="typingInput"
-            class="sr-only"
-            rows="1"
             spellcheck="false"
-            autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
+            autocomplete="off"
             writingsuggestions="false"
-            aria-autocomplete="none"
-            inputmode="none"
             data-gramm="false"
             data-lt-active="false"
-            data-enable-grammarly="false"
-            aria-label="Typing input"
-            placeholder=""
-            disabled
-          ></textarea>
+          ></div>
 
           <div class="terminal-footer">
             <span>INPUT: <b id="inputStatus">LOCKED</b></span>
@@ -137,7 +126,7 @@
           </div>
         </div>
 
-        <!-- RESULT OVERLAY PRESERVED -->
+        <!-- RESULT OVERLAY -->
         <div class="result-overlay hidden" id="resultOverlay" aria-live="polite">
           <div class="result-word" id="resultWord">SUCCESS</div>
           <p id="resultMessage">MISSION COMPLETE</p>
@@ -152,13 +141,12 @@
         </div>
       </div>
 
-      <!-- SEPARATE KEYBOARD PANEL -->
+      <!-- KEYBOARD IMAGE GUIDE -->
       <section
         class="keyboard-guide image-mode"
         id="keyboardGuide"
         aria-label="Keyboard finger guide"
       >
-
         <div class="keyboard-guide-header">
           <div>
             <p class="eyebrow">// TOUCH TYPING SYSTEM</p>
@@ -185,7 +173,6 @@
           </div>
 
           <div class="keyboard-reference-stage" id="keyboardReferenceStage">
-
             <img
               src="./keyboard-reference.webp"
               alt="SIGMA KEY QWERTY keyboard finger placement reference"
@@ -205,7 +192,6 @@
               id="referenceFingerMarker"
               aria-hidden="true"
             ></div>
-
           </div>
         </div>
       </section>
@@ -234,7 +220,10 @@
 
       <div class="panel settings-panel">
         <div class="setting-row">
-          <div><h3>WORD COUNT</h3><p>Choose how many words to type.</p></div>
+          <div>
+            <h3>WORD COUNT</h3>
+            <p>Choose how many words to type.</p>
+          </div>
           <select id="wordCountSetting">
             <option value="20">20 WORDS</option>
             <option value="50" selected>50 WORDS</option>
@@ -246,12 +235,18 @@
         </div>
 
         <div class="setting-row hidden" id="customWordsRow">
-          <div><h3>CUSTOM WORDS</h3><p>Enter a number between 1 and 5000.</p></div>
+          <div>
+            <h3>CUSTOM WORDS</h3>
+            <p>Enter a number between 1 and 5000.</p>
+          </div>
           <input id="customWords" type="number" min="1" max="5000" value="30" spellcheck="false" autocomplete="off">
         </div>
 
         <div class="setting-row">
-          <div><h3>TIME LIMIT</h3><p>How long should the mission last?</p></div>
+          <div>
+            <h3>TIME LIMIT</h3>
+            <p>How long should the mission last?</p>
+          </div>
           <select id="timeSetting">
             <option value="30">30 SECONDS</option>
             <option value="60" selected>60 SECONDS</option>
@@ -262,12 +257,18 @@
         </div>
 
         <div class="setting-row hidden" id="customTimeRow">
-          <div><h3>CUSTOM TIME</h3><p>Enter 10 to 3600 seconds.</p></div>
+          <div>
+            <h3>CUSTOM TIME</h3>
+            <p>Enter 10 to 3600 seconds.</p>
+          </div>
           <input id="customTime" type="number" min="10" max="3600" value="90" spellcheck="false" autocomplete="off">
         </div>
 
         <div class="setting-row">
-          <div><h3>MISSION MODE</h3><p>Choose the kind of text to type.</p></div>
+          <div>
+            <h3>MISSION MODE</h3>
+            <p>Choose the kind of text to type.</p>
+          </div>
           <select id="modeSetting">
             <option value="words">ENGLISH WORDS</option>
             <option value="numbers">NUMBERS</option>
@@ -277,7 +278,10 @@
         </div>
 
         <div class="setting-row">
-          <div><h3>LETTER MATCHING</h3><p>Strict mode treats uppercase and lowercase as different.</p></div>
+          <div>
+            <h3>LETTER MATCHING</h3>
+            <p>Strict mode treats uppercase and lowercase as different.</p>
+          </div>
           <select id="caseSetting">
             <option value="strict">STRICT MATCH</option>
             <option value="ignore">IGNORE CASE</option>
@@ -309,8 +313,13 @@
           <table>
             <thead>
               <tr>
-                <th>DATE</th><th>RESULT</th><th>WORDS</th><th>WPM</th>
-                <th>ACCURACY</th><th>MISTAKES</th><th>SCORE</th>
+                <th>DATE</th>
+                <th>RESULT</th>
+                <th>WORDS</th>
+                <th>WPM</th>
+                <th>ACCURACY</th>
+                <th>MISTAKES</th>
+                <th>SCORE</th>
               </tr>
             </thead>
             <tbody id="historyBody">
@@ -333,9 +342,18 @@
       </div>
 
       <div class="metrics leaderboard-metrics">
-        <div class="metric"><small>RANKED USERS</small><strong id="recordCount">0</strong></div>
-        <div class="metric"><small>YOUR BEST WPM</small><strong id="recordBestWpm">0 <span>WPM</span></strong></div>
-        <div class="metric"><small>YOUR BEST SCORE</small><strong id="recordBestScore">0</strong></div>
+        <div class="metric">
+          <small>RANKED USERS</small>
+          <strong id="recordCount">0</strong>
+        </div>
+        <div class="metric">
+          <small>YOUR BEST WPM</small>
+          <strong id="recordBestWpm">0 <span>WPM</span></strong>
+        </div>
+        <div class="metric">
+          <small>YOUR BEST SCORE</small>
+          <strong id="recordBestScore">0</strong>
+        </div>
       </div>
 
       <div class="panel table-panel">
@@ -347,7 +365,13 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>RANK</th><th>PLAYER</th><th>SPEED (WPM)</th><th>SCORE</th><th>ACCURACY</th></tr>
+              <tr>
+                <th>RANK</th>
+                <th>PLAYER</th>
+                <th>SPEED (WPM)</th>
+                <th>SCORE</th>
+                <th>ACCURACY</th>
+              </tr>
             </thead>
             <tbody id="recordsBody">
               <tr><td colspan="5" class="muted">Connect Supabase to load the shared leaderboard.</td></tr>
