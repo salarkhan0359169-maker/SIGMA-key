@@ -10,6 +10,7 @@
    + Soft Cyan Glow
    + TARGET TEXT VISIBILITY FIX
    + GREEN TYPING BOX HIDDEN
+   + COMPACT TERMINAL STATS
    ========================================================== */
 
 :root {
@@ -345,11 +346,11 @@ p {
 }
 
 .terminal-top {
-  min-height: 42px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 15px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-size: 10px;
@@ -357,6 +358,7 @@ p {
 
 .window-dots {
   display: flex;
+  flex-shrink: 0;
   gap: 5px;
 }
 
@@ -376,9 +378,61 @@ p {
 }
 
 .terminal-live {
+  flex-shrink: 0;
   margin-left: auto;
   color: var(--green);
 }
+
+/* ==========================================================
+   COMPACT TERMINAL STATS
+   Stats moved inside terminal header.
+   Original JavaScript IDs are preserved.
+   ========================================================== */
+
+.terminal-top .terminal-metrics {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.terminal-top .terminal-metrics .metric {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  background: rgba(4, 20, 12, .88);
+  border: 1px solid rgba(55, 255, 145, .25);
+}
+
+.terminal-top .terminal-metrics .metric small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+
+.terminal-top .terminal-metrics .metric strong {
+  color: var(--green);
+  font-size: clamp(13px, 1.4vw, 17px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.terminal-top .terminal-metrics .metric strong span {
+  font-size: 9px;
+}
+
+/* ==========================================================
+   TERMINAL CONTENT
+   ========================================================== */
 
 .terminal-content {
   position: relative;
@@ -1506,6 +1560,57 @@ footer span:first-child {
   .keyboard-reference-stage {
     width: 100%;
     max-width: none;
+  }
+}
+
+/* ==========================================================
+   TERMINAL STATS — MOBILE LAYOUT
+   Keep all four stats boxes in one compact row.
+   ========================================================== */
+
+@media (max-width: 720px) {
+  .terminal-top {
+    min-height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .terminal-top .window-dots {
+    order: 1;
+  }
+
+  .terminal-top .terminal-live {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .terminal-top .terminal-metrics {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .terminal-top .terminal-metrics .metric {
+    padding: 7px 4px;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+  }
+
+  .terminal-top .terminal-metrics .metric small {
+    font-size: clamp(6px, 1.6vw, 8px);
+    letter-spacing: .2px;
+  }
+
+  .terminal-top .terminal-metrics .metric strong {
+    font-size: clamp(10px, 2.8vw, 14px);
+  }
+
+  .terminal-top .terminal-metrics .metric strong span {
+    font-size: clamp(6px, 1.8vw, 9px);
   }
 }
 
