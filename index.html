@@ -69,7 +69,7 @@
         <div class="terminal-top">
           <div class="window-dots"><i></i><i></i><i></i></div>
 
-          <!-- MOVED STATS: ORIGINAL IDS PRESERVED -->
+          <!-- CURRENT AND LAST MISSION STATS -->
           <div class="metrics terminal-metrics">
             <div class="metric">
               <small>TIME LEFT</small>
@@ -79,16 +79,25 @@
             <div class="metric">
               <small>SPEED</small>
               <strong id="wpm">0 <span>WPM</span></strong>
+              <small class="last-result">LAST <strong id="lastWpm">0 WPM</strong></small>
             </div>
 
             <div class="metric">
               <small>ACCURACY</small>
               <strong id="accuracy">100<span>%</span></strong>
+              <small class="last-result">LAST <strong id="lastAccuracy">0%</strong></small>
             </div>
 
             <div class="metric">
               <small>MISTAKES</small>
               <strong id="mistakes">0 <span>ERRORS</span></strong>
+              <small class="last-result">LAST <strong id="lastMistakes">0</strong></small>
+            </div>
+
+            <div class="metric">
+              <small>SCORE</small>
+              <strong id="score">0</strong>
+              <small class="last-result">LAST <strong id="lastScore">0</strong></small>
             </div>
           </div>
 
@@ -96,10 +105,6 @@
         </div>
 
         <div class="terminal-content">
-          <p class="command-line">
-            <span class="green">root@SIGMA</span>:~$ initialize_typing_mission
-          </p>
-
           <p class="terminal-hint" id="missionHint">
             Type any character to begin.
           </p>
