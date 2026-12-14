@@ -1,4 +1,3 @@
-
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
@@ -1736,7 +1735,6 @@ async function initAuth() {
 
       if (profileError) throw profileError;
 
-      // Do not update an account that has since changed.
       if (state.user?.id !== user.id) return;
 
       if (profile?.display_name) {
@@ -1769,7 +1767,6 @@ async function initAuth() {
   }
 
   /*
-    IMPORTANT:
     Keep this callback synchronous.
     Supabase auth callbacks should not directly await
     database requests or other Supabase auth operations.
@@ -1781,7 +1778,6 @@ async function initAuth() {
     if (user) {
       applyUserSession(user);
 
-      // Defer database work until after the auth callback.
       if (
         event === "SIGNED_IN" ||
         event === "USER_UPDATED" ||
@@ -1802,12 +1798,6 @@ async function initAuth() {
       return;
     }
 
-    /*
-      Do not clear the user for an empty INITIAL_SESSION.
-      It can arrive while the OAuth session is being restored.
-      Only a real SIGNED_OUT event clears the account.
-    */
-
     if (event === "SIGNED_OUT") {
       clearUserSession();
       profileSyncUserId = null;
@@ -1819,10 +1809,6 @@ async function initAuth() {
   });
 
   try {
-    /*
-      First ask Supabase for an existing persisted session.
-    */
-
     let { data, error } =
       await supabaseClient.auth.getSession();
 
@@ -1831,9 +1817,9 @@ async function initAuth() {
     let session = data?.session || null;
 
     /*
-      Fallback:
-      If OAuth returned tokens in the URL hash but no session
-      was restored automatically, exchange those tokens.
+      OAuth fallback:
+      If Google returns tokens in the URL hash but no session
+      was restored automatically, attempt to restore the session.
     */
 
     const hashParams = new URLSearchParams(
@@ -1860,7 +1846,7 @@ async function initAuth() {
     }
 
     /*
-      Verify the session again after OAuth processing.
+      Verify session again after OAuth processing.
     */
 
     const verifiedResult =
@@ -1892,11 +1878,6 @@ async function initAuth() {
 
     } else {
       clearUserSession();
-
-      /*
-        Keep the URL intact if tokens were received but session
-        restoration failed. This makes the failure diagnosable.
-      */
 
       if (hasOAuthTokens) {
         console.error(
