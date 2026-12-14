@@ -1067,14 +1067,6 @@ function renderTarget(typedText) {
    19. START MISSION — AUTOMATIC
    ========================================================== */
 
-/*
-  Mission target is already prepared before typing.
-
-  This function does NOT generate a new target.
-  It only starts the timer when the first valid character
-  is entered, so the first character is not lost.
-*/
-
 function startMission() {
   if (state.started || state.finished) return;
 
@@ -1244,11 +1236,6 @@ function isArenaActive() {
 }
 
 function handleGameKeydown(event) {
-  /*
-    Do not interfere with browser or operating-system
-    shortcuts such as Ctrl, Alt, Meta or IME composition.
-  */
-
   if (
     event.ctrlKey ||
     event.metaKey ||
@@ -1257,14 +1244,6 @@ function handleGameKeydown(event) {
   ) {
     return;
   }
-
-  /*
-    ESCAPE RESTART
-
-    Escape restarts the current mission and prepares a
-    fresh target. The timer remains stopped until the
-    user types the first character of the new mission.
-  */
 
   if (event.key === "Escape") {
     if (!isArenaActive()) return;
@@ -1285,22 +1264,11 @@ function handleGameKeydown(event) {
 
   if (state.finished) return;
 
-  /*
-    Do not capture typing intended for settings, forms,
-    navigation buttons or other interactive controls.
-  */
-
   if (isInteractiveElement(event.target)) return;
 
   const target = $("targetText");
 
   if (!target) return;
-
-  /*
-    First printable character automatically starts
-    the mission. The same character is then processed
-    normally below, so it is not lost.
-  */
 
   if (!state.started) {
     if (event.key.length !== 1 && event.key !== "Backspace") {
@@ -1314,17 +1282,8 @@ function handleGameKeydown(event) {
     startMission();
 
   } else {
-    /*
-      During an active mission, keyboard input is
-      accepted only while the typing target has focus.
-    */
-
     if (document.activeElement !== target) return;
   }
-
-  /*
-    Backspace correction.
-  */
 
   if (event.key === "Backspace") {
     event.preventDefault();
@@ -1354,24 +1313,12 @@ function handleGameKeydown(event) {
     return;
   }
 
-  /*
-    Keep Tab inside the typing experience.
-  */
-
   if (event.key === "Tab") {
     event.preventDefault();
     return;
   }
 
-  /*
-    Ignore non-printable keys.
-  */
-
   if (event.key.length !== 1) return;
-
-  /*
-    Prevent browser text insertion.
-  */
 
   event.preventDefault();
 
@@ -1383,11 +1330,6 @@ function handleGameKeydown(event) {
 
   state.totalKeys++;
 
-  /*
-    Incorrect key:
-    Do not move the typing position.
-  */
-
   if (!compareChars(enteredChar, expectedChar)) {
     state.mistakes++;
 
@@ -1398,11 +1340,6 @@ function handleGameKeydown(event) {
 
     return;
   }
-
-  /*
-    Correct key:
-    Add the character to the game state.
-  */
 
   if (state.pendingErrorPositions.has(position)) {
     state.errorPositions.add(position);
@@ -1517,13 +1454,6 @@ function finishMission(success, message) {
    25. RESULT RETRY
    ========================================================== */
 
-/*
-  The result overlay retry button, if present, prepares
-  a fresh mission but does not start its timer.
-
-  The next first typed character starts the new mission.
-*/
-
 on("overlayRetry", "click", () => {
   prepareMission();
   focusTypingTarget();
@@ -1569,7 +1499,7 @@ function updateTopStats() {
   setText("bestScore", String(bestLocal("score")));
 
   setHTML("recordBestWpm", `${bestLocal("wpm")} <span>WPM</span>`);
-  setText("recordBestScore", String(bestLocal("score)"));
+  setText("recordBestScore", String(bestLocal("score")));
 }
 
 
