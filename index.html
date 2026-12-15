@@ -216,11 +216,16 @@
        New section only — existing pages remain unchanged
     ===================================================== */
 
-    .help-page {
-      display: flex;
-      flex-direction: column;
-      gap: 25px;
-    }
+   /* HELP PAGE — SHOW ONLY WHEN HELP IS ACTIVE */
+.page.help-page {
+  display: none;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.page.help-page.active {
+  display: flex;
+}
 
     .help-intro {
       padding: 25px;
