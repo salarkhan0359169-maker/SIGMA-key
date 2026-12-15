@@ -7,7 +7,7 @@
    + Expanded Keyboard Reference
    + Compact Keyboard Scene
    + Smaller Glass Key Marker
-   + Soft Cyan Glow
+   + Dark Green Key Marker Border
    + TARGET TEXT VISIBILITY FIX
    + GREEN TYPING BOX HIDDEN
    + COMPACT TERMINAL STATS
@@ -385,8 +385,6 @@ p {
 
 /* ==========================================================
    COMPACT TERMINAL STATS
-   Stats moved inside terminal header.
-   Original JavaScript IDs are preserved.
    ========================================================== */
 
 .terminal-top .terminal-metrics {
@@ -451,7 +449,6 @@ p {
 
 /* ==========================================================
    TARGET TEXT — VISIBILITY
-   JavaScript creates individual spans inside #targetText.
    ========================================================== */
 
 #targetText,
@@ -465,28 +462,21 @@ p {
   height: auto;
   margin: 14px 0;
   padding: 14px 16px;
-
   color: #d6f5e2 !important;
   background: rgba(4, 20, 12, .55);
-
   font-family: var(--font);
   font-size: clamp(15px, 2vw, 19px);
   font-weight: 600;
   line-height: 1.9;
   letter-spacing: 1px;
-
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: normal;
-
   opacity: 1 !important;
   text-indent: 0;
   text-shadow: 0 0 5px rgba(55, 255, 145, .18);
-
   border-left: 2px solid rgba(55, 255, 145, .45);
 }
-
-/* Generated characters */
 
 #targetText span,
 .target-text span {
@@ -499,15 +489,11 @@ p {
   line-height: inherit;
 }
 
-/* Correct characters */
-
 #targetText span.typed-correct,
 .target-text span.typed-correct {
   color: #37ff91 !important;
   opacity: 1 !important;
 }
-
-/* Incorrect characters */
 
 #targetText span.typed-wrong,
 .target-text span.typed-wrong {
@@ -516,8 +502,6 @@ p {
   border-radius: 2px;
   opacity: 1 !important;
 }
-
-/* Current character */
 
 #targetText span.next-char,
 .target-text span.next-char {
@@ -531,7 +515,6 @@ p {
 
 /* ==========================================================
    HIDE GREEN TYPING INPUT BOX
-   Keep textarea available for JavaScript.
    ========================================================== */
 
 #typingInput {
@@ -1226,7 +1209,8 @@ footer span:first-child {
 }
 
 /* ==========================================================
-   LIVE KEY MARKER — GLASS GLOW
+   LIVE KEY MARKER — DARK GREEN BORDER
+   Only the marker boundary color is changed.
    ========================================================== */
 
 .reference-key-marker,
@@ -1236,7 +1220,7 @@ footer span:first-child {
   width: 3.1%;
   aspect-ratio: 1;
   display: none;
-  border: 1px solid rgba(165, 244, 255, .85);
+  border: 1px solid #006400;
   border-radius: 5px;
   background: rgba(141, 234, 255, .12);
   box-shadow:
@@ -1565,7 +1549,6 @@ footer span:first-child {
 
 /* ==========================================================
    TERMINAL STATS — MOBILE LAYOUT
-   Keep all four stats boxes in one compact row.
    ========================================================== */
 
 @media (max-width: 720px) {
