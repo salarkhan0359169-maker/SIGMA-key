@@ -2154,7 +2154,6 @@ async function publishScore(record) {
   return savedRecord;
 }
 
-
 /* ==========================================================
    38. SHARED TOP 100 RECORDS — ONE RECORD PER USER
    ========================================================== */
@@ -2304,8 +2303,6 @@ async function loadLeaderboard() {
     }
   }
 }
-
-on("refreshRecordsBtn", "click", loadLeaderboard);
 
 
 /* ==========================================================
