@@ -21,7 +21,7 @@
    ========================================================== */
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_a0_W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
 
 
 /* ==========================================================
