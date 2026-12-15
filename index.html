@@ -210,6 +210,173 @@
         box-sizing: border-box;
       }
     }
+
+    /* =====================================================
+       SIGMA KEY HELP PAGE
+       New section only — existing pages remain unchanged
+    ===================================================== */
+
+    .help-page {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .help-intro {
+      padding: 25px;
+      border: 1px solid rgba(0, 255, 156, 0.25);
+      background: rgba(0, 255, 156, 0.035);
+    }
+
+    .help-intro h2 {
+      margin: 0 0 12px;
+      color: #00ff9c;
+      font-size: clamp(20px, 3vw, 28px);
+    }
+
+    .help-intro p,
+    .help-section p,
+    .help-section li {
+      color: #b9c9c2;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .help-section {
+      padding: 24px;
+      border: 1px solid rgba(0, 255, 156, 0.2);
+      background: rgba(3, 9, 7, 0.72);
+      scroll-margin-top: 20px;
+    }
+
+    .help-section h2 {
+      color: #00ff9c;
+      font-size: clamp(18px, 2.5vw, 23px);
+      margin: 0 0 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .help-section h3 {
+      color: #e3fff2;
+      font-size: 16px;
+      margin: 22px 0 8px;
+    }
+
+    .help-section p {
+      margin: 9px 0;
+    }
+
+    .help-section ul,
+    .help-section ol {
+      padding-left: 23px;
+      margin: 12px 0;
+    }
+
+    .help-section li {
+      padding-left: 4px;
+      margin-bottom: 7px;
+    }
+
+    .help-image-frame {
+      width: 100%;
+      margin: 18px 0;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 255, 156, 0.35);
+      background: rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .help-image-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .help-image-caption {
+      margin-top: 10px !important;
+      color: #00ff9c !important;
+      font-size: 12px !important;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .help-finger-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .help-finger-card {
+      padding: 16px;
+      border: 1px solid rgba(0, 255, 156, 0.2);
+      background: rgba(0, 255, 156, 0.035);
+      min-width: 0;
+    }
+
+    .help-finger-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .help-finger-card p {
+      font-size: 13px;
+      margin: 6px 0;
+    }
+
+    .help-finger-color {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .help-green { color: #65ff38; }
+    .help-cyan { color: #35dfff; }
+    .help-yellow { color: #ffe45c; }
+    .help-orange { color: #ff9c24; }
+    .help-pink { color: #ff668e; }
+
+    .help-note {
+      padding: 15px;
+      margin-top: 16px;
+      border-left: 3px solid #00ff9c;
+      background: rgba(0, 255, 156, 0.06);
+      color: #c9ded5;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .help-key-list {
+      color: #00ff9c;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 650px) {
+      .help-section {
+        padding: 17px;
+      }
+
+      .help-intro {
+        padding: 18px;
+      }
+
+      .help-finger-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .help-image-frame {
+        padding: 5px;
+      }
+    }
   </style>
 </head>
 
@@ -251,6 +418,7 @@
         <button class="nav-btn" data-page="results">03 / RESULTS</button>
         <button class="nav-btn" data-page="records">04 / ALL RECORDS</button>
         <button class="nav-btn" data-page="online">05 / ONLINE</button>
+        <button class="nav-btn" data-page="help">06 / HELP</button>
       </div>
     </details>
   </nav>
@@ -281,42 +449,34 @@
               <small>TIME</small>
               <strong id="timeLeft">60<span>s</span></strong>
             </div>
-
             <div class="metric">
               <small>SPEED</small>
               <strong id="wpm">0 <span>WPM</span></strong>
             </div>
-
             <div class="metric">
               <small>LAST SPEED</small>
               <strong id="lastWpm">—</strong>
             </div>
-
             <div class="metric">
               <small>ACCURACY</small>
               <strong id="accuracy">100<span>%</span></strong>
             </div>
-
             <div class="metric">
               <small>LAST ACCURACY</small>
               <strong id="lastAccuracy">—</strong>
             </div>
-
             <div class="metric">
               <small>MISTAKES</small>
               <strong id="mistakes">0 <span>ERRORS</span></strong>
             </div>
-
             <div class="metric">
               <small>LAST MISTAKES</small>
               <strong id="lastMistakes">—</strong>
             </div>
-
             <div class="metric">
               <small>SCORE</small>
               <strong id="score">0</strong>
             </div>
-
             <div class="metric">
               <small>LAST SCORE</small>
               <strong id="lastScore">—</strong>
@@ -408,17 +568,8 @@
               draggable="false"
             >
 
-            <div
-              class="reference-key-marker"
-              id="referenceKeyMarker"
-              aria-hidden="true"
-            ></div>
-
-            <div
-              class="reference-finger-marker"
-              id="referenceFingerMarker"
-              aria-hidden="true"
-            ></div>
+            <div class="reference-key-marker" id="referenceKeyMarker" aria-hidden="true"></div>
+            <div class="reference-finger-marker" id="referenceFingerMarker" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -480,7 +631,6 @@
           <input id="customTime" type="number" min="10" max="3600" value="90" spellcheck="false" autocomplete="off">
         </div>
 
-        <!-- MAIN MISSION MODE: EXISTING FOUR MODES PRESERVED -->
         <div class="setting-row">
           <div>
             <h3>MISSION MODE</h3>
@@ -494,7 +644,6 @@
           </select>
         </div>
 
-        <!-- ENGLISH WORD SUB-SETTING -->
         <div class="setting-row hidden" id="englishAlphabetRow">
           <div>
             <h3>ENGLISH ALPHABET</h3>
@@ -506,7 +655,6 @@
           </select>
         </div>
 
-        <!-- MIXED / HACKER CHARACTER OPTIONS -->
         <div class="setting-row hidden" id="mixedCharacterOptionsRow">
           <div>
             <h3>HACKER CHARACTERS</h3>
@@ -518,17 +666,14 @@
               <input type="checkbox" id="mixedSmallAlphabet" value="small" checked>
               <span>SMALL ALPHABET</span>
             </label>
-
             <label class="character-option">
               <input type="checkbox" id="mixedBigAlphabet" value="big" checked>
               <span>BIG ALPHABET</span>
             </label>
-
             <label class="character-option">
               <input type="checkbox" id="mixedNumbers" value="numbers" checked>
               <span>NUMBER</span>
             </label>
-
             <label class="character-option">
               <input type="checkbox" id="mixedSymbols" value="symbols" checked>
               <span>SYMBOL</span>
@@ -665,6 +810,459 @@
         <button class="btn btn-outline" data-page="records">VIEW ALL RECORDS</button>
       </div>
     </section>
+
+    <!-- ===================================================
+         HELP PAGE
+         Text and the two original keyboard images only.
+         No buttons or interactive controls in this section.
+    ==================================================== -->
+    <section class="page help-page" id="page-help">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">// SIGMA KEY LEARNING CENTER</p>
+          <h1>TOUCH TYPING <span class="green">HELP</span></h1>
+          <p class="muted">Learn correct finger placement, keyboard positions and typing techniques.</p>
+        </div>
+      </div>
+
+      <!-- INTRODUCTION -->
+      <section class="help-intro panel">
+        <h2>WELCOME TO THE TOUCH TYPING GUIDE</h2>
+        <p>
+          Welcome to SIGMA KEY! This guide will teach you how to use your keyboard
+          correctly with all ten fingers. You will learn where to place your hands,
+          which finger is responsible for each group of keys, how to use the home row,
+          and how to improve your typing speed and accuracy.
+        </p>
+        <p>
+          Touch typing means typing without constantly looking down at your keyboard.
+          Instead of searching for every key with your eyes, you train your fingers
+          to remember the position of each key. With regular practice, your fingers
+          begin to move naturally and accurately.
+        </p>
+        <p>
+          The most important rule is simple: use the correct finger for every key.
+          Do not focus on speed at the beginning. First learn the correct technique,
+          then gradually increase your speed while maintaining accuracy.
+        </p>
+      </section>
+
+      <!-- WITH HANDS IMAGE -->
+      <section class="help-section panel">
+        <h2>01 / UNDERSTAND YOUR KEYBOARD AND HAND POSITION</h2>
+        <p>
+          The keyboard image below shows the correct hand position for touch typing.
+          Notice how both hands are placed over the keyboard and how the fingertips
+          are positioned above their assigned keys.
+        </p>
+
+        <div class="help-image-frame">
+          <img
+            src="./keyboard-with-hands.webp"
+            alt="SIGMA KEY color-coded keyboard showing both hands and finger placement"
+            loading="lazy"
+            draggable="false"
+          >
+        </div>
+        <p class="help-image-caption">SIGMA KEY // HAND POSITION AND COLOR-CODED FINGER GUIDE</p>
+
+        <p>
+          SIGMA KEY uses matching colors on the keyboard keys and the fingers in the
+          illustration. These colors help you identify which finger should press
+          which group of keys.
+        </p>
+        <p>
+          Look at the color of a key and find the finger with the matching color.
+          That is the finger you should use to press that key. The color system is a
+          visual learning guide: follow it consistently while practicing.
+        </p>
+        <div class="help-note">
+          IMPORTANT: Do not randomly choose a finger just because a key is close to
+          it. Follow the matching finger and key colors shown in the SIGMA KEY
+          keyboard illustrations.
+        </div>
+      </section>
+
+      <!-- HOME ROW -->
+      <section class="help-section panel">
+        <h2>02 / HOME ROW — YOUR STARTING POSITION</h2>
+        <p>
+          The home row is the middle letter row of the keyboard. It is the main
+          resting position for your fingers. Learning this position is one of the
+          most important steps in touch typing.
+        </p>
+
+        <h3>Left-hand home position</h3>
+        <p>
+          Place your left-hand fingers over these four keys:
+          <span class="help-key-list">A, S, D, F</span>.
+          Each finger should rest naturally above its assigned key.
+        </p>
+
+        <h3>Right-hand home position</h3>
+        <p>
+          Place your right-hand fingers over these four keys:
+          <span class="help-key-list">J, K, L, ;</span>.
+          Keep your fingers relaxed and slightly curved.
+        </p>
+
+        <p>
+          Your thumbs should rest comfortably near the spacebar. Many keyboards
+          have small raised marks on the F and J keys. These marks help you find
+          the correct home-row position without looking down.
+        </p>
+        <p>
+          When a finger moves to another key, bring it back toward its home-row
+          position when appropriate. This helps your hands maintain their location
+          and reduces unnecessary movement.
+        </p>
+      </section>
+
+      <!-- FINGER GUIDE -->
+      <section class="help-section panel">
+        <h2>03 / LEFT-HAND FINGER GUIDE</h2>
+        <p>
+          Your left hand is responsible for the left side of the keyboard. Each
+          finger has its own group of keys. Use the following assignments while
+          practicing the letter keys and number row.
+        </p>
+
+        <div class="help-finger-grid">
+          <div class="help-finger-card">
+            <h3 class="help-green">
+              <span class="help-finger-color" style="background:#65ff38"></span>
+              LEFT PINKY — GREEN
+            </h3>
+            <p><strong>Home position:</strong> A</p>
+            <p><strong>Letter keys:</strong> Q, A, Z</p>
+            <p><strong>Number row:</strong> 1</p>
+            <p>
+              Use your left little finger for the far-left letter column.
+              Move it upward for Q, return to A, and move downward for Z.
+              It also handles the left-side outer keys shown in the keyboard guide.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-cyan">
+              <span class="help-finger-color" style="background:#35dfff"></span>
+              LEFT RING — CYAN
+            </h3>
+            <p><strong>Home position:</strong> S</p>
+            <p><strong>Letter keys:</strong> W, S, X</p>
+            <p><strong>Number row:</strong> 2</p>
+            <p>
+              Use your left ring finger for W, S and X. Move it upward to W
+              and downward to X, then return it toward S. Keep the other fingers
+              relaxed near their home positions.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-yellow">
+              <span class="help-finger-color" style="background:#ffe45c"></span>
+              LEFT MIDDLE — YELLOW
+            </h3>
+            <p><strong>Home position:</strong> D</p>
+            <p><strong>Letter keys:</strong> E, D, C</p>
+            <p><strong>Number row:</strong> 3</p>
+            <p>
+              Use your left middle finger for E, D and C. Reach upward for E,
+              return to D, and move downward for C. Avoid moving your entire
+              hand when reaching these keys.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-orange">
+              <span class="help-finger-color" style="background:#ff9c24"></span>
+              LEFT INDEX — ORANGE
+            </h3>
+            <p><strong>Home position:</strong> F</p>
+            <p><strong>Letter keys:</strong> R, F, V, T, G, B</p>
+            <p><strong>Number row:</strong> 4 and 5</p>
+            <p>
+              Your left index finger has a wider group of keys. It reaches
+              R, F and V, as well as T, G and B. Move it carefully between
+              these keys and return toward F after reaching.
+            </p>
+          </div>
+        </div>
+
+        <div class="help-note">
+          Keep your left thumb relaxed near the spacebar. Do not stretch your
+          whole hand across the keyboard when a key can be reached by moving
+          the assigned finger.
+        </div>
+      </section>
+
+      <!-- RIGHT HAND -->
+      <section class="help-section panel">
+        <h2>04 / RIGHT-HAND FINGER GUIDE</h2>
+        <p>
+          Your right hand is responsible for the right side of the keyboard.
+          Keep your fingers relaxed and use the correct finger for each key.
+          The color of each finger corresponds to its key group in the image.
+        </p>
+
+        <div class="help-finger-grid">
+          <div class="help-finger-card">
+            <h3 class="help-pink">
+              <span class="help-finger-color" style="background:#ff668e"></span>
+              RIGHT INDEX — PINK
+            </h3>
+            <p><strong>Home position:</strong> J</p>
+            <p><strong>Letter keys:</strong> Y, U, H, J, N, M</p>
+            <p><strong>Number row:</strong> 6 and 7</p>
+            <p>
+              Your right index finger has a wider group of keys. It reaches
+              Y, U, H, J, N and M. Move it carefully to the required key
+              and return toward J after reaching.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-yellow">
+              <span class="help-finger-color" style="background:#ffe45c"></span>
+              RIGHT MIDDLE — YELLOW
+            </h3>
+            <p><strong>Home position:</strong> K</p>
+            <p><strong>Letter key:</strong> I, K</p>
+            <p><strong>Number row:</strong> 8</p>
+            <p>
+              Use your right middle finger for I and K. Reach upward for I
+              and return to K. Keep your wrist relaxed and avoid unnecessary
+              movement of the whole hand.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-cyan">
+              <span class="help-finger-color" style="background:#35dfff"></span>
+              RIGHT RING — CYAN
+            </h3>
+            <p><strong>Home position:</strong> L</p>
+            <p><strong>Letter key:</strong> O, L</p>
+            <p><strong>Number row:</strong> 9</p>
+            <p>
+              Use your right ring finger for O and L. Reach upward for O,
+              then return to L. Keep your other fingers relaxed and ready
+              at their home positions.
+            </p>
+          </div>
+
+          <div class="help-finger-card">
+            <h3 class="help-green">
+              <span class="help-finger-color" style="background:#65ff38"></span>
+              RIGHT PINKY — GREEN
+            </h3>
+            <p><strong>Home position:</strong> ;</p>
+            <p><strong>Letter key:</strong> P</p>
+            <p><strong>Number row:</strong> 0</p>
+            <p>
+              Use your right little finger for P and the outer-right keys
+              assigned to it, including punctuation and the right-side
+              control keys. Move it carefully without shifting your entire hand.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- THUMBS -->
+      <section class="help-section panel">
+        <h2>05 / HOW TO USE YOUR THUMBS</h2>
+        <p>
+          Your thumbs are mainly used for the spacebar. The spacebar creates
+          spaces between words and is essential for normal typing.
+        </p>
+        <ul>
+          <li>Keep both thumbs relaxed near the spacebar.</li>
+          <li>Use either thumb comfortably to press the spacebar.</li>
+          <li>Press the spacebar with a light, controlled movement.</li>
+          <li>Do not lift your entire hand when creating a space.</li>
+          <li>Return your thumb to a relaxed position after pressing.</li>
+        </ul>
+        <p>
+          Choose the thumb that feels most comfortable, but try to develop
+          a consistent habit. Your other fingers should remain ready near
+          their assigned keys.
+        </p>
+      </section>
+
+      <!-- WITHOUT HANDS IMAGE -->
+      <section class="help-section panel">
+        <h2>06 / COMPLETE COLOR-CODED KEYBOARD LAYOUT</h2>
+        <p>
+          The keyboard image below shows the complete key layout without hands
+          covering the keys. Use it to study the positions of the letters,
+          numbers, punctuation marks and other keys.
+        </p>
+
+        <div class="help-image-frame">
+          <img
+            src="./keyboard-without-hands.webp"
+            alt="SIGMA KEY complete color-coded keyboard layout without hands"
+            loading="lazy"
+            draggable="false"
+          >
+        </div>
+        <p class="help-image-caption">SIGMA KEY // COMPLETE COLOR-CODED KEYBOARD LAYOUT</p>
+
+        <p>
+          The key colors are designed to match the finger colors in the
+          hands illustration. When you are unsure which finger to use,
+          compare the key's color with the corresponding finger in the
+          first image.
+        </p>
+        <p>
+          Study the keyboard layout regularly. Try to recognize the position
+          of each key without looking down at your physical keyboard while
+          practicing.
+        </p>
+      </section>
+
+      <!-- CORRECT TECHNIQUE -->
+      <section class="help-section panel">
+        <h2>07 / CORRECT TYPING TECHNIQUE</h2>
+
+        <h3>Maintain a comfortable posture</h3>
+        <ul>
+          <li>Sit comfortably with your back supported.</li>
+          <li>Keep your shoulders relaxed instead of raising or tightening them.</li>
+          <li>Keep your elbows in a comfortable position.</li>
+          <li>Position your keyboard so your hands can reach it naturally.</li>
+          <li>Avoid bending your wrists sharply upward or sideways.</li>
+        </ul>
+
+        <h3>Use light and controlled keystrokes</h3>
+        <p>
+          Press each key gently. You do not need to hit the keyboard with force.
+          Controlled movements help reduce unnecessary effort and make typing
+          more comfortable during longer practice sessions.
+        </p>
+
+        <h3>Look at the screen, not your hands</h3>
+        <p>
+          Try to keep your eyes on the text you are typing. Looking down after
+          every keystroke interrupts your rhythm. At first this may feel
+          difficult, but regular practice helps your fingers remember the
+          positions of the keys.
+        </p>
+
+        <h3>Focus on accuracy before speed</h3>
+        <p>
+          Fast typing is useful only when it is also accurate. Begin at a
+          comfortable speed and concentrate on pressing the correct key with
+          the correct finger. Increase your speed gradually as your accuracy
+          improves.
+        </p>
+      </section>
+
+      <!-- COMMON MISTAKES -->
+      <section class="help-section panel">
+        <h2>08 / COMMON TYPING MISTAKES TO AVOID</h2>
+        <ul>
+          <li>
+            <strong>Using only two fingers:</strong>
+            Avoid searching for every key with only your index fingers.
+            Train all fingers to perform their assigned jobs.
+          </li>
+          <li>
+            <strong>Looking down constantly:</strong>
+            Repeatedly looking at the keyboard makes it harder to develop
+            touch-typing memory.
+          </li>
+          <li>
+            <strong>Using the wrong finger:</strong>
+            Follow the color-coded finger assignments instead of choosing
+            whichever finger feels closest.
+          </li>
+          <li>
+            <strong>Ignoring the home row:</strong>
+            Keep returning your fingers toward their starting positions
+            so you can find keys more consistently.
+          </li>
+          <li>
+            <strong>Pressing keys too hard:</strong>
+            Use light and controlled keystrokes instead of hitting keys
+            with unnecessary force.
+          </li>
+          <li>
+            <strong>Trying to type too fast too early:</strong>
+            Build correct habits first. Speed will improve with practice.
+          </li>
+          <li>
+            <strong>Moving the entire hand unnecessarily:</strong>
+            Move the assigned finger toward its key while keeping your
+            hand relaxed and stable.
+          </li>
+        </ul>
+      </section>
+
+      <!-- PRACTICE -->
+      <section class="help-section panel">
+        <h2>09 / HOW TO PRACTICE AND IMPROVE</h2>
+        <p>
+          Learning touch typing takes time. Short, regular practice sessions
+          are more useful than trying to type extremely fast before you know
+          where the keys are.
+        </p>
+
+        <ol>
+          <li>
+            Start by placing your fingers on the home row:
+            A, S, D, F and J, K, L, ;.
+          </li>
+          <li>
+            Study the color-coded keyboard and learn which finger is assigned
+            to each key group.
+          </li>
+          <li>
+            Practice reaching the keys with the correct finger and returning
+            toward the home row.
+          </li>
+          <li>
+            Keep your eyes on the screen instead of looking down at your hands.
+          </li>
+          <li>
+            Type slowly enough to maintain accuracy and correct finger placement.
+          </li>
+          <li>
+            Gradually increase your typing speed as your movements become natural.
+          </li>
+          <li>
+            Practice regularly and review your SIGMA KEY results to understand
+            where you can improve.
+          </li>
+        </ol>
+
+        <div class="help-note">
+          REMEMBER: Accuracy first, speed second. Correct finger placement,
+          relaxed hands and consistent practice will help you develop strong
+          touch-typing skills.
+        </div>
+      </section>
+
+      <!-- FINAL MESSAGE -->
+      <section class="help-intro panel">
+        <h2>TRAIN YOUR FINGERS. MASTER THE KEYBOARD.</h2>
+        <p>
+          Touch typing is a skill that improves with patience and repetition.
+          Follow the color-coded keyboard guide, use the correct finger for
+          every key, and practice with a comfortable rhythm.
+        </p>
+        <p>
+          Stay consistent, focus on accuracy and allow your muscle memory
+          to develop. Every practice session is another step toward becoming
+          a more confident and efficient typist.
+        </p>
+        <p class="help-image-caption">SIGMA KEY // PRACTICE • FOCUS • IMPROVE</p>
+      </section>
+
+    </section>
+    <!-- END HELP PAGE -->
+
   </main>
 
   <!-- SEO CONTENT - PRESERVED -->
