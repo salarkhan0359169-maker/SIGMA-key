@@ -1612,3 +1612,10 @@ footer span:first-child {
     transition-duration: .01ms !important;
   }
 }
+/* REFERENCE KEY MARKER — THICK BLACK BORDER */
+#referenceKeyMarker,
+.reference-key-marker {
+  border: 3px solid #000000 !important;
+  border-color: #000000 !important;
+  box-sizing: border-box !important;
+}
