@@ -13,10 +13,11 @@
    + Live mission statistics
    + Persistent local mission history
    + Supabase authentication and leaderboard
-   + Fixed Google OAuth session initialization
+   + Google OAuth session initialization
    + English Small / Mix Alphabet settings
    + Mixed/Hacker selectable character categories
-   + BLACK 3PX KEY MARKER BORDER FIX
+   + BLACK 3PX KEY MARKER BORDER
+   + ACCOUNT-BASED SETTINGS SAVE AND RESTORE
    ========================================================== */
 
 
@@ -443,12 +444,8 @@ function hideImageKeyMarker() {
   if (marker) marker.style.setProperty("display", "none", "important");
 }
 
-
-/* SWITCH BETWEEN THE TWO KEYBOARD IMAGES */
-
 function setKeyboardTypingImage(isTyping) {
   const image = keyboardGuideElements.image || $("keyboardReferenceImage");
-
   if (!image) return;
 
   const imagePath = isTyping
@@ -464,7 +461,6 @@ function setKeyboardTypingImage(isTyping) {
 
   image.src = imagePath;
 }
-
 
 function prepareImageGuide() {
   const stage = $("keyboardReferenceStage");
@@ -515,13 +511,7 @@ function prepareImageGuide() {
   }).forEach(([key, value]) => image.style.setProperty(key, value, "important"));
 
   image.draggable = false;
-
-  // Initial page image: hands visible.
   setKeyboardTypingImage(false);
-
-  /* BLACK BORDER FIX:
-     JavaScript was overriding the CSS black border with green.
-     The marker now uses a 3px solid black border. */
 
   Object.entries({
     position: "absolute",
@@ -547,7 +537,6 @@ function prepareImageGuide() {
   hideImageKeyMarker();
 }
 
-
 function setImageKeyMarker(character) {
   const marker = keyboardGuideElements.marker || $("referenceKeyMarker");
   if (!marker) return;
@@ -562,8 +551,6 @@ function setImageKeyMarker(character) {
   marker.style.setProperty("left", `${position.x}%`, "important");
   marker.style.setProperty("top", `${position.y}%`, "important");
   marker.style.setProperty("display", "block", "important");
-
-  // Keep the border black even when the marker moves.
   marker.style.setProperty("border", "3px solid #000000", "important");
 }
 
@@ -654,7 +641,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
 
 /* ==========================================================
-   13. SETTINGS
+   13. SETTINGS — ACCOUNT-BASED PERSISTENCE
    ========================================================== */
 
 function selectedWordCount() {
@@ -701,15 +688,162 @@ function selectedMixedCharacterTypes() {
 function updateModeOptionVisibility() {
   const mode = $("modeSetting")?.value || "words";
 
-  $("englishAlphabetRow")?.classList.toggle(
-    "hidden",
-    mode !== "words"
-  );
+  $("englishAlphabetRow")?.classList.toggle("hidden", mode !== "words");
+  $("mixedCharacterOptionsRow")?.classList.toggle("hidden", mode !== "mixed");
+}
 
-  $("mixedCharacterOptionsRow")?.classList.toggle(
-    "hidden",
-    mode !== "mixed"
+function getCurrentSettings() {
+  return {
+    words: selectedWordCount(),
+    seconds: selectedTime(),
+    mode: $("modeSetting")?.value || "words",
+    caseMode: $("caseSetting")?.value || "strict",
+    englishAlphabet: selectedEnglishAlphabet(),
+    mixedCharacterTypes: selectedMixedCharacterTypes()
+  };
+}
+
+function applyAccountSettings(settings) {
+  if (!settings || typeof settings !== "object") return;
+
+  const wordSetting = $("wordCountSetting");
+  const timeSetting = $("timeSetting");
+
+  const words = Math.max(1, Math.min(5000, safeNumber(settings.words, 50)));
+  const seconds = Math.max(10, Math.min(3600, safeNumber(settings.seconds, 60)));
+
+  if (wordSetting) {
+    const wordValue = String(words);
+    const hasOption = [...wordSetting.options].some(option => option.value === wordValue);
+
+    if (hasOption) {
+      wordSetting.value = wordValue;
+    } else {
+      wordSetting.value = "custom";
+      if ($("customWords")) $("customWords").value = wordValue;
+    }
+  }
+
+  if (timeSetting) {
+    const timeValue = String(seconds);
+    const hasOption = [...timeSetting.options].some(option => option.value === timeValue);
+
+    if (hasOption) {
+      timeSetting.value = timeValue;
+    } else {
+      timeSetting.value = "custom";
+      if ($("customTime")) $("customTime").value = timeValue;
+    }
+  }
+
+  if ($("modeSetting")) {
+    $("modeSetting").value = settings.mode || "words";
+  }
+
+  if ($("caseSetting")) {
+    $("caseSetting").value = settings.caseMode || "strict";
+  }
+
+  if ($("englishAlphabetSetting")) {
+    $("englishAlphabetSetting").value = settings.englishAlphabet || "small";
+  }
+
+  const allowedTypes = ["small", "big", "numbers", "symbols"];
+
+  const selectedTypes = Array.isArray(settings.mixedCharacterTypes)
+    ? settings.mixedCharacterTypes.filter(type => allowedTypes.includes(type))
+    : ["small", "big", "numbers", "symbols"];
+
+  $("mixedSmallAlphabet") && ($("mixedSmallAlphabet").checked = selectedTypes.includes("small"));
+  $("mixedBigAlphabet") && ($("mixedBigAlphabet").checked = selectedTypes.includes("big"));
+  $("mixedNumbers") && ($("mixedNumbers").checked = selectedTypes.includes("numbers"));
+  $("mixedSymbols") && ($("mixedSymbols").checked = selectedTypes.includes("symbols"));
+
+  state.words = words;
+  state.seconds = seconds;
+  state.mode = settings.mode || "words";
+  state.caseMode = settings.caseMode || "strict";
+  state.englishAlphabet = settings.englishAlphabet || "small";
+
+  state.mixedCharacterTypes = selectedTypes.length
+    ? selectedTypes
+    : ["small", "big", "numbers", "symbols"];
+
+  $("customWordsRow")?.classList.toggle("hidden", wordSetting?.value !== "custom");
+  $("customTimeRow")?.classList.toggle("hidden", timeSetting?.value !== "custom");
+
+  updateModeOptionVisibility();
+}
+
+async function loadAccountSettings(user) {
+  if (!user) return;
+
+  const settings = user.user_metadata?.sigma_key_settings;
+
+  if (settings) {
+    applyAccountSettings(settings);
+  }
+
+  if (!state.started) {
+    prepareMission();
+    updateTopStats();
+  }
+
+  setText(
+    "settingsMessage",
+    settings
+      ? "Your saved account settings have been restored."
+      : "No saved account settings found. Save your settings to keep them with your account."
   );
+}
+
+async function saveAccountSettings() {
+  if (!supabaseClient || !state.user) {
+    setText("settingsMessage", "Please sign in first to save settings to your account.");
+    return false;
+  }
+
+  const settings = getCurrentSettings();
+
+  if (settings.mode === "mixed" && settings.mixedCharacterTypes.length === 0) {
+    setText("settingsMessage", "Please select at least one Hacker Character option.");
+    return false;
+  }
+
+  try {
+    setText("settingsMessage", "Saving settings to your account...");
+
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: {
+        sigma_key_settings: settings
+      }
+    });
+
+    if (error) throw error;
+
+    if (data?.user) {
+      state.user = data.user;
+    }
+
+    applyAccountSettings(settings);
+
+    setText(
+      "settingsMessage",
+      `Account settings saved! ${settings.words} words / ${settings.seconds} seconds.`
+    );
+
+    return true;
+
+  } catch (error) {
+    console.error("Account settings save error:", error);
+
+    setText(
+      "settingsMessage",
+      `Settings could not be saved: ${error.message || "Unknown error"}`
+    );
+
+    return false;
+  }
 }
 
 on("wordCountSetting", "change", () => {
@@ -726,38 +860,23 @@ on("timeSetting", "change", () => {
   );
 });
 
-on("modeSetting", "change", () => {
-  updateModeOptionVisibility();
-});
+on("modeSetting", "change", updateModeOptionVisibility);
 
-on("saveSettingsBtn", "click", () => {
-  const selectedMode = $("modeSetting")?.value || "words";
-  const selectedMixedTypes = selectedMixedCharacterTypes();
+on("saveSettingsBtn", "click", async () => {
+  const settings = getCurrentSettings();
 
-  if (selectedMode === "mixed" && selectedMixedTypes.length === 0) {
-    setText(
-      "settingsMessage",
-      "Please select at least one Hacker Character option."
-    );
+  if (settings.mode === "mixed" && settings.mixedCharacterTypes.length === 0) {
+    setText("settingsMessage", "Please select at least one Hacker Character option.");
     return;
   }
 
-  state.words = selectedWordCount();
-  state.seconds = selectedTime();
-  state.mode = selectedMode;
-  state.caseMode = $("caseSetting")?.value || "strict";
+  const saved = await saveAccountSettings();
 
-  state.englishAlphabet = selectedEnglishAlphabet();
-  state.mixedCharacterTypes = selectedMixedTypes;
+  if (!saved) return;
 
-  setText(
-    "settingsMessage",
-    `Settings saved: ${state.words} words / ${state.seconds} seconds.`
-  );
-
-  updateModeOptionVisibility();
-
-  if (!state.started) prepareMission();
+  if (!state.started) {
+    prepareMission();
+  }
 
   updateTopStats();
 });
@@ -839,26 +958,15 @@ function randomMixedCharacterToken() {
 }
 
 function makeToken() {
-  if (state.mode === "numbers") {
-    return randomNumberToken();
-  }
-
-  if (state.mode === "symbols") {
-    return randomSymbolToken();
-  }
-
-  if (state.mode === "mixed") {
-    return randomMixedCharacterToken();
-  }
+  if (state.mode === "numbers") return randomNumberToken();
+  if (state.mode === "symbols") return randomSymbolToken();
+  if (state.mode === "mixed") return randomMixedCharacterToken();
 
   return randomEnglishWord();
 }
 
 function makeTarget() {
-  return Array.from(
-    { length: state.words },
-    makeToken
-  ).join(" ");
+  return Array.from({ length: state.words }, makeToken).join(" ");
 }
 
 
@@ -898,7 +1006,6 @@ function prepareKeyboardInputTarget() {
 
     terminal.addEventListener("click", event => {
       if (state.finished) return;
-
       if (event.target.closest("button, input, select, textarea, a, form")) return;
 
       focusTypingTarget();
@@ -951,8 +1058,8 @@ function prepareMission() {
 
   state.words = selectedWordCount();
   state.seconds = selectedTime();
-  state.mode = $("modeSetting")?.value || "words";
-  state.caseMode = $("caseSetting")?.value || "strict";
+  state.mode = $("modeSetting")?.value || state.mode || "words";
+  state.caseMode = $("caseSetting")?.value || state.caseMode || "strict";
 
   state.englishAlphabet = selectedEnglishAlphabet();
 
@@ -986,8 +1093,6 @@ function prepareMission() {
   }
 
   prepareKeyboardInputTarget();
-
-  // Return to hands image whenever a fresh mission is prepared.
   setKeyboardTypingImage(false);
 
   setText("inputStatus", "READY");
@@ -1052,8 +1157,6 @@ function startMission() {
   if (!state.target) prepareMission();
 
   state.started = true;
-
-  // Hide hands as soon as the mission starts typing.
   setKeyboardTypingImage(true);
 
   state.startTime = Date.now();
@@ -1367,7 +1470,6 @@ function finishMission(success, message) {
   writeLocalResults();
 
   updateLastMissionStats();
-
   renderHistory();
   updateTopStats();
 
@@ -1375,7 +1477,6 @@ function finishMission(success, message) {
 
   publishScore(record).catch(error => {
     console.error("Score publishing error:", error);
-
     setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
   });
 }
@@ -1713,6 +1814,8 @@ on("authForm", "submit", async event => {
         await saveProfile(displayName);
         state.profileName = displayName;
 
+        await loadAccountSettings(data.user);
+
         setText("authMessage", "Account created and signed in.");
       } else {
         setText("authMessage", "Account request sent. Check your email to confirm, then sign in.");
@@ -1735,6 +1838,8 @@ on("authForm", "submit", async event => {
         data.user.email.split("@")[0];
 
       await saveProfile(state.profileName);
+      await loadAccountSettings(data.user);
+
       setText("authMessage", "Signed in successfully.");
     }
 
@@ -1865,7 +1970,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   36. INITIALIZE AUTHENTICATION — GOOGLE OAUTH FIX
+   36. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
    ========================================================== */
 
 async function initAuth() {
@@ -1909,7 +2014,6 @@ async function initAuth() {
 
   async function syncUserProfile(user) {
     if (!user || !supabaseClient) return;
-
     if (profileSyncUserId === user.id) return;
 
     profileSyncUserId = user.id;
@@ -1923,7 +2027,6 @@ async function initAuth() {
           .maybeSingle();
 
       if (profileError) throw profileError;
-
       if (state.user?.id !== user.id) return;
 
       if (profile?.display_name) {
@@ -1967,8 +2070,11 @@ async function initAuth() {
         event === "TOKEN_REFRESHED" ||
         event === "INITIAL_SESSION"
       ) {
-        window.setTimeout(() => {
-          syncUserProfile(user);
+        window.setTimeout(async () => {
+          if (state.user?.id !== user.id) return;
+
+          await loadAccountSettings(user);
+          await syncUserProfile(user);
         }, 0);
       }
 
@@ -2002,6 +2108,7 @@ async function initAuth() {
       applyUserSession(session.user);
 
       await syncUserProfile(session.user);
+      await loadAccountSettings(session.user);
 
     } else {
       console.info("SIGMA KEY: No active login session was found.");
@@ -2154,6 +2261,7 @@ async function publishScore(record) {
   return savedRecord;
 }
 
+
 /* ==========================================================
    38. SHARED TOP 100 RECORDS — ONE RECORD PER USER
    ========================================================== */
@@ -2270,8 +2378,7 @@ async function loadLeaderboard() {
       scoreCell.textContent = String(safeNumber(row.score));
 
       const accuracyCell = document.createElement("td");
-      accuracyCell.textContent =
-        `${safeNumber(row.accuracy)}%`;
+      accuracyCell.textContent = `${safeNumber(row.accuracy)}%`;
 
       tr.append(
         rankCell,
