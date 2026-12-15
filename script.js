@@ -7,6 +7,9 @@
    + Direct keyboard input engine
    + Wrong character blocking and correction
    + Existing image-based keyboard guide
+   + Hands image on mission ready
+   + No-hands image while typing
+   + Hands image restored on mission reset
    + Live mission statistics
    + Persistent local mission history
    + Supabase authentication and leaderboard
@@ -22,7 +25,6 @@
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
-
 
 /* ==========================================================
    2. WORD DATABASE
@@ -103,10 +105,7 @@ const state = {
   mode: "words",
   caseMode: "strict",
 
-  // NEW: English alphabet setting
   englishAlphabet: "small",
-
-  // NEW: Selected Mixed/Hacker categories
   mixedCharacterTypes: ["small", "big", "numbers", "symbols"],
 
   target: "",
@@ -442,6 +441,29 @@ function hideImageKeyMarker() {
   if (marker) marker.style.setProperty("display", "none", "important");
 }
 
+
+/* NEW: SWITCH BETWEEN THE TWO KEYBOARD IMAGES */
+
+function setKeyboardTypingImage(isTyping) {
+  const image = keyboardGuideElements.image || $("keyboardReferenceImage");
+
+  if (!image) return;
+
+  const imagePath = isTyping
+    ? "./keyboard-without-hands.webp"
+    : "./keyboard-with-hands.webp";
+
+  if (image.getAttribute("src") === imagePath) return;
+
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = "./keyboard-reference.webp";
+  };
+
+  image.src = imagePath;
+}
+
+
 function prepareImageGuide() {
   const stage = $("keyboardReferenceStage");
   const image = $("keyboardReferenceImage");
@@ -492,6 +514,9 @@ function prepareImageGuide() {
 
   image.draggable = false;
 
+  // Initial page image: hands visible.
+  setKeyboardTypingImage(false);
+
   Object.entries({
     position: "absolute",
     display: "none",
@@ -514,6 +539,7 @@ function prepareImageGuide() {
 
   hideImageKeyMarker();
 }
+
 
 function setImageKeyMarker(character) {
   const marker = keyboardGuideElements.marker || $("referenceKeyMarker");
@@ -645,15 +671,9 @@ function selectedTime() {
   return Number(setting.value) || 60;
 }
 
-
-/* NEW: READ ENGLISH ALPHABET SETTING */
-
 function selectedEnglishAlphabet() {
   return $("englishAlphabetSetting")?.value || "small";
 }
-
-
-/* NEW: READ CHECKED MIXED CHARACTER TYPES */
 
 function selectedMixedCharacterTypes() {
   const options = [
@@ -667,9 +687,6 @@ function selectedMixedCharacterTypes() {
     .filter(([id]) => $(id)?.checked)
     .map(([, value]) => value);
 }
-
-
-/* NEW: SHOW/HIDE MODE-SPECIFIC SETTINGS */
 
 function updateModeOptionVisibility() {
   const mode = $("modeSetting")?.value || "words";
@@ -685,18 +702,12 @@ function updateModeOptionVisibility() {
   );
 }
 
-
-/* WORD COUNT VISIBILITY */
-
 on("wordCountSetting", "change", () => {
   $("customWordsRow")?.classList.toggle(
     "hidden",
     $("wordCountSetting").value !== "custom"
   );
 });
-
-
-/* TIME VISIBILITY */
 
 on("timeSetting", "change", () => {
   $("customTimeRow")?.classList.toggle(
@@ -705,22 +716,14 @@ on("timeSetting", "change", () => {
   );
 });
 
-
-/* MODE VISIBILITY */
-
 on("modeSetting", "change", () => {
   updateModeOptionVisibility();
 });
 
-
-/* SAVE SETTINGS */
-
 on("saveSettingsBtn", "click", () => {
   const selectedMode = $("modeSetting")?.value || "words";
-
   const selectedMixedTypes = selectedMixedCharacterTypes();
 
-  // Do not allow an empty Mixed/Hacker configuration.
   if (selectedMode === "mixed" && selectedMixedTypes.length === 0) {
     setText(
       "settingsMessage",
@@ -758,9 +761,6 @@ function randomItem(array) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
-
-/* EXISTING NUMBER GENERATOR — UNCHANGED */
-
 function randomNumberToken() {
   const length = 2 + Math.floor(Math.random() * 6);
   let output = "";
@@ -772,9 +772,6 @@ function randomNumberToken() {
   return output;
 }
 
-
-/* EXISTING SYMBOL GENERATOR — UNCHANGED */
-
 function randomSymbolToken() {
   const length = 3 + Math.floor(Math.random() * 5);
   let output = "";
@@ -785,9 +782,6 @@ function randomSymbolToken() {
 
   return output;
 }
-
-
-/* NEW: MIXED CASE ENGLISH WORD */
 
 function randomMixedCaseWord() {
   const word = randomItem(WORDS);
@@ -801,9 +795,6 @@ function randomMixedCaseWord() {
     .join("");
 }
 
-
-/* NEW: ENGLISH WORD GENERATOR */
-
 function randomEnglishWord() {
   if (state.englishAlphabet === "mix") {
     return randomMixedCaseWord();
@@ -811,9 +802,6 @@ function randomEnglishWord() {
 
   return randomItem(WORDS).toLowerCase();
 }
-
-
-/* NEW: MIXED/HACKER CHARACTER GENERATOR */
 
 function randomMixedCharacterToken() {
   const selectedTypes = state.mixedCharacterTypes.length
@@ -840,29 +828,21 @@ function randomMixedCharacterToken() {
   }
 }
 
-
-/* MAIN TOKEN GENERATOR */
-
 function makeToken() {
-  // Existing standalone Number mode
   if (state.mode === "numbers") {
     return randomNumberToken();
   }
 
-  // Existing standalone Symbol mode
   if (state.mode === "symbols") {
     return randomSymbolToken();
   }
 
-  // New Mixed/Hacker mode
   if (state.mode === "mixed") {
     return randomMixedCharacterToken();
   }
 
-  // English Words mode
   return randomEnglishWord();
 }
-
 
 function makeTarget() {
   return Array.from(
@@ -964,10 +944,8 @@ function prepareMission() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  // Load the current alphabet settings.
   state.englishAlphabet = selectedEnglishAlphabet();
 
-  // Keep the selected Mixed/Hacker categories.
   const selectedTypes = selectedMixedCharacterTypes();
 
   state.mixedCharacterTypes = selectedTypes.length
@@ -998,6 +976,9 @@ function prepareMission() {
   }
 
   prepareKeyboardInputTarget();
+
+  // NEW: Return to hands image whenever a fresh mission is prepared.
+  setKeyboardTypingImage(false);
 
   setText("inputStatus", "READY");
   setText("missionHint", "Type any character to begin.");
@@ -1061,6 +1042,10 @@ function startMission() {
   if (!state.target) prepareMission();
 
   state.started = true;
+
+  // NEW: Hide hands as soon as the mission starts typing.
+  setKeyboardTypingImage(true);
+
   state.startTime = Date.now();
 
   prepareKeyboardInputTarget();
@@ -2326,7 +2311,6 @@ function initialize() {
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
 
-  // Initialize the new settings.
   state.englishAlphabet = selectedEnglishAlphabet();
 
   const selectedTypes = selectedMixedCharacterTypes();
@@ -2335,10 +2319,8 @@ function initialize() {
     ? selectedTypes
     : ["small", "big", "numbers", "symbols"];
 
-  // Show the correct settings for the selected mode.
   updateModeOptionVisibility();
 
-  // Initialize custom setting visibility.
   $("customWordsRow")?.classList.toggle(
     "hidden",
     $("wordCountSetting")?.value !== "custom"
