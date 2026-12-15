@@ -2304,6 +2304,8 @@ async function loadLeaderboard() {
   }
 }
 
+on("refreshRecordsBtn", "click", loadLeaderboard);
+
 
 /* ==========================================================
    39. APPLICATION INITIALIZATION
