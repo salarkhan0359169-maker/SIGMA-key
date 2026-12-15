@@ -16,6 +16,7 @@
    + Fixed Google OAuth session initialization
    + English Small / Mix Alphabet settings
    + Mixed/Hacker selectable character categories
+   + BLACK 3PX KEY MARKER BORDER FIX
    ========================================================== */
 
 
@@ -25,6 +26,7 @@
 
 const SUPABASE_URL = "https://aswswcrhebinwygrwqkz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
+
 
 /* ==========================================================
    2. WORD DATABASE
@@ -442,7 +444,7 @@ function hideImageKeyMarker() {
 }
 
 
-/* NEW: SWITCH BETWEEN THE TWO KEYBOARD IMAGES */
+/* SWITCH BETWEEN THE TWO KEYBOARD IMAGES */
 
 function setKeyboardTypingImage(isTyping) {
   const image = keyboardGuideElements.image || $("keyboardReferenceImage");
@@ -517,6 +519,10 @@ function prepareImageGuide() {
   // Initial page image: hands visible.
   setKeyboardTypingImage(false);
 
+  /* BLACK BORDER FIX:
+     JavaScript was overriding the CSS black border with green.
+     The marker now uses a 3px solid black border. */
+
   Object.entries({
     position: "absolute",
     display: "none",
@@ -524,7 +530,8 @@ function prepareImageGuide() {
     width: "clamp(18px, 2.8vw, 28px)",
     height: "clamp(18px, 2.8vw, 28px)",
     "box-sizing": "border-box",
-    border: "2px solid rgba(95,255,165,.95)",
+    border: "3px solid #000000",
+    "border-color": "#000000",
     "border-radius": "7px",
     background: "rgba(25,255,125,.18)",
     "box-shadow": "0 0 7px rgba(30,255,130,.75), 0 0 16px rgba(30,255,130,.4), inset 0 0 5px rgba(180,255,210,.3)",
@@ -555,6 +562,9 @@ function setImageKeyMarker(character) {
   marker.style.setProperty("left", `${position.x}%`, "important");
   marker.style.setProperty("top", `${position.y}%`, "important");
   marker.style.setProperty("display", "block", "important");
+
+  // Keep the border black even when the marker moves.
+  marker.style.setProperty("border", "3px solid #000000", "important");
 }
 
 
@@ -977,7 +987,7 @@ function prepareMission() {
 
   prepareKeyboardInputTarget();
 
-  // NEW: Return to hands image whenever a fresh mission is prepared.
+  // Return to hands image whenever a fresh mission is prepared.
   setKeyboardTypingImage(false);
 
   setText("inputStatus", "READY");
@@ -1043,7 +1053,7 @@ function startMission() {
 
   state.started = true;
 
-  // NEW: Hide hands as soon as the mission starts typing.
+  // Hide hands as soon as the mission starts typing.
   setKeyboardTypingImage(true);
 
   state.startTime = Date.now();
