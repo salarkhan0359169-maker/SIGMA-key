@@ -1,3 +1,543 @@
+/* ==========================================================
+   SIGMA KEY — CYBER TYPING ARENA
+   COMPLETE PROFESSIONAL STYLESHEET
+   Original Dashboard Preserved
+   + Image-Based Keyboard System
+   + Expanded Keyboard Reference
+   + Compact Keyboard Scene
+   + Smaller Glass Key Marker
+   + Dark Green Key Marker Border
+   + TARGET TEXT VISIBILITY FIX
+   + GREEN TYPING BOX HIDDEN
+   + COMPACT TERMINAL STATS
+   ========================================================== */
+
+:root {
+  --bg: #030907;
+  --panel: rgba(5, 18, 13, .92);
+  --panel2: rgba(4, 14, 10, .96);
+  --green: #37ff91;
+  --green2: #13c96b;
+  --cyan: #8deaff;
+  --red: #ff3e55;
+  --text: #d6f5e2;
+  --muted: #789687;
+  --border: rgba(55, 255, 145, .23);
+  --font: "Consolas", "Courier New", monospace;
+  --key-glow: rgba(141, 234, 255, .75);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font);
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#matrix {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  opacity: .29;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 20, 11, .2),
+    #020604 95%
+  );
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: .13;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    #7affb2 4px
+  );
+}
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+.topbar {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px clamp(16px, 4vw, 58px);
+  border-bottom: 1px solid var(--border);
+  background: rgba(2, 8, 5, .88);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 27px;
+  text-shadow: 0 0 12px var(--green);
+}
+
+.brand small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.green {
+  color: var(--green);
+}
+
+.top-stats {
+  display: flex;
+  gap: 28px;
+}
+
+.top-stats div {
+  display: grid;
+  gap: 5px;
+}
+
+.top-stats small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.top-stats strong {
+  color: var(--green);
+  font-size: 17px;
+}
+
+.top-stats i {
+  font-size: 10px;
+  font-style: normal;
+}
+
+.menubar {
+  display: flex;
+  gap: 0;
+  padding: 0 clamp(12px, 4vw, 58px);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  background: rgba(3, 12, 8, .88);
+  scrollbar-width: thin;
+  scrollbar-color: var(--green) transparent;
+}
+
+.nav-btn {
+  flex: 0 0 auto;
+  padding: 17px 18px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+  letter-spacing: .5px;
+  transition: .2s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+/* ==========================================================
+   MAIN LAYOUT
+   ========================================================== */
+
+.container {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 72vh;
+  padding: 35px 0 58px;
+}
+
+.page {
+  display: none;
+  animation: appear .25s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: 1px;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+h3 {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 11px;
+}
+
+.status-pill {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: pulse 1.3s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: .35;
+  }
+}
+
+/* ==========================================================
+   METRICS
+   ========================================================== */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.metric {
+  padding: 17px 18px;
+  background: rgba(4, 16, 10, .88);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.metric strong {
+  color: var(--green);
+  font-size: clamp(19px, 2.4vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.metric strong span {
+  font-size: 11px;
+}
+
+/* ==========================================================
+   PANELS AND TERMINAL
+   ========================================================== */
+
+.panel {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 0 30px rgba(0, 255, 100, .035);
+}
+
+.terminal {
+  min-height: 340px;
+}
+
+.terminal-top {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.window-dots {
+  display: flex;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.window-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5268;
+}
+
+.window-dots i:nth-child(2) {
+  background: #ffc04d;
+}
+
+.window-dots i:nth-child(3) {
+  background: var(--green);
+}
+
+.terminal-live {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--green);
+}
+
+/* ==========================================================
+   COMPACT TERMINAL STATS
+   ========================================================== */
+
+.terminal-top .terminal-metrics {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.terminal-top .terminal-metrics .metric {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  background: rgba(4, 20, 12, .88);
+  border: 1px solid rgba(55, 255, 145, .25);
+}
+
+.terminal-top .terminal-metrics .metric small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+
+.terminal-top .terminal-metrics .metric strong {
+  color: var(--green);
+  font-size: clamp(13px, 1.4vw, 17px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.terminal-top .terminal-metrics .metric strong span {
+  font-size: 9px;
+}
+
+/* ==========================================================
+   TERMINAL CONTENT
+   ========================================================== */
+
+.terminal-content {
+  position: relative;
+  padding: clamp(17px, 3vw, 30px);
+}
+
+.command-line {
+  font-size: 12px;
+  margin-top: 0;
+}
+
+.terminal-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ==========================================================
+   TARGET TEXT — VISIBILITY
+   ========================================================== */
+
+#targetText,
+.target-text {
+  display: block !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 2;
+  width: 100%;
+  min-height: 55px;
+  height: auto;
+  margin: 14px 0;
+  padding: 14px 16px;
+  color: #d6f5e2 !important;
+  background: rgba(4, 20, 12, .55);
+  font-family: var(--font);
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 600;
+  line-height: 1.9;
+  letter-spacing: 1px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  opacity: 1 !important;
+  text-indent: 0;
+  text-shadow: 0 0 5px rgba(55, 255, 145, .18);
+  border-left: 2px solid rgba(55, 255, 145, .45);
+}
+
+#targetText span,
+.target-text span {
+  display: inline !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #d6f5e2;
+  font-family: var(--font);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#targetText span.typed-correct,
+.target-text span.typed-correct {
+  color: #37ff91 !important;
+  opacity: 1 !important;
+}
+
+#targetText span.typed-wrong,
+.target-text span.typed-wrong {
+  color: #ff3e55 !important;
+  background: rgba(255, 62, 85, .12);
+  border-radius: 2px;
+  opacity: 1 !important;
+}
+
+#targetText span.next-char,
+.target-text span.next-char {
+  color: #8deaff !important;
+  background: rgba(141, 234, 255, .13);
+  outline: 1px solid rgba(141, 234, 255, .45);
+  border-radius: 2px;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(141, 234, 255, .65);
+}
+
+/* ==========================================================
+   HIDE GREEN TYPING INPUT BOX
+   ========================================================== */
+
+#typingInput {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  outline: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  resize: none !important;
+}
+
+/* ==========================================================
+   BUTTONS AND TERMINAL FOOTER
+   ========================================================== */
+
 .terminal-footer {
   display: flex;
   flex-wrap: wrap;
@@ -668,7 +1208,7 @@ footer span:first-child {
 }
 
 /* ==========================================================
-   LIVE KEY MARKER — THICK BLACK BORDER
+   LIVE KEY MARKER — DARK GREEN BORDER
    Only the marker boundary color is changed.
    ========================================================== */
 
@@ -679,7 +1219,7 @@ footer span:first-child {
   width: 3.1%;
   aspect-ratio: 1;
   display: none;
-  border: 3px solid #000000 !important;
+  border: 1px solid #006400;
   border-radius: 5px;
   background: rgba(141, 234, 255, .12);
   box-shadow:
@@ -845,8 +1385,7 @@ footer span:first-child {
   .reference-key-marker,
   #referenceKeyMarker {
     width: 4%;
-    border-width: 3px !important;
-    border-color: #000000 !important;
+    border-width: 1px;
     border-radius: 3px;
   }
 
