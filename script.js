@@ -1697,6 +1697,30 @@ function renderDailyGoal() {
     progressBar.style.width = `${percentage}%`;
   }
 
+    // Update Daily Goal progress in the Arena
+  const arenaProgressBar = $("arenaDailyGoalBar");
+
+  if (arenaProgressBar) {
+    arenaProgressBar.style.width = `${percentage}%`;
+  }
+
+  setText(
+    "arenaDailyGoalElapsed",
+    `${formatDailyGoalTime(active)} completed`
+  );
+
+  setText(
+    "arenaDailyGoalRemaining",
+    `${formatDailyGoalTime(remaining)} remaining`
+  );
+
+  setText(
+    "arenaDailyGoalStatus",
+    active >= goal
+      ? "GOAL COMPLETED // 100%"
+      : `IN PROGRESS // ${Math.floor(percentage)}%`
+  );
+
   setText("dailyGoalElapsed", `${formatDailyGoalTime(active)} completed`);
   setText("dailyGoalRemaining", `${formatDailyGoalTime(remaining)} remaining`);
 
