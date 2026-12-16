@@ -382,6 +382,101 @@
         padding: 5px;
       }
     }
+
+        /* =====================================================
+       ARENA DAILY GOAL — COMPACT PROGRESS PANEL
+    ===================================================== */
+
+    .arena-daily-goal {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0 0 18px;
+      padding: 13px 17px;
+      border: 1px solid rgba(0, 255, 156, 0.28);
+      border-radius: 9px;
+      background: linear-gradient(
+        110deg,
+        rgba(0, 255, 156, 0.075),
+        rgba(0, 15, 9, 0.72)
+      );
+      box-shadow: 0 0 15px rgba(0, 255, 156, 0.045);
+    }
+
+    .arena-daily-goal-top,
+    .arena-daily-goal-details {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .arena-daily-goal-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #00ff9c;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+    }
+
+    .arena-goal-icon {
+      font-size: 17px;
+      text-shadow: 0 0 10px rgba(0, 255, 156, 0.7);
+    }
+
+    .arena-daily-goal-status {
+      color: #00ff9c;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-align: right;
+    }
+
+    .arena-daily-goal-track {
+      width: 100%;
+      height: 10px;
+      margin: 12px 0 9px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .arena-daily-goal-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #00b86b, #00ff9c);
+      box-shadow: 0 0 12px rgba(0, 255, 156, 0.55);
+      transition: width 0.35s ease;
+    }
+
+    .arena-daily-goal-details {
+      color: #a8c7b7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .arena-daily-goal {
+        padding: 12px;
+        margin-bottom: 14px;
+      }
+
+      .arena-daily-goal-title {
+        font-size: 12px;
+      }
+
+      .arena-daily-goal-status {
+        font-size: 9px;
+      }
+
+      .arena-daily-goal-details {
+        font-size: 10px;
+      }
+    }
+    
   </style>
 </head>
 
@@ -443,6 +538,32 @@
           SYSTEM ONLINE
         </div>
       </div>
+
+            <!-- ARENA DAILY GOAL PROGRESS -->
+      <section class="arena-daily-goal" id="arenaDailyGoal">
+        <div class="arena-daily-goal-top">
+          <div class="arena-daily-goal-title">
+            <span class="arena-goal-icon">◈</span>
+            <span>DAILY GOAL</span>
+          </div>
+
+          <span class="arena-daily-goal-status" id="arenaDailyGoalStatus">
+            IN PROGRESS // 0%
+          </span>
+        </div>
+
+        <div class="arena-daily-goal-track">
+          <div
+            class="arena-daily-goal-fill"
+            id="arenaDailyGoalBar"
+          ></div>
+        </div>
+
+        <div class="arena-daily-goal-details">
+          <span id="arenaDailyGoalElapsed">0m completed</span>
+          <span id="arenaDailyGoalRemaining">30m remaining</span>
+        </div>
+      </section>
 
       <!-- TYPING TERMINAL -->
       <div class="terminal panel" id="terminal">
