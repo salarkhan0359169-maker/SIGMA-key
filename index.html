@@ -476,6 +476,55 @@
         font-size: 10px;
       }
     }
+
+    /* COMPACT DAILY GOAL — UNDER SYSTEM ONLINE */
+
+.arena-daily-goal {
+  width: min(350px, 100%);
+  box-sizing: border-box;
+  margin: 4px 0 12px auto;
+  padding: 7px 10px;
+  border: 1px solid rgba(0, 255, 156, 0.28);
+  border-radius: 6px;
+  background: rgba(0, 255, 156, 0.035);
+  box-shadow: none;
+}
+
+.arena-daily-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arena-daily-goal-title {
+  font-size: 10px;
+  gap: 5px;
+}
+
+.arena-goal-icon {
+  font-size: 12px;
+}
+
+.arena-daily-goal-status {
+  font-size: 8px;
+}
+
+.arena-daily-goal-track {
+  height: 4px;
+  margin: 6px 0 0;
+}
+
+.arena-daily-goal-details {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .arena-daily-goal {
+    width: min(350px, 100%);
+    padding: 7px 9px;
+  }
+}
     
   </style>
 </head>
