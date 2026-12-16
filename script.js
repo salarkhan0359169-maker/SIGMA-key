@@ -1708,14 +1708,205 @@ function renderDailyGoal() {
   );
 }
 
+/* ==========================================================
+   DAILY GOAL COMPLETION CONGRATULATIONS MESSAGE
+   ========================================================== */
+
+let dailyGoalCompletionToastTimer = null;
+
+function prepareDailyGoalCompletionToast() {
+  if ($("dailyGoalCompletionToast")) return;
+
+  const style = document.createElement("style");
+  style.id = "dailyGoalCompletionToastStyles";
+
+  style.textContent = `
+    #dailyGoalCompletionToast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      width: min(560px, calc(100% - 30px));
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      z-index: 1000001;
+      padding: 26px 24px;
+      box-sizing: border-box;
+      text-align: center;
+      background: linear-gradient(145deg, #07170e, #020a06);
+      border: 1px solid rgba(32, 255, 130, 0.8);
+      border-radius: 14px;
+      box-shadow:
+        0 0 12px rgba(32, 255, 130, 0.28),
+        0 0 35px rgba(32, 255, 130, 0.16),
+        inset 0 0 22px rgba(32, 255, 130, 0.04);
+      color: #eafff1;
+      font-family: inherit;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.4s ease,
+        transform 0.4s ease,
+        visibility 0.4s ease;
+    }
+
+    #dailyGoalCompletionToast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    #dailyGoalCompletionToast .goal-trophy {
+      display: block;
+      font-size: 42px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px rgba(32, 255, 130, 0.7));
+    }
+
+    #dailyGoalCompletionToast .goal-heading {
+      color: #20ff82;
+      font-size: clamp(20px, 4vw, 27px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      margin: 0 0 15px;
+    }
+
+    #dailyGoalCompletionToast .goal-congratulations {
+      color: #ffffff;
+      font-size: clamp(19px, 3.5vw, 24px);
+      font-weight: 900;
+      margin: 0 0 12px;
+    }
+
+    #dailyGoalCompletionToast .goal-description {
+      color: #c1d7c9;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 auto 20px;
+      max-width: 440px;
+    }
+
+    #dailyGoalCompletionToast .goal-motto {
+      color: #20ff82;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.7;
+      letter-spacing: 1px;
+      margin: 0 0 15px;
+    }
+
+    #dailyGoalCompletionToast .goal-footer {
+      color: #8aa995;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      border-top: 1px solid rgba(32, 255, 130, 0.2);
+      padding-top: 13px;
+      margin: 0;
+    }
+
+    @media (max-width: 480px) {
+      #dailyGoalCompletionToast {
+        top: 12px;
+        padding: 21px 16px;
+      }
+
+      #dailyGoalCompletionToast .goal-description {
+        font-size: 13px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const toast = document.createElement("div");
+  toast.id = "dailyGoalCompletionToast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+
+  toast.innerHTML = `
+    <span class="goal-trophy">🏆</span>
+
+    <h2 class="goal-heading">
+      DAILY GOAL COMPLETED!
+    </h2>
+
+    <h3 class="goal-congratulations">
+      CONGRATULATIONS!
+    </h3>
+
+    <p class="goal-description">
+      You've successfully completed your daily typing goal.
+      Your dedication and consistency are making you better
+      every day. Keep pushing your limits!
+    </p>
+
+    <p class="goal-motto">
+      STAY CONSISTENT. KEEP IMPROVING. KEEP WINNING!
+    </p>
+
+    <p class="goal-footer">
+      SIGMA KEY // DAILY GOAL ACHIEVED
+    </p>
+  `;
+
+  document.body.appendChild(toast);
+}
+
+function showDailyGoalCompletionToast() {
+  prepareDailyGoalCompletionToast();
+
+  const toast = $("dailyGoalCompletionToast");
+  if (!toast) return;
+
+  if (dailyGoalCompletionToastTimer !== null) {
+    clearTimeout(dailyGoalCompletionToastTimer);
+    dailyGoalCompletionToastTimer = null;
+  }
+
+  toast.classList.remove("show");
+  void toast.offsetWidth;
+  toast.classList.add("show");
+
+  dailyGoalCompletionToastTimer = window.setTimeout(() => {
+    toast.classList.remove("show");
+    dailyGoalCompletionToastTimer = null;
+  }, 6500);
+}
+
+function showDailyGoalCompletionToastOnce() {
+  const accountKey = dailyGoalState.accountId || "guest";
+
+  const notificationKey =
+    `sigmaKeyDailyGoalCompleted_${accountKey}_${dailyGoalState.localDate}`;
+
+  try {
+    if (localStorage.getItem(notificationKey) === "shown") {
+      return;
+    }
+
+    localStorage.setItem(notificationKey, "shown");
+  } catch (error) {
+    console.warn("Daily Goal notification status could not be saved.", error);
+  }
+
+  showDailyGoalCompletionToast();
+}
+
+
 async function persistDailyGoal(force = false) {
   ensureDailyGoalDate();
+   
+  if (!state.user) {
   saveGuestDailyGoal();
+  }
+   
   renderDailyGoal();
 
   if (!supabaseClient || !state.user) return;
 
- if (!force && Date.now() - dailyGoalLastSaveAt < 5000) {
+  if (!force && Date.now() - dailyGoalLastSaveAt < 5000) {
   if (dailyGoalSaveTimer === null) {
     dailyGoalSaveTimer = window.setTimeout(() => {
       dailyGoalSaveTimer = null;
@@ -1832,12 +2023,20 @@ function updateDailyGoalActiveTime() {
 
   if (elapsed <= 0) return;
 
-  const previous = dailyGoalState.activeSeconds;
+   const previous = dailyGoalState.activeSeconds;
 
   dailyGoalState.activeSeconds = Math.min(
     dailyGoalState.goalSeconds,
     dailyGoalState.activeSeconds + elapsed
   );
+
+  // Show congratulations only when the goal is reached.
+  if (
+    previous < dailyGoalState.goalSeconds &&
+    dailyGoalState.activeSeconds >= dailyGoalState.goalSeconds
+  ) {
+    showDailyGoalCompletionToastOnce();
+  }
 
   if (dailyGoalState.activeSeconds !== previous) {
     renderDailyGoal();
@@ -3126,7 +3325,7 @@ async function initAuth() {
 
       await syncUserProfile(session.user);
       await loadAccountSettings(session.user);
-      await loadDailyGoal(user);
+      await loadDailyGoal(session.user);
 
    } else {
   await loadDailyGoal(null);
