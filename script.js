@@ -1,27 +1,18 @@
+
 /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
    COMPLETE UPDATED script.js
 
-   + Automatic mission start
-   + Direct keyboard input engine
-   + Wrong character blocking and correction
-   + Existing image-based keyboard guide
-   + Hands image on mission ready
-   + No-hands image while typing
-   + Hands image restored on mission reset
-   + Live mission statistics
-   + Persistent local mission history
-   + Supabase authentication and leaderboard
-   + Google OAuth session initialization
-   + English Small / Mix Alphabet settings
-   + Mixed/Hacker selectable character categories
-   + BLACK 3PX KEY MARKER BORDER
-   + ACCOUNT-BASED SETTINGS SAVE AND RESTORE
-   + PERSONAL BEST MESSAGE
-   + GLOBAL RANK #1 MESSAGE
-   + RANK #1 MESSAGE HAS PRIORITY OVER PERSONAL BEST
-   + AUTOMATIC MESSAGE HIDE AFTER 6.5 SECONDS
-   + CAPS LOCK WARNING BELOW TYPING TEXT
+   Existing gameplay, keyboard guide, authentication,
+   leaderboard, personal best and rank #1 preserved.
+
+   + DAILY GOAL: 30 MIN / 1 HOUR / 2 HOURS / 3 HOURS
+   + ACTIVE TYPING TIME ONLY
+   + 3 SECOND IDLE DETECTION
+   + LOCAL MIDNIGHT RESET
+   + GUEST LOCAL STORAGE
+   + ACCOUNT-BASED SUPABASE METADATA
+   + ACCOUNT SETTINGS METADATA MERGE
    ========================================================== */
 
 
@@ -103,7 +94,7 @@ function escapeHTML(value) {
 
 
 /* ==========================================================
-   4. NEW PERSONAL BEST CONGRATULATIONS MESSAGE
+   4. PERSONAL BEST MESSAGE
    ========================================================== */
 
 let personalBestToastTimer = null;
@@ -116,109 +107,49 @@ function preparePersonalBestToast() {
 
   style.textContent = `
     #personalBestToast {
-      position: fixed;
-      top: 24px;
-      left: 50%;
-      transform: translate(-50%, -20px);
-      width: min(560px, calc(100% - 30px));
-      max-height: calc(100vh - 40px);
-      overflow-y: auto;
-      z-index: 999999;
-      padding: 26px 24px;
-      box-sizing: border-box;
-      text-align: center;
-      background: linear-gradient(145deg, #07170e, #020a06);
-      border: 1px solid rgba(32, 255, 130, 0.8);
-      border-radius: 14px;
-      box-shadow:
-        0 0 12px rgba(32, 255, 130, 0.28),
-        0 0 35px rgba(32, 255, 130, 0.16),
-        inset 0 0 22px rgba(32, 255, 130, 0.04);
-      color: #eafff1;
-      font-family: inherit;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        opacity 0.4s ease,
-        transform 0.4s ease,
-        visibility 0.4s ease;
+      position:fixed;top:24px;left:50%;
+      transform:translate(-50%,-20px);
+      width:min(560px,calc(100% - 30px));
+      max-height:calc(100vh - 40px);overflow-y:auto;
+      z-index:999999;padding:26px 24px;box-sizing:border-box;
+      text-align:center;background:linear-gradient(145deg,#07170e,#020a06);
+      border:1px solid rgba(32,255,130,.8);border-radius:14px;
+      box-shadow:0 0 12px rgba(32,255,130,.28),0 0 35px rgba(32,255,130,.16);
+      color:#eafff1;font-family:inherit;opacity:0;visibility:hidden;
+      pointer-events:none;transition:opacity .4s,transform .4s,visibility .4s;
     }
-
     #personalBestToast.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, 0);
+      opacity:1;visibility:visible;transform:translate(-50%,0);
     }
-
-    #personalBestToast .pb-trophy {
-      display: block;
-      font-size: 38px;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 0 10px rgba(32, 255, 130, 0.6));
-    }
-
+    #personalBestToast .pb-trophy {display:block;font-size:38px;margin-bottom:12px;}
     #personalBestToast .pb-heading {
-      color: #20ff82;
-      font-size: clamp(20px, 4vw, 27px);
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      margin: 0 0 15px;
-      text-shadow: 0 0 12px rgba(32, 255, 130, 0.35);
+      color:#20ff82;font-size:clamp(20px,4vw,27px);
+      font-weight:900;letter-spacing:1.5px;margin:0 0 15px;
     }
-
     #personalBestToast .pb-congratulations {
-      color: #ffffff;
-      font-size: clamp(19px, 3.5vw, 24px);
-      font-weight: 900;
-      margin: 0 0 10px;
-      letter-spacing: 1px;
+      color:white;font-size:clamp(19px,3.5vw,24px);
+      font-weight:900;margin:0 0 10px;
     }
-
     #personalBestToast .pb-beaten {
-      color: #20ff82;
-      font-size: clamp(13px, 2.5vw, 17px);
-      font-weight: 800;
-      line-height: 1.5;
-      margin: 0 0 15px;
+      color:#20ff82;font-size:clamp(13px,2.5vw,17px);
+      font-weight:800;line-height:1.5;margin:0 0 15px;
     }
-
     #personalBestToast .pb-description {
-      color: #c1d7c9;
-      font-size: 14px;
-      line-height: 1.7;
-      margin: 0 auto 20px;
-      max-width: 440px;
+      color:#c1d7c9;font-size:14px;line-height:1.7;
+      margin:0 auto 20px;max-width:440px;
     }
-
     #personalBestToast .pb-motto {
-      color: #20ff82;
-      font-size: 12px;
-      font-weight: 900;
-      line-height: 1.7;
-      letter-spacing: 1px;
-      margin: 0 0 15px;
+      color:#20ff82;font-size:12px;font-weight:900;
+      line-height:1.7;letter-spacing:1px;margin:0 0 15px;
     }
-
     #personalBestToast .pb-footer {
-      color: #8aa995;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      border-top: 1px solid rgba(32, 255, 130, 0.2);
-      padding-top: 13px;
-      margin: 0;
+      color:#8aa995;font-size:10px;font-weight:800;
+      letter-spacing:1.5px;border-top:1px solid rgba(32,255,130,.2);
+      padding-top:13px;margin:0;
     }
-
-    @media (max-width: 480px) {
-      #personalBestToast {
-        top: 12px;
-        padding: 21px 16px;
-      }
-
-      #personalBestToast .pb-description {
-        font-size: 13px;
-      }
+    @media(max-width:480px) {
+      #personalBestToast{top:12px;padding:21px 16px;}
+      #personalBestToast .pb-description{font-size:13px;}
     }
   `;
 
@@ -231,31 +162,15 @@ function preparePersonalBestToast() {
 
   toast.innerHTML = `
     <span class="pb-trophy">🏆</span>
-
-    <h2 class="pb-heading">
-      NEW PERSONAL BEST!
-    </h2>
-
-    <h3 class="pb-congratulations">
-      CONGRATULATIONS!
-    </h3>
-
-    <p class="pb-beaten">
-      YOU'VE BEATEN YOUR BEST SCORE!
-    </p>
-
+    <h2 class="pb-heading">NEW PERSONAL BEST!</h2>
+    <h3 class="pb-congratulations">CONGRATULATIONS!</h3>
+    <p class="pb-beaten">YOU'VE BEATEN YOUR BEST SCORE!</p>
     <p class="pb-description">
       Your hard work is paying off. You've set a new personal record.
       Keep pushing your limits and aim even higher!
     </p>
-
-    <p class="pb-motto">
-      KEEP TYPING. KEEP IMPROVING. KEEP WINNING!
-    </p>
-
-    <p class="pb-footer">
-      SIGMA KEY // PERSONAL BEST UPDATED
-    </p>
+    <p class="pb-motto">KEEP TYPING. KEEP IMPROVING. KEEP WINNING!</p>
+    <p class="pb-footer">SIGMA KEY // PERSONAL BEST UPDATED</p>
   `;
 
   document.body.appendChild(toast);
@@ -263,13 +178,11 @@ function preparePersonalBestToast() {
 
 function showPersonalBestToast() {
   preparePersonalBestToast();
-
   const toast = $("personalBestToast");
   if (!toast) return;
 
   if (personalBestToastTimer !== null) {
     clearTimeout(personalBestToastTimer);
-    personalBestToastTimer = null;
   }
 
   toast.classList.remove("show");
@@ -284,7 +197,7 @@ function showPersonalBestToast() {
 
 
 /* ==========================================================
-   5. GLOBAL RANK #1 CONGRATULATIONS MESSAGE
+   5. GLOBAL RANK #1 MESSAGE
    ========================================================== */
 
 let globalRankOneToastTimer = null;
@@ -297,109 +210,49 @@ function prepareGlobalRankOneToast() {
 
   style.textContent = `
     #globalRankOneToast {
-      position: fixed;
-      top: 24px;
-      left: 50%;
-      transform: translate(-50%, -20px);
-      width: min(560px, calc(100% - 30px));
-      max-height: calc(100vh - 40px);
-      overflow-y: auto;
-      z-index: 1000000;
-      padding: 26px 24px;
-      box-sizing: border-box;
-      text-align: center;
-      background: linear-gradient(145deg, #07170e, #020a06);
-      border: 1px solid rgba(32, 255, 130, 0.8);
-      border-radius: 14px;
-      box-shadow:
-        0 0 12px rgba(32, 255, 130, 0.28),
-        0 0 35px rgba(32, 255, 130, 0.16),
-        inset 0 0 22px rgba(32, 255, 130, 0.04);
-      color: #eafff1;
-      font-family: inherit;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        opacity 0.4s ease,
-        transform 0.4s ease,
-        visibility 0.4s ease;
+      position:fixed;top:24px;left:50%;
+      transform:translate(-50%,-20px);
+      width:min(560px,calc(100% - 30px));
+      max-height:calc(100vh - 40px);overflow-y:auto;
+      z-index:1000000;padding:26px 24px;box-sizing:border-box;
+      text-align:center;background:linear-gradient(145deg,#07170e,#020a06);
+      border:1px solid rgba(32,255,130,.8);border-radius:14px;
+      box-shadow:0 0 12px rgba(32,255,130,.28),0 0 35px rgba(32,255,130,.16);
+      color:#eafff1;font-family:inherit;opacity:0;visibility:hidden;
+      pointer-events:none;transition:opacity .4s,transform .4s,visibility .4s;
     }
-
     #globalRankOneToast.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, 0);
+      opacity:1;visibility:visible;transform:translate(-50%,0);
     }
-
-    #globalRankOneToast .rank1-trophy {
-      display: block;
-      font-size: 42px;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 0 12px rgba(32, 255, 130, 0.7));
-    }
-
+    #globalRankOneToast .rank1-trophy{display:block;font-size:42px;margin-bottom:12px;}
     #globalRankOneToast .rank1-heading {
-      color: #20ff82;
-      font-size: clamp(20px, 4vw, 27px);
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      margin: 0 0 15px;
-      text-shadow: 0 0 12px rgba(32, 255, 130, 0.4);
+      color:#20ff82;font-size:clamp(20px,4vw,27px);
+      font-weight:900;letter-spacing:1.5px;margin:0 0 15px;
     }
-
     #globalRankOneToast .rank1-congratulations {
-      color: #ffffff;
-      font-size: clamp(19px, 3.5vw, 24px);
-      font-weight: 900;
-      margin: 0 0 10px;
-      letter-spacing: 1px;
+      color:white;font-size:clamp(19px,3.5vw,24px);
+      font-weight:900;margin:0 0 10px;
     }
-
     #globalRankOneToast .rank1-subheading {
-      color: #20ff82;
-      font-size: clamp(13px, 2.5vw, 17px);
-      font-weight: 800;
-      line-height: 1.5;
-      margin: 0 0 15px;
+      color:#20ff82;font-size:clamp(13px,2.5vw,17px);
+      font-weight:800;line-height:1.5;margin:0 0 15px;
     }
-
     #globalRankOneToast .rank1-description {
-      color: #c1d7c9;
-      font-size: 14px;
-      line-height: 1.7;
-      margin: 0 auto 20px;
-      max-width: 440px;
+      color:#c1d7c9;font-size:14px;line-height:1.7;
+      margin:0 auto 20px;max-width:440px;
     }
-
     #globalRankOneToast .rank1-motto {
-      color: #20ff82;
-      font-size: 12px;
-      font-weight: 900;
-      line-height: 1.7;
-      letter-spacing: 1px;
-      margin: 0 0 15px;
+      color:#20ff82;font-size:12px;font-weight:900;
+      line-height:1.7;letter-spacing:1px;margin:0 0 15px;
     }
-
     #globalRankOneToast .rank1-footer {
-      color: #8aa995;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      border-top: 1px solid rgba(32, 255, 130, 0.2);
-      padding-top: 13px;
-      margin: 0;
+      color:#8aa995;font-size:10px;font-weight:800;
+      letter-spacing:1.5px;border-top:1px solid rgba(32,255,130,.2);
+      padding-top:13px;margin:0;
     }
-
-    @media (max-width: 480px) {
-      #globalRankOneToast {
-        top: 12px;
-        padding: 21px 16px;
-      }
-
-      #globalRankOneToast .rank1-description {
-        font-size: 13px;
-      }
+    @media(max-width:480px) {
+      #globalRankOneToast{top:12px;padding:21px 16px;}
+      #globalRankOneToast .rank1-description{font-size:13px;}
     }
   `;
 
@@ -412,32 +265,16 @@ function prepareGlobalRankOneToast() {
 
   toast.innerHTML = `
     <span class="rank1-trophy">👑</span>
-
-    <h2 class="rank1-heading">
-      #1 WORLD CHAMPION!
-    </h2>
-
-    <h3 class="rank1-congratulations">
-      CONGRATULATIONS!
-    </h3>
-
-    <p class="rank1-subheading">
-      YOU ARE THE TOP PLAYER!
-    </p>
-
+    <h2 class="rank1-heading">#1 WORLD CHAMPION!</h2>
+    <h3 class="rank1-congratulations">CONGRATULATIONS!</h3>
+    <p class="rank1-subheading">YOU ARE THE TOP PLAYER!</p>
     <p class="rank1-description">
       You've reached the top of the SIGMA KEY leaderboard.
       Your dedication, speed, and precision have made you number one.
       You've earned your place at the top!
     </p>
-
-    <p class="rank1-motto">
-      THE TOP IS YOURS. KEEP DOMINATING!
-    </p>
-
-    <p class="rank1-footer">
-      SIGMA KEY // GLOBAL RANK #1
-    </p>
+    <p class="rank1-motto">THE TOP IS YOURS. KEEP DOMINATING!</p>
+    <p class="rank1-footer">SIGMA KEY // GLOBAL RANK #1</p>
   `;
 
   document.body.appendChild(toast);
@@ -445,13 +282,11 @@ function prepareGlobalRankOneToast() {
 
 function showGlobalRankOneToast() {
   prepareGlobalRankOneToast();
-
   const toast = $("globalRankOneToast");
   if (!toast) return;
 
   if (globalRankOneToastTimer !== null) {
     clearTimeout(globalRankOneToastTimer);
-    globalRankOneToastTimer = null;
   }
 
   toast.classList.remove("show");
@@ -466,39 +301,21 @@ function showGlobalRankOneToast() {
 
 
 /* ==========================================================
-   6. TRACK EACH ACCOUNT'S PREVIOUS LEADERBOARD RANK
+   6. PREVIOUS LEADERBOARD RANK
    ========================================================== */
 
 function getLeaderboardRankStorageKey(userId) {
   return `sigmaKeyLastLeaderboardRank_${userId}`;
 }
 
-/*
-  Returns:
-  {
-    isRankOne: true/false,
-    achievedRankOne: true/false
-  }
-
-  isRankOne:
-  User is currently Rank #1.
-
-  achievedRankOne:
-  User has newly moved to Rank #1 from another rank.
-*/
-
 function updateGlobalRankOneStatus(ranked) {
   const userId = state.user?.id;
 
   if (!userId || !Array.isArray(ranked)) {
-    return {
-      isRankOne: false,
-      achievedRankOne: false
-    };
+    return { isRankOne: false, achievedRankOne: false };
   }
 
   const storageKey = getLeaderboardRankStorageKey(userId);
-
   let previousRank = null;
   let hasPreviousRank = false;
 
@@ -507,46 +324,29 @@ function updateGlobalRankOneStatus(ranked) {
 
     if (savedRank !== null) {
       hasPreviousRank = true;
-
       const parsedRank = JSON.parse(savedRank);
-
-      previousRank =
-        parsedRank === null
-          ? null
-          : safeNumber(parsedRank, null);
+      previousRank = parsedRank === null
+        ? null
+        : safeNumber(parsedRank, null);
     }
   } catch (error) {
     console.warn("Previous leaderboard rank could not be read.", error);
   }
 
-  const currentIndex = ranked.findIndex(
-    row => row.user_id === userId
-  );
-
-  const currentRank = currentIndex >= 0
-    ? currentIndex + 1
-    : null;
-
+  const currentIndex = ranked.findIndex(row => row.user_id === userId);
+  const currentRank = currentIndex >= 0 ? currentIndex + 1 : null;
   const isRankOne = currentRank === 1;
 
   const achievedRankOne =
-    hasPreviousRank &&
-    previousRank !== 1 &&
-    isRankOne;
+    hasPreviousRank && previousRank !== 1 && isRankOne;
 
   try {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(currentRank)
-    );
+    localStorage.setItem(storageKey, JSON.stringify(currentRank));
   } catch (error) {
     console.warn("Leaderboard rank could not be saved.", error);
   }
 
-  return {
-    isRankOne,
-    achievedRankOne
-  };
+  return { isRankOne, achievedRankOne };
 }
 
 
@@ -575,7 +375,6 @@ const state = {
 
   mistakes: 0,
   totalKeys: 0,
-
   lastTyped: "",
 
   pendingErrorPositions: new Set(),
@@ -647,20 +446,11 @@ function createAvatar(name, url, size = 32) {
 
   wrapper.className = "sigma-avatar";
   wrapper.style.cssText = `
-    display:inline-flex;
-    flex:0 0 ${size}px;
-    width:${size}px;
-    height:${size}px;
-    min-width:${size}px;
-    border-radius:50%;
-    overflow:hidden;
-    align-items:center;
-    justify-content:center;
-    background:#092719;
-    border:1px solid var(--green, #20ff82);
-    color:#20ff82;
-    font-size:${Math.max(10, size * 0.36)}px;
-    font-weight:bold;
+    display:inline-flex;flex:0 0 ${size}px;width:${size}px;
+    height:${size}px;min-width:${size}px;border-radius:50%;
+    overflow:hidden;align-items:center;justify-content:center;
+    background:#092719;border:1px solid var(--green,#20ff82);
+    color:#20ff82;font-size:${Math.max(10,size*.36)}px;font-weight:bold;
   `;
 
   if (url) {
@@ -668,8 +458,7 @@ function createAvatar(name, url, size = 32) {
     img.src = url;
     img.alt = `${name || "Player"} profile picture`;
     img.referrerPolicy = "no-referrer";
-    img.style.cssText =
-      "width:100%;height:100%;object-fit:cover;border-radius:50%;";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;";
 
     img.onerror = () => {
       wrapper.replaceChildren();
@@ -725,17 +514,15 @@ function createAvatar(name, url, size = 32) {
     ctx.font = "13px Consolas, monospace";
 
     for (let i = 0; i < drops.length; i++) {
-      ctx.fillStyle = Math.random() > 0.93
-        ? "rgba(145,255,190,0.9)"
-        : "rgba(38,255,126,0.52)";
+      ctx.fillStyle = Math.random() > .93
+        ? "rgba(145,255,190,.9)"
+        : "rgba(38,255,126,.52)";
 
-      ctx.fillText(Math.random() > 0.5 ? "1" : "0", i * 17, drops[i] * 17);
+      ctx.fillText(Math.random() > .5 ? "1" : "0", i * 17, drops[i] * 17);
 
-      if (drops[i] * 17 > height && Math.random() > 0.975) {
-        drops[i] = 0;
-      }
+      if (drops[i] * 17 > height && Math.random() > .975) drops[i] = 0;
 
-      drops[i] += 0.34 + Math.random() * 0.45;
+      drops[i] += .34 + Math.random() * .45;
     }
 
     requestAnimationFrame(draw);
@@ -825,58 +612,58 @@ function getFingerLabel(fingerName) {
    ========================================================== */
 
 const KEY_IMAGE_POSITIONS = {
-  "`": { x: 17.8, y: 33.333 },
-  "1": { x: 22.6, y: 33.333 },
-  "2": { x: 27.3, y: 33.333 },
-  "3": { x: 32.1, y: 33.333 },
-  "4": { x: 36.9, y: 33.333 },
-  "5": { x: 41.6, y: 33.333 },
-  "6": { x: 46.4, y: 33.333 },
-  "7": { x: 51.2, y: 33.333 },
-  "8": { x: 56, y: 33.333 },
-  "9": { x: 60.8, y: 33.333 },
-  "0": { x: 65.6, y: 33.333 },
-  "-": { x: 70.4, y: 33.333 },
-  "=": { x: 75.2, y: 33.333 },
+  "`": {x:17.8,y:33.333},
+  "1": {x:22.6,y:33.333},
+  "2": {x:27.3,y:33.333},
+  "3": {x:32.1,y:33.333},
+  "4": {x:36.9,y:33.333},
+  "5": {x:41.6,y:33.333},
+  "6": {x:46.4,y:33.333},
+  "7": {x:51.2,y:33.333},
+  "8": {x:56,y:33.333},
+  "9": {x:60.8,y:33.333},
+  "0": {x:65.6,y:33.333},
+  "-": {x:70.4,y:33.333},
+  "=": {x:75.2,y:33.333},
 
-  "q": { x: 25.1, y: 42.857 },
-  "w": { x: 29.8, y: 42.857 },
-  "e": { x: 34.6, y: 42.857 },
-  "r": { x: 39.4, y: 42.857 },
-  "t": { x: 44.2, y: 42.857 },
-  "y": { x: 49, y: 42.857 },
-  "u": { x: 53.8, y: 42.857 },
-  "i": { x: 58.6, y: 42.857 },
-  "o": { x: 63.4, y: 42.857 },
-  "p": { x: 68.2, y: 42.857 },
-  "[": { x: 73, y: 42.857 },
-  "]": { x: 77.8, y: 42.857 },
-  "\\": { x: 82.6, y: 42.857 },
+  "q": {x:25.1,y:42.857},
+  "w": {x:29.8,y:42.857},
+  "e": {x:34.6,y:42.857},
+  "r": {x:39.4,y:42.857},
+  "t": {x:44.2,y:42.857},
+  "y": {x:49,y:42.857},
+  "u": {x:53.8,y:42.857},
+  "i": {x:58.6,y:42.857},
+  "o": {x:63.4,y:42.857},
+  "p": {x:68.2,y:42.857},
+  "[": {x:73,y:42.857},
+  "]": {x:77.8,y:42.857},
+  "\\": {x:82.6,y:42.857},
 
-  "a": { x: 26.3, y: 52.381 },
-  "s": { x: 31, y: 52.381 },
-  "d": { x: 35.7, y: 52.381 },
-  "f": { x: 40.4, y: 52.381 },
-  "g": { x: 45.2, y: 52.381 },
-  "h": { x: 50, y: 52.381 },
-  "j": { x: 54.8, y: 52.381 },
-  "k": { x: 59.6, y: 52.381 },
-  "l": { x: 64.4, y: 52.381 },
-  ";": { x: 69.2, y: 52.381 },
-  "'": { x: 74, y: 52.381 },
+  "a": {x:26.3,y:52.381},
+  "s": {x:31,y:52.381},
+  "d": {x:35.7,y:52.381},
+  "f": {x:40.4,y:52.381},
+  "g": {x:45.2,y:52.381},
+  "h": {x:50,y:52.381},
+  "j": {x:54.8,y:52.381},
+  "k": {x:59.6,y:52.381},
+  "l": {x:64.4,y:52.381},
+  ";": {x:69.2,y:52.381},
+  "'": {x:74,y:52.381},
 
-  "z": { x: 28.6, y: 61.905 },
-  "x": { x: 33.4, y: 61.905 },
-  "c": { x: 38.2, y: 61.905 },
-  "v": { x: 43, y: 61.905 },
-  "b": { x: 47.8, y: 61.905 },
-  "n": { x: 52.6, y: 61.905 },
-  "m": { x: 57.4, y: 61.905 },
-  ",": { x: 62.2, y: 61.905 },
-  ".": { x: 67, y: 61.905 },
-  "/": { x: 71.8, y: 61.905 },
+  "z": {x:28.6,y:61.905},
+  "x": {x:33.4,y:61.905},
+  "c": {x:38.2,y:61.905},
+  "v": {x:43,y:61.905},
+  "b": {x:47.8,y:61.905},
+  "n": {x:52.6,y:61.905},
+  "m": {x:57.4,y:61.905},
+  ",": {x:62.2,y:61.905},
+  ".": {x:67,y:61.905},
+  "/": {x:71.8,y:61.905},
 
-  "space": { x: 50, y: 72.143 }
+  "space": {x:50,y:72.143}
 };
 
 
@@ -885,15 +672,15 @@ const KEY_IMAGE_POSITIONS = {
    ========================================================== */
 
 let keyboardGuideElements = {
-  stage: null,
-  image: null,
-  marker: null,
-  fingerMarker: null
+  stage:null,
+  image:null,
+  marker:null,
+  fingerMarker:null
 };
 
 function hideImageKeyMarker() {
   const marker = keyboardGuideElements.marker || $("referenceKeyMarker");
-  if (marker) marker.style.setProperty("display", "none", "important");
+  if (marker) marker.style.setProperty("display","none","important");
 }
 
 function setKeyboardTypingImage(isTyping) {
@@ -920,72 +707,47 @@ function prepareImageGuide() {
   const marker = $("referenceKeyMarker");
   const fingerMarker = $("referenceFingerMarker");
 
-  keyboardGuideElements = { stage, image, marker, fingerMarker };
+  keyboardGuideElements = {stage,image,marker,fingerMarker};
 
   if (!stage || !image || !marker) {
     console.warn("SIGMA KEY: Keyboard image guide elements were not found.");
     return;
   }
 
-  document.querySelectorAll("#cyberKeyboardFrame, #cyberKeyboard")
-    .forEach(element => element.style.setProperty("display", "none", "important"));
+  document.querySelectorAll("#cyberKeyboardFrame,#cyberKeyboard")
+    .forEach(element => element.style.setProperty("display","none","important"));
 
-  stage.querySelectorAll("[data-hand], .finger, .hand-palm")
-    .forEach(element => element.style.setProperty("display", "none", "important"));
-
-  Object.entries({
-    position: "relative",
-    display: "block",
-    width: "100%",
-    "max-width": "100%",
-    "aspect-ratio": "1000 / 420",
-    overflow: "hidden",
-    padding: "0",
-    margin: "0",
-    "box-sizing": "border-box",
-    background: "transparent",
-    border: "0",
-    "box-shadow": "none",
-    "min-height": "0",
-    height: "auto"
-  }).forEach(([key, value]) => stage.style.setProperty(key, value, "important"));
+  stage.querySelectorAll("[data-hand],.finger,.hand-palm")
+    .forEach(element => element.style.setProperty("display","none","important"));
 
   Object.entries({
-    display: "block",
-    width: "100%",
-    height: "auto",
-    "max-width": "100%",
-    "object-fit": "contain",
-    "user-select": "none",
-    "pointer-events": "none",
-    position: "relative",
-    "z-index": "1"
-  }).forEach(([key, value]) => image.style.setProperty(key, value, "important"));
+    position:"relative",display:"block",width:"100%","max-width":"100%",
+    "aspect-ratio":"1000 / 420",overflow:"hidden",padding:"0",margin:"0",
+    "box-sizing":"border-box",background:"transparent",border:"0",
+    "box-shadow":"none","min-height":"0",height:"auto"
+  }).forEach(([key,value]) => stage.style.setProperty(key,value,"important"));
+
+  Object.entries({
+    display:"block",width:"100%",height:"auto","max-width":"100%",
+    "object-fit":"contain","user-select":"none","pointer-events":"none",
+    position:"relative","z-index":"1"
+  }).forEach(([key,value]) => image.style.setProperty(key,value,"important"));
 
   image.draggable = false;
   setKeyboardTypingImage(false);
 
   Object.entries({
-    position: "absolute",
-    display: "none",
-    "z-index": "20",
-    width: "clamp(18px, 2.8vw, 28px)",
-    height: "clamp(18px, 2.8vw, 28px)",
-    "box-sizing": "border-box",
-    border: "3px solid #000000",
-    "border-color": "#000000",
-    "border-radius": "7px",
-    background: "rgba(25,255,125,.18)",
-    "box-shadow": "0 0 7px rgba(30,255,130,.75), 0 0 16px rgba(30,255,130,.4), inset 0 0 5px rgba(180,255,210,.3)",
-    transform: "translate(-50%, -50%)",
-    "pointer-events": "none",
-    transition: "left .12s ease, top .12s ease",
-    margin: "0",
-    padding: "0"
-  }).forEach(([key, value]) => marker.style.setProperty(key, value, "important"));
+    position:"absolute",display:"none","z-index":"20",
+    width:"clamp(18px,2.8vw,28px)",height:"clamp(18px,2.8vw,28px)",
+    "box-sizing":"border-box",border:"3px solid #000000",
+    "border-color":"#000000","border-radius":"7px",
+    background:"rgba(25,255,125,.18)",
+    "box-shadow":"0 0 7px rgba(30,255,130,.75),0 0 16px rgba(30,255,130,.4)",
+    transform:"translate(-50%,-50%)","pointer-events":"none",
+    transition:"left .12s ease,top .12s ease",margin:"0",padding:"0"
+  }).forEach(([key,value]) => marker.style.setProperty(key,value,"important"));
 
-  if (fingerMarker) fingerMarker.style.setProperty("display", "none", "important");
-
+  if (fingerMarker) fingerMarker.style.setProperty("display","none","important");
   hideImageKeyMarker();
 }
 
@@ -1000,10 +762,10 @@ function setImageKeyMarker(character) {
     return;
   }
 
-  marker.style.setProperty("left", `${position.x}%`, "important");
-  marker.style.setProperty("top", `${position.y}%`, "important");
-  marker.style.setProperty("display", "block", "important");
-  marker.style.setProperty("border", "3px solid #000000", "important");
+  marker.style.setProperty("left",`${position.x}%`,"important");
+  marker.style.setProperty("top",`${position.y}%`,"important");
+  marker.style.setProperty("display","block","important");
+  marker.style.setProperty("border","3px solid #000000","important");
 }
 
 
@@ -1016,10 +778,10 @@ function updateGuideText(character) {
   const readableKey = character === " " ? "SPACE" : String(character).toUpperCase();
   const readableFinger = getFingerLabel(fingerName);
 
-  setText("keyboardGuideStatus", "LIVE IMAGE GUIDE ACTIVE");
-  setText("keyboardGuideInstruction", `NEXT KEY: ${readableKey} // USE: ${readableFinger}`);
-  setText("nextGuideCharacter", readableKey);
-  setText("nextGuideFinger", readableFinger);
+  setText("keyboardGuideStatus","LIVE IMAGE GUIDE ACTIVE");
+  setText("keyboardGuideInstruction",`NEXT KEY: ${readableKey} // USE: ${readableFinger}`);
+  setText("nextGuideCharacter",readableKey);
+  setText("nextGuideFinger",readableFinger);
 
   setImageKeyMarker(character);
 }
@@ -1029,15 +791,15 @@ function updateKeyboardGuide() {
     hideImageKeyMarker();
 
     if (state.finished) {
-      setText("keyboardGuideStatus", "MISSION FINISHED");
-      setText("keyboardGuideInstruction", "Mission completed. Type any character to begin a new mission.");
-      setText("nextGuideCharacter", "✓");
-      setText("nextGuideFinger", "Mission finished");
+      setText("keyboardGuideStatus","MISSION FINISHED");
+      setText("keyboardGuideInstruction","Mission completed. Type any character to begin a new mission.");
+      setText("nextGuideCharacter","✓");
+      setText("nextGuideFinger","Mission finished");
     } else {
-      setText("keyboardGuideStatus", "MISSION READY");
-      setText("keyboardGuideInstruction", "Type any character to begin your mission.");
-      setText("nextGuideCharacter", "—");
-      setText("nextGuideFinger", "Waiting for first key...");
+      setText("keyboardGuideStatus","MISSION READY");
+      setText("keyboardGuideInstruction","Type any character to begin your mission.");
+      setText("nextGuideCharacter","—");
+      setText("nextGuideFinger","Waiting for first key...");
     }
 
     return;
@@ -1060,7 +822,6 @@ function updateAnimatedKeyboard(character) {
 
 function pressSceneKey() {
   if (!state.started || state.finished) return;
-
   const nextCharacter = state.target[getTyped().length];
   if (nextCharacter !== undefined) updateAnimatedKeyboard(nextCharacter);
 }
@@ -1087,25 +848,13 @@ function prepareCapsLockWarning() {
 
   style.textContent = `
     #capsLockWarning {
-      display: none;
-      width: 100%;
-      margin: 7px 0 0;
-      padding: 0;
-      color: #20ff82;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.5;
-      letter-spacing: 1.4px;
-      text-align: center;
-      text-shadow: 0 0 8px rgba(32, 255, 130, 0.35);
-      pointer-events: none;
-      user-select: none;
+      display:none;width:100%;margin:7px 0 0;padding:0;
+      color:#20ff82;font-family:inherit;font-size:11px;
+      font-weight:800;line-height:1.5;letter-spacing:1.4px;
+      text-align:center;text-shadow:0 0 8px rgba(32,255,130,.35);
+      pointer-events:none;user-select:none;
     }
-
-    #capsLockWarning.visible {
-      display: block;
-    }
+    #capsLockWarning.visible{display:block;}
   `;
 
   document.head.appendChild(style);
@@ -1113,32 +862,27 @@ function prepareCapsLockWarning() {
   const warning = document.createElement("div");
   warning.id = "capsLockWarning";
   warning.textContent = "CAP LOCK IS ON";
-  warning.setAttribute("role", "status");
-  warning.setAttribute("aria-live", "polite");
+  warning.setAttribute("role","status");
+  warning.setAttribute("aria-live","polite");
 
-  target.insertAdjacentElement("afterend", warning);
-
+  target.insertAdjacentElement("afterend",warning);
   capsLockWarningElement = warning;
 }
 
 function updateCapsLockWarning(isOn) {
   capsLockIsOn = Boolean(isOn);
-
   const warning = capsLockWarningElement || $("capsLockWarning");
-  if (!warning) return;
-
-  warning.classList.toggle("visible", capsLockIsOn);
+  if (warning) warning.classList.toggle("visible",capsLockIsOn);
 }
 
 function handleCapsLockState(event) {
-  if (!event || typeof event.getModifierState !== "function") return;
-
-  updateCapsLockWarning(event.getModifierState("CapsLock"));
+  if (event && typeof event.getModifierState === "function") {
+    updateCapsLockWarning(event.getModifierState("CapsLock"));
+  }
 }
 
-// Keyup is especially useful because Caps Lock has toggled by then.
-document.addEventListener("keydown", handleCapsLockState, true);
-document.addEventListener("keyup", handleCapsLockState, true);
+document.addEventListener("keydown",handleCapsLockState,true);
+document.addEventListener("keyup",handleCapsLockState,true);
 
 
 /* ==========================================================
@@ -1147,11 +891,11 @@ document.addEventListener("keyup", handleCapsLockState, true);
 
 function switchPage(pageName) {
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === `page-${pageName}`);
+    page.classList.toggle("active",page.id === `page-${pageName}`);
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageName);
+    button.classList.toggle("active",button.dataset.page === pageName);
   });
 
   if (pageName === "results") renderHistory();
@@ -1160,7 +904,7 @@ function switchPage(pageName) {
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", event => {
+  button.addEventListener("click",event => {
     event.preventDefault();
     switchPage(button.dataset.page);
   });
@@ -1177,7 +921,7 @@ function selectedWordCount() {
 
   if (setting.value === "custom") {
     const custom = Number($("customWords")?.value);
-    return Math.max(1, Math.min(5000, Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 20));
+    return Math.max(1,Math.min(5000,Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 20));
   }
 
   return Number(setting.value) || 50;
@@ -1189,7 +933,7 @@ function selectedTime() {
 
   if (setting.value === "custom") {
     const custom = Number($("customTime")?.value);
-    return Math.max(10, Math.min(3600, Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 60));
+    return Math.max(10,Math.min(3600,Number.isFinite(custom) && custom > 0 ? Math.floor(custom) : 60));
   }
 
   return Number(setting.value) || 60;
@@ -1201,32 +945,29 @@ function selectedEnglishAlphabet() {
 
 function selectedMixedCharacterTypes() {
   const options = [
-    ["mixedSmallAlphabet", "small"],
-    ["mixedBigAlphabet", "big"],
-    ["mixedNumbers", "numbers"],
-    ["mixedSymbols", "symbols"]
+    ["mixedSmallAlphabet","small"],
+    ["mixedBigAlphabet","big"],
+    ["mixedNumbers","numbers"],
+    ["mixedSymbols","symbols"]
   ];
 
-  return options
-    .filter(([id]) => $(id)?.checked)
-    .map(([, value]) => value);
+  return options.filter(([id]) => $(id)?.checked).map(([,value]) => value);
 }
 
 function updateModeOptionVisibility() {
   const mode = $("modeSetting")?.value || "words";
-
-  $("englishAlphabetRow")?.classList.toggle("hidden", mode !== "words");
-  $("mixedCharacterOptionsRow")?.classList.toggle("hidden", mode !== "mixed");
+  $("englishAlphabetRow")?.classList.toggle("hidden",mode !== "words");
+  $("mixedCharacterOptionsRow")?.classList.toggle("hidden",mode !== "mixed");
 }
 
 function getCurrentSettings() {
   return {
-    words: selectedWordCount(),
-    seconds: selectedTime(),
-    mode: $("modeSetting")?.value || "words",
-    caseMode: $("caseSetting")?.value || "strict",
-    englishAlphabet: selectedEnglishAlphabet(),
-    mixedCharacterTypes: selectedMixedCharacterTypes()
+    words:selectedWordCount(),
+    seconds:selectedTime(),
+    mode:$("modeSetting")?.value || "words",
+    caseMode:$("caseSetting")?.value || "strict",
+    englishAlphabet:selectedEnglishAlphabet(),
+    mixedCharacterTypes:selectedMixedCharacterTypes()
   };
 }
 
@@ -1236,16 +977,15 @@ function applyAccountSettings(settings) {
   const wordSetting = $("wordCountSetting");
   const timeSetting = $("timeSetting");
 
-  const words = Math.max(1, Math.min(5000, safeNumber(settings.words, 50)));
-  const seconds = Math.max(10, Math.min(3600, safeNumber(settings.seconds, 60)));
+  const words = Math.max(1,Math.min(5000,safeNumber(settings.words,50)));
+  const seconds = Math.max(10,Math.min(3600,safeNumber(settings.seconds,60)));
 
   if (wordSetting) {
     const wordValue = String(words);
     const hasOption = [...wordSetting.options].some(option => option.value === wordValue);
 
-    if (hasOption) {
-      wordSetting.value = wordValue;
-    } else {
+    if (hasOption) wordSetting.value = wordValue;
+    else {
       wordSetting.value = "custom";
       if ($("customWords")) $("customWords").value = wordValue;
     }
@@ -1255,31 +995,21 @@ function applyAccountSettings(settings) {
     const timeValue = String(seconds);
     const hasOption = [...timeSetting.options].some(option => option.value === timeValue);
 
-    if (hasOption) {
-      timeSetting.value = timeValue;
-    } else {
+    if (hasOption) timeSetting.value = timeValue;
+    else {
       timeSetting.value = "custom";
       if ($("customTime")) $("customTime").value = timeValue;
     }
   }
 
-  if ($("modeSetting")) {
-    $("modeSetting").value = settings.mode || "words";
-  }
+  if ($("modeSetting")) $("modeSetting").value = settings.mode || "words";
+  if ($("caseSetting")) $("caseSetting").value = settings.caseMode || "strict";
+  if ($("englishAlphabetSetting")) $("englishAlphabetSetting").value = settings.englishAlphabet || "small";
 
-  if ($("caseSetting")) {
-    $("caseSetting").value = settings.caseMode || "strict";
-  }
-
-  if ($("englishAlphabetSetting")) {
-    $("englishAlphabetSetting").value = settings.englishAlphabet || "small";
-  }
-
-  const allowedTypes = ["small", "big", "numbers", "symbols"];
-
+  const allowedTypes = ["small","big","numbers","symbols"];
   const selectedTypes = Array.isArray(settings.mixedCharacterTypes)
     ? settings.mixedCharacterTypes.filter(type => allowedTypes.includes(type))
-    : ["small", "big", "numbers", "symbols"];
+    : ["small","big","numbers","symbols"];
 
   $("mixedSmallAlphabet") && ($("mixedSmallAlphabet").checked = selectedTypes.includes("small"));
   $("mixedBigAlphabet") && ($("mixedBigAlphabet").checked = selectedTypes.includes("big"));
@@ -1291,13 +1021,12 @@ function applyAccountSettings(settings) {
   state.mode = settings.mode || "words";
   state.caseMode = settings.caseMode || "strict";
   state.englishAlphabet = settings.englishAlphabet || "small";
-
   state.mixedCharacterTypes = selectedTypes.length
     ? selectedTypes
-    : ["small", "big", "numbers", "symbols"];
+    : ["small","big","numbers","symbols"];
 
-  $("customWordsRow")?.classList.toggle("hidden", wordSetting?.value !== "custom");
-  $("customTimeRow")?.classList.toggle("hidden", timeSetting?.value !== "custom");
+  $("customWordsRow")?.classList.toggle("hidden",wordSetting?.value !== "custom");
+  $("customTimeRow")?.classList.toggle("hidden",timeSetting?.value !== "custom");
 
   updateModeOptionVisibility();
 }
@@ -1306,10 +1035,7 @@ async function loadAccountSettings(user) {
   if (!user) return;
 
   const settings = user.user_metadata?.sigma_key_settings;
-
-  if (settings) {
-    applyAccountSettings(settings);
-  }
+  if (settings) applyAccountSettings(settings);
 
   if (!state.started) {
     prepareMission();
@@ -1326,31 +1052,32 @@ async function loadAccountSettings(user) {
 
 async function saveAccountSettings() {
   if (!supabaseClient || !state.user) {
-    setText("settingsMessage", "Please sign in first to save settings to your account.");
+    setText("settingsMessage","Please sign in first to save settings to your account.");
     return false;
   }
 
   const settings = getCurrentSettings();
 
   if (settings.mode === "mixed" && settings.mixedCharacterTypes.length === 0) {
-    setText("settingsMessage", "Please select at least one Hacker Character option.");
+    setText("settingsMessage","Please select at least one Hacker Character option.");
     return false;
   }
 
   try {
-    setText("settingsMessage", "Saving settings to your account...");
+    setText("settingsMessage","Saving settings to your account...");
 
-    const { data, error } = await supabaseClient.auth.updateUser({
-      data: {
-        sigma_key_settings: settings
+    // Merge metadata so Daily Goal and other metadata are preserved.
+    const metadata = state.user.user_metadata || {};
+
+    const {data,error} = await supabaseClient.auth.updateUser({
+      data:{
+        ...metadata,
+        sigma_key_settings:settings
       }
     });
 
     if (error) throw error;
-
-    if (data?.user) {
-      state.user = data.user;
-    }
+    if (data?.user) state.user = data.user;
 
     applyAccountSettings(settings);
 
@@ -1362,51 +1089,563 @@ async function saveAccountSettings() {
     return true;
 
   } catch (error) {
-    console.error("Account settings save error:", error);
-
-    setText(
-      "settingsMessage",
-      `Settings could not be saved: ${error.message || "Unknown error"}`
-    );
-
+    console.error("Account settings save error:",error);
+    setText("settingsMessage",`Settings could not be saved: ${error.message || "Unknown error"}`);
     return false;
   }
 }
 
-on("wordCountSetting", "change", () => {
-  $("customWordsRow")?.classList.toggle(
-    "hidden",
-    $("wordCountSetting").value !== "custom"
-  );
+on("wordCountSetting","change",() => {
+  $("customWordsRow")?.classList.toggle("hidden",$("wordCountSetting").value !== "custom");
 });
 
-on("timeSetting", "change", () => {
-  $("customTimeRow")?.classList.toggle(
-    "hidden",
-    $("timeSetting").value !== "custom"
-  );
+on("timeSetting","change",() => {
+  $("customTimeRow")?.classList.toggle("hidden",$("timeSetting").value !== "custom");
 });
 
-on("modeSetting", "change", updateModeOptionVisibility);
+on("modeSetting","change",updateModeOptionVisibility);
 
-on("saveSettingsBtn", "click", async () => {
+on("saveSettingsBtn","click",async () => {
   const settings = getCurrentSettings();
 
   if (settings.mode === "mixed" && settings.mixedCharacterTypes.length === 0) {
-    setText("settingsMessage", "Please select at least one Hacker Character option.");
+    setText("settingsMessage","Please select at least one Hacker Character option.");
     return;
   }
 
   const saved = await saveAccountSettings();
-
   if (!saved) return;
 
-  if (!state.started) {
-    prepareMission();
-  }
-
+  if (!state.started) prepareMission();
   updateTopStats();
 });
+
+
+/* ==========================================================
+   17A. DAILY GOAL SYSTEM
+   ========================================================== */
+
+const DAILY_GOAL_STORAGE_KEY = "sigmaKeyDailyGoalGuest";
+const DAILY_GOAL_IDLE_LIMIT = 3000;
+const DAILY_GOAL_OPTIONS = [1800,3600,7200,10800];
+
+let dailyGoalState = {
+  goalSeconds:1800,
+  activeSeconds:0,
+  localDate:"",
+  timeZone:"",
+  accountId:null
+};
+
+let dailyGoalLastActivityAt = 0;
+let dailyGoalLastTickAt = 0;
+let dailyGoalTrackingTimer = null;
+let dailyGoalSaveTimer = null;
+let dailyGoalLastPersistedAt = 0;
+let dailyGoalSaveInProgress = false;
+let dailyGoalSaveRequested = false;
+
+function getLocalDateInfo() {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  const parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone,
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(new Date());
+
+  const values = {};
+
+  parts.forEach(part => {
+    if (part.type !== "literal") values[part.type] = part.value;
+  });
+
+  return {
+    localDate:`${values.year}-${values.month}-${values.day}`,
+    timeZone
+  };
+}
+
+function normalizeDailyGoalData(data) {
+  const goalSeconds = DAILY_GOAL_OPTIONS.includes(Number(data?.goalSeconds))
+    ? Number(data.goalSeconds)
+    : 1800;
+
+  const activeSeconds = Math.max(
+    0,
+    Math.min(goalSeconds,safeNumber(data?.activeSeconds,0))
+  );
+
+  const dateInfo = getLocalDateInfo();
+
+  return {
+    goalSeconds,
+    activeSeconds,
+    localDate:String(data?.localDate || dateInfo.localDate),
+    timeZone:String(data?.timeZone || dateInfo.timeZone)
+  };
+}
+
+function getGuestDailyGoal() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_GOAL_STORAGE_KEY) || "null");
+    return normalizeDailyGoalData(saved || {});
+  } catch (error) {
+    console.warn("Guest Daily Goal could not be loaded.",error);
+    return normalizeDailyGoalData({});
+  }
+}
+
+function getDailyGoalStorageData() {
+  return {
+    goalSeconds:dailyGoalState.goalSeconds,
+    activeSeconds:dailyGoalState.activeSeconds,
+    localDate:dailyGoalState.localDate,
+    timeZone:dailyGoalState.timeZone,
+    updatedAt:new Date().toISOString()
+  };
+}
+
+function saveGuestDailyGoal() {
+  try {
+    localStorage.setItem(
+      DAILY_GOAL_STORAGE_KEY,
+      JSON.stringify(getDailyGoalStorageData())
+    );
+  } catch (error) {
+    console.warn("Guest Daily Goal could not be saved.",error);
+  }
+}
+
+function ensureDailyGoalDate() {
+  const current = getLocalDateInfo();
+
+  if (dailyGoalState.localDate !== current.localDate) {
+    dailyGoalState.activeSeconds = 0;
+    dailyGoalState.localDate = current.localDate;
+    dailyGoalState.timeZone = current.timeZone;
+
+    saveGuestDailyGoal();
+    renderDailyGoal();
+    persistDailyGoal(true);
+
+    return true;
+  }
+
+  dailyGoalState.timeZone = current.timeZone;
+  return false;
+}
+
+function formatDailyGoalTime(seconds) {
+  const total = Math.max(0,Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainingSeconds = total % 60;
+
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2,"0")}m`;
+  }
+
+  if (minutes > 0) {
+    return `${minutes}m ${String(remainingSeconds).padStart(2,"0")}s`;
+  }
+
+  return `${remainingSeconds}s`;
+}
+
+function prepareDailyGoalUI() {
+  if ($("dailyGoalSection")) return;
+
+  const settingsPanel = document.querySelector(".settings-panel");
+  if (!settingsPanel) {
+    console.warn("SIGMA KEY: Settings panel was not found for Daily Goal.");
+    return;
+  }
+
+  const style = document.createElement("style");
+  style.id = "dailyGoalStyles";
+
+  style.textContent = `
+    #dailyGoalSection {
+      margin:24px 0;padding:20px;
+      border:1px solid rgba(32,255,130,.3);
+      border-radius:12px;background:rgba(2,15,8,.72);
+      color:#eafff1;
+    }
+    #dailyGoalSection .daily-goal-heading {
+      margin:0 0 7px;color:#20ff82;
+      font-size:17px;font-weight:900;letter-spacing:1.5px;
+    }
+    #dailyGoalSection .daily-goal-description {
+      margin:0 0 17px;color:#9db8a6;
+      font-size:12px;line-height:1.6;
+    }
+    #dailyGoalSection .daily-goal-options {
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:8px;margin-bottom:20px;
+    }
+    #dailyGoalSection .daily-goal-option {
+      min-height:42px;padding:9px 5px;
+      border:1px solid rgba(32,255,130,.28);
+      border-radius:7px;background:#07140d;color:#b7d5c2;
+      font-family:inherit;font-size:11px;font-weight:800;
+      letter-spacing:.5px;cursor:pointer;transition:.2s;
+    }
+    #dailyGoalSection .daily-goal-option:hover {
+      border-color:#20ff82;color:#20ff82;
+    }
+    #dailyGoalSection .daily-goal-option.selected {
+      border-color:#20ff82;background:rgba(32,255,130,.12);
+      color:#20ff82;box-shadow:0 0 12px rgba(32,255,130,.12);
+    }
+    #dailyGoalSection .daily-goal-progress-top {
+      display:flex;justify-content:space-between;gap:10px;
+      margin-bottom:9px;font-size:12px;font-weight:800;
+    }
+    #dailyGoalSection .daily-goal-progress-top span:first-child {
+      color:#d7f4e2;
+    }
+    #dailyGoalSection #dailyGoalPercent {
+      color:#20ff82;
+    }
+    #dailyGoalSection .daily-goal-track {
+      height:10px;width:100%;overflow:hidden;
+      border-radius:20px;background:#14241a;
+      border:1px solid rgba(32,255,130,.15);
+    }
+    #dailyGoalSection #dailyGoalProgress {
+      width:0;height:100%;border-radius:20px;
+      background:linear-gradient(90deg,#0c9d4e,#20ff82);
+      box-shadow:0 0 12px rgba(32,255,130,.5);
+      transition:width .25s ease;
+    }
+    #dailyGoalSection .daily-goal-times {
+      display:flex;justify-content:space-between;gap:12px;
+      margin-top:13px;font-size:12px;color:#9db8a6;
+    }
+    #dailyGoalSection .daily-goal-times strong {
+      color:#eafff1;font-size:13px;
+    }
+    #dailyGoalSection #dailyGoalStatus {
+      margin:15px 0 0;color:#20ff82;
+      font-size:11px;font-weight:900;letter-spacing:1px;
+      line-height:1.6;
+    }
+    @media(max-width:520px) {
+      #dailyGoalSection{padding:15px;}
+      #dailyGoalSection .daily-goal-options{grid-template-columns:repeat(2,minmax(0,1fr));}
+      #dailyGoalSection .daily-goal-times{font-size:11px;}
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const section = document.createElement("section");
+  section.id = "dailyGoalSection";
+
+  section.innerHTML = `
+    <h3 class="daily-goal-heading">SET DAILY GOAL</h3>
+    <p class="daily-goal-description">
+      Choose your daily typing target. Only active typing time counts.
+    </p>
+
+    <div class="daily-goal-options">
+      <button type="button" class="daily-goal-option" data-goal-seconds="1800">30 MINUTES</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="3600">1 HOUR</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="7200">2 HOURS</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="10800">3 HOURS</button>
+    </div>
+
+    <div class="daily-goal-progress-top">
+      <span>DAILY PROGRESS</span>
+      <span id="dailyGoalPercent">0%</span>
+    </div>
+
+    <div class="daily-goal-track">
+      <div id="dailyGoalProgress"></div>
+    </div>
+
+    <div class="daily-goal-times">
+      <span>COMPLETED<br><strong id="dailyGoalElapsed">0s</strong></span>
+      <span style="text-align:right">REMAINING<br><strong id="dailyGoalRemaining">30m</strong></span>
+    </div>
+
+    <p id="dailyGoalStatus" aria-live="polite">YOUR DAILY GOAL IS READY.</p>
+  `;
+
+  const saveButton = $("saveSettingsBtn");
+  const message = $("settingsMessage");
+
+  const insertionPoint = saveButton?.parentElement || message?.parentElement;
+
+  if (insertionPoint && settingsPanel.contains(insertionPoint)) {
+    settingsPanel.insertBefore(section,insertionPoint);
+  } else {
+    settingsPanel.appendChild(section);
+  }
+
+  section.querySelectorAll("[data-goal-seconds]").forEach(button => {
+    button.addEventListener("click",() => {
+      const newGoal = Number(button.dataset.goalSeconds);
+
+      if (!DAILY_GOAL_OPTIONS.includes(newGoal)) return;
+
+      updateDailyGoalActiveTime();
+
+      dailyGoalState.goalSeconds = newGoal;
+      dailyGoalState.activeSeconds = Math.min(
+        dailyGoalState.activeSeconds,
+        newGoal
+      );
+
+      renderDailyGoal();
+      persistDailyGoal(true);
+    });
+  });
+
+  renderDailyGoal();
+}
+
+function renderDailyGoal() {
+  const section = $("dailyGoalSection");
+  if (!section) return;
+
+  const goal = dailyGoalState.goalSeconds;
+  const completed = Math.min(dailyGoalState.activeSeconds,goal);
+  const remaining = Math.max(0,goal - completed);
+  const percentage = goal > 0
+    ? Math.min(100,Math.floor((completed / goal) * 100))
+    : 0;
+
+  section.querySelectorAll("[data-goal-seconds]").forEach(button => {
+    const selected = Number(button.dataset.goalSeconds) === goal;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+
+  setText("dailyGoalPercent",`${percentage}%`);
+  setText("dailyGoalElapsed",formatDailyGoalTime(completed));
+  setText("dailyGoalRemaining",formatDailyGoalTime(remaining));
+
+  const progress = $("dailyGoalProgress");
+  if (progress) {
+    progress.style.width = `${percentage}%`;
+    progress.setAttribute("role","progressbar");
+    progress.setAttribute("aria-valuemin","0");
+    progress.setAttribute("aria-valuemax","100");
+    progress.setAttribute("aria-valuenow",String(percentage));
+  }
+
+  if (completed >= goal) {
+    setText("dailyGoalStatus","✓ DAILY GOAL COMPLETED — EXCELLENT WORK!");
+  } else if (completed > 0) {
+    setText("dailyGoalStatus","KEEP GOING — YOUR DAILY PROGRESS IS SAVED.");
+  } else {
+    setText("dailyGoalStatus","YOUR DAILY GOAL IS READY.");
+  }
+}
+
+function loadDailyGoal(user) {
+  const accountId = user?.id || null;
+
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+
+  if (user) {
+    const accountData = user.user_metadata?.sigma_key_daily_goal || {};
+
+    dailyGoalState = {
+      ...normalizeDailyGoalData(accountData),
+      accountId
+    };
+  } else {
+    dailyGoalState = {
+      ...getGuestDailyGoal(),
+      accountId:null
+    };
+  }
+
+  ensureDailyGoalDate();
+  renderDailyGoal();
+
+  // Do not use guest progress as another account's progress.
+  if (user) persistDailyGoal(true);
+  else saveGuestDailyGoal();
+
+  return Promise.resolve();
+}
+
+function persistDailyGoal(force = false) {
+  saveGuestDailyGoal();
+
+  if (!supabaseClient || !state.user) return Promise.resolve();
+
+  if (!force) {
+    if (dailyGoalSaveTimer !== null) return Promise.resolve();
+
+    dailyGoalSaveTimer = window.setTimeout(() => {
+      dailyGoalSaveTimer = null;
+      persistDailyGoal(true);
+    },5000);
+
+    return Promise.resolve();
+  }
+
+  if (dailyGoalSaveTimer !== null) {
+    clearTimeout(dailyGoalSaveTimer);
+    dailyGoalSaveTimer = null;
+  }
+
+  if (dailyGoalSaveInProgress) {
+    dailyGoalSaveRequested = true;
+    return Promise.resolve();
+  }
+
+  const userId = state.user.id;
+  const dataToSave = getDailyGoalStorageData();
+  const metadata = state.user.user_metadata || {};
+
+  dailyGoalSaveInProgress = true;
+
+  return supabaseClient.auth.updateUser({
+    data:{
+      ...metadata,
+      sigma_key_daily_goal:dataToSave
+    }
+  }).then(({data,error}) => {
+    if (error) throw error;
+
+    if (state.user?.id === userId && data?.user) {
+      state.user = data.user;
+      dailyGoalLastPersistedAt = Date.now();
+    }
+  }).catch(error => {
+    console.warn("Daily Goal account save failed:",error);
+  }).finally(() => {
+    dailyGoalSaveInProgress = false;
+
+    if (dailyGoalSaveRequested) {
+      dailyGoalSaveRequested = false;
+
+      if (state.user?.id === userId) {
+        persistDailyGoal(true);
+      }
+    }
+  });
+}
+
+function recordDailyGoalTypingActivity() {
+  const now = Date.now();
+
+  if (!state.started || state.finished || !isArenaActive()) return;
+  if (document.hidden || !document.hasFocus()) return;
+
+  // First activity after an idle period starts a fresh interval.
+  if (
+    !dailyGoalLastActivityAt ||
+    now - dailyGoalLastActivityAt > DAILY_GOAL_IDLE_LIMIT
+  ) {
+    dailyGoalLastTickAt = now;
+  }
+
+  dailyGoalLastActivityAt = now;
+}
+
+function updateDailyGoalActiveTime() {
+  ensureDailyGoalDate();
+
+  const now = Date.now();
+
+  const canCount =
+    state.started &&
+    !state.finished &&
+    isArenaActive() &&
+    !document.hidden &&
+    document.hasFocus() &&
+    dailyGoalLastActivityAt > 0 &&
+    now - dailyGoalLastActivityAt <= DAILY_GOAL_IDLE_LIMIT;
+
+  if (!canCount) {
+    dailyGoalLastTickAt = 0;
+    return;
+  }
+
+  if (!dailyGoalLastTickAt) {
+    dailyGoalLastTickAt = now;
+    return;
+  }
+
+  const elapsed = Math.max(0,(now - dailyGoalLastTickAt) / 1000);
+  dailyGoalLastTickAt = now;
+
+  if (elapsed <= 0) return;
+
+  const previous = dailyGoalState.activeSeconds;
+
+  dailyGoalState.activeSeconds = Math.min(
+    dailyGoalState.goalSeconds,
+    dailyGoalState.activeSeconds + elapsed
+  );
+
+  if (dailyGoalState.activeSeconds !== previous) {
+    renderDailyGoal();
+
+    if (Date.now() - dailyGoalLastPersistedAt >= 10000) {
+      persistDailyGoal(false);
+    }
+  }
+}
+
+function pauseDailyGoalTracking() {
+  updateDailyGoalActiveTime();
+
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+
+  persistDailyGoal(true);
+}
+
+function startDailyGoalTracking() {
+  if (dailyGoalTrackingTimer !== null) {
+    clearInterval(dailyGoalTrackingTimer);
+  }
+
+  dailyGoalTrackingTimer = window.setInterval(
+    updateDailyGoalActiveTime,
+    250
+  );
+
+  document.addEventListener("visibilitychange",() => {
+    if (document.hidden) {
+      pauseDailyGoalTracking();
+    } else {
+      dailyGoalLastActivityAt = 0;
+      dailyGoalLastTickAt = 0;
+      ensureDailyGoalDate();
+    }
+  });
+
+  window.addEventListener("blur",pauseDailyGoalTracking);
+
+  window.addEventListener("focus",() => {
+    dailyGoalLastActivityAt = 0;
+    dailyGoalLastTickAt = 0;
+    ensureDailyGoalDate();
+  });
+
+  window.addEventListener("pagehide",() => {
+    updateDailyGoalActiveTime();
+    saveGuestDailyGoal();
+    persistDailyGoal(true);
+  });
+
+  window.addEventListener("beforeunload",() => {
+    updateDailyGoalActiveTime();
+    saveGuestDailyGoal();
+    persistDailyGoal(true);
+  });
+}
 
 
 /* ==========================================================
@@ -1432,55 +1671,34 @@ function randomSymbolToken() {
   const length = 3 + Math.floor(Math.random() * 5);
   let output = "";
 
-  for (let i = 0; i < length; i++) {
-    output += randomItem(SYMBOLS);
-  }
+  for (let i = 0; i < length; i++) output += randomItem(SYMBOLS);
 
   return output;
 }
 
 function randomMixedCaseWord() {
-  const word = randomItem(WORDS);
-
-  return word
-    .split("")
-    .map(character => Math.random() < 0.5
-      ? character.toLowerCase()
-      : character.toUpperCase()
-    )
-    .join("");
+  return randomItem(WORDS).split("").map(character =>
+    Math.random() < .5 ? character.toLowerCase() : character.toUpperCase()
+  ).join("");
 }
 
 function randomEnglishWord() {
-  if (state.englishAlphabet === "mix") {
-    return randomMixedCaseWord();
-  }
-
-  return randomItem(WORDS).toLowerCase();
+  return state.englishAlphabet === "mix"
+    ? randomMixedCaseWord()
+    : randomItem(WORDS).toLowerCase();
 }
 
 function randomMixedCharacterToken() {
   const selectedTypes = state.mixedCharacterTypes.length
     ? state.mixedCharacterTypes
-    : ["small", "big", "numbers", "symbols"];
+    : ["small","big","numbers","symbols"];
 
-  const selectedType = randomItem(selectedTypes);
-
-  switch (selectedType) {
-    case "small":
-      return randomItem(WORDS).toLowerCase();
-
-    case "big":
-      return randomItem(WORDS).toUpperCase();
-
-    case "numbers":
-      return randomNumberToken();
-
-    case "symbols":
-      return randomSymbolToken();
-
-    default:
-      return randomItem(WORDS).toLowerCase();
+  switch (randomItem(selectedTypes)) {
+    case "small": return randomItem(WORDS).toLowerCase();
+    case "big": return randomItem(WORDS).toUpperCase();
+    case "numbers": return randomNumberToken();
+    case "symbols": return randomSymbolToken();
+    default: return randomItem(WORDS).toLowerCase();
   }
 }
 
@@ -1488,12 +1706,11 @@ function makeToken() {
   if (state.mode === "numbers") return randomNumberToken();
   if (state.mode === "symbols") return randomSymbolToken();
   if (state.mode === "mixed") return randomMixedCharacterToken();
-
   return randomEnglishWord();
 }
 
 function makeTarget() {
-  return Array.from({ length: state.words }, makeToken).join(" ");
+  return Array.from({length:state.words},makeToken).join(" ");
 }
 
 
@@ -1505,25 +1722,25 @@ function prepareKeyboardInputTarget() {
   const target = $("targetText");
   if (!target) return;
 
-  target.setAttribute("tabindex", "0");
-  target.setAttribute("aria-label", "SIGMA KEY typing area");
-  target.setAttribute("spellcheck", "false");
-  target.setAttribute("autocorrect", "off");
-  target.setAttribute("autocapitalize", "off");
+  target.setAttribute("tabindex","0");
+  target.setAttribute("aria-label","SIGMA KEY typing area");
+  target.setAttribute("spellcheck","false");
+  target.setAttribute("autocorrect","off");
+  target.setAttribute("autocapitalize","off");
 
-  target.style.setProperty("outline", "none", "important");
-  target.style.setProperty("user-select", "none", "important");
+  target.style.setProperty("outline","none","important");
+  target.style.setProperty("user-select","none","important");
 
   const oldInput = $("typingInput");
 
   if (oldInput) {
     oldInput.value = "";
     oldInput.disabled = true;
-    oldInput.setAttribute("autocomplete", "off");
-    oldInput.setAttribute("spellcheck", "false");
-    oldInput.setAttribute("autocorrect", "off");
-    oldInput.setAttribute("autocapitalize", "off");
-    oldInput.setAttribute("writingsuggestions", "false");
+    oldInput.setAttribute("autocomplete","off");
+    oldInput.setAttribute("spellcheck","false");
+    oldInput.setAttribute("autocorrect","off");
+    oldInput.setAttribute("autocapitalize","off");
+    oldInput.setAttribute("writingsuggestions","false");
   }
 
   const terminal = $("terminal");
@@ -1531,18 +1748,16 @@ function prepareKeyboardInputTarget() {
   if (terminal && !terminal.dataset.keyboardFocusReady) {
     terminal.dataset.keyboardFocusReady = "true";
 
-    terminal.addEventListener("click", event => {
+    terminal.addEventListener("click",event => {
       if (state.finished) return;
-      if (event.target.closest("button, input, select, textarea, a, form")) return;
-
+      if (event.target.closest("button,input,select,textarea,a,form")) return;
       focusTypingTarget();
     });
   }
 
   if (!target.dataset.keyboardFocusReady) {
     target.dataset.keyboardFocusReady = "true";
-
-    target.addEventListener("click", () => {
+    target.addEventListener("click",() => {
       if (!state.finished) focusTypingTarget();
     });
   }
@@ -1550,7 +1765,7 @@ function prepareKeyboardInputTarget() {
 
 function focusTypingTarget() {
   const target = $("targetText");
-  if (target) target.focus({ preventScroll: true });
+  if (target) target.focus({preventScroll:true});
 }
 
 
@@ -1562,17 +1777,17 @@ function updateLastMissionStats() {
   const last = state.results[0];
 
   if (!last) {
-    setText("lastWpm", "—");
-    setText("lastAccuracy", "—");
-    setText("lastMistakes", "—");
-    setText("lastScore", "—");
+    setText("lastWpm","—");
+    setText("lastAccuracy","—");
+    setText("lastMistakes","—");
+    setText("lastScore","—");
     return;
   }
 
-  setText("lastWpm", `${safeNumber(last.wpm)} WPM`);
-  setText("lastAccuracy", `${safeNumber(last.accuracy)}%`);
-  setText("lastMistakes", String(safeNumber(last.mistakes)));
-  setText("lastScore", String(safeNumber(last.score)));
+  setText("lastWpm",`${safeNumber(last.wpm)} WPM`);
+  setText("lastAccuracy",`${safeNumber(last.accuracy)}%`);
+  setText("lastMistakes",String(safeNumber(last.mistakes)));
+  setText("lastScore",String(safeNumber(last.score)));
 }
 
 
@@ -1583,18 +1798,21 @@ function updateLastMissionStats() {
 function prepareMission() {
   stopTimer();
 
+  // Pause the Daily Goal clock without resetting its accumulated progress.
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+
   state.words = selectedWordCount();
   state.seconds = selectedTime();
   state.mode = $("modeSetting")?.value || state.mode || "words";
   state.caseMode = $("caseSetting")?.value || state.caseMode || "strict";
-
   state.englishAlphabet = selectedEnglishAlphabet();
 
   const selectedTypes = selectedMixedCharacterTypes();
 
   state.mixedCharacterTypes = selectedTypes.length
     ? selectedTypes
-    : ["small", "big", "numbers", "symbols"];
+    : ["small","big","numbers","symbols"];
 
   state.target = makeTarget();
   state.typed = "";
@@ -1623,19 +1841,19 @@ function prepareMission() {
   prepareCapsLockWarning();
   setKeyboardTypingImage(false);
 
-  setText("inputStatus", "READY");
-  setText("missionHint", "Type any character to begin.");
+  setText("inputStatus","READY");
+  setText("missionHint","Type any character to begin.");
 
-  setHTML("timeLeft", `${state.seconds}<span>s</span>`);
-  setHTML("wpm", `0 <span>WPM</span>`);
-  setHTML("accuracy", `100<span>%</span>`);
-  setHTML("mistakes", `0 <span>ERRORS</span>`);
-  setText("score", "0");
+  setHTML("timeLeft",`${state.seconds}<span>s</span>`);
+  setHTML("wpm",'0 <span>WPM</span>');
+  setHTML("accuracy",'100<span>%</span>');
+  setHTML("mistakes",'0 <span>ERRORS</span>');
+  setText("score","0");
 
   updateLastMissionStats();
 
-  setText("charCount", "0");
-  setText("wordCount", `0 / ${state.words}`);
+  setText("charCount","0");
+  setText("wordCount",`0 / ${state.words}`);
 
   $("resultOverlay")?.classList.add("hidden");
   $("resultOverlay")?.classList.remove("failed");
@@ -1681,21 +1899,19 @@ function renderTarget(typedText) {
 
 function startMission() {
   if (state.started || state.finished) return;
-
   if (!state.target) prepareMission();
 
   state.started = true;
   setKeyboardTypingImage(true);
-
   state.startTime = Date.now();
 
   prepareKeyboardInputTarget();
   focusTypingTarget();
 
-  setText("inputStatus", "ACTIVE");
-  setText("missionHint", "MISSION ACTIVE // Type the target exactly.");
+  setText("inputStatus","ACTIVE");
+  setText("missionHint","MISSION ACTIVE // Type the target exactly.");
 
-  state.timerId = window.setInterval(updateTimer, 100);
+  state.timerId = window.setInterval(updateTimer,100);
 
   renderTarget(state.typed);
   updateLearningScene();
@@ -1715,16 +1931,15 @@ function stopTimer() {
 
 function elapsedSeconds() {
   if (!state.startTime) return 0;
-
   const end = state.finished ? state.endTime : Date.now();
-  return Math.max(0.001, (end - state.startTime) / 1000);
+  return Math.max(.001,(end - state.startTime) / 1000);
 }
 
 function getTyped() {
   return state.typed;
 }
 
-function compareChars(a, b) {
+function compareChars(a,b) {
   return state.caseMode === "ignore"
     ? a.toLowerCase() === b.toLowerCase()
     : a === b;
@@ -1732,7 +1947,6 @@ function compareChars(a, b) {
 
 function isTargetComplete(typed) {
   if (typed.length !== state.target.length) return false;
-
   return state.caseMode === "ignore"
     ? typed.toLowerCase() === state.target.toLowerCase()
     : typed === state.target;
@@ -1741,8 +1955,8 @@ function isTargetComplete(typed) {
 function countCorrectChars(typed) {
   let correct = 0;
 
-  for (let i = 0; i < Math.min(typed.length, state.target.length); i++) {
-    if (compareChars(typed[i], state.target[i])) correct++;
+  for (let i = 0; i < Math.min(typed.length,state.target.length); i++) {
+    if (compareChars(typed[i],state.target[i])) correct++;
   }
 
   return correct;
@@ -1762,9 +1976,9 @@ function getAccuracy() {
   );
 }
 
-function getScore(wpm, accuracy, won) {
+function getScore(wpm,accuracy,won) {
   const base = Math.round(wpm * accuracy);
-  return won ? Math.max(0, base) : Math.max(0, Math.round(base * 0.25));
+  return won ? Math.max(0,base) : Math.max(0,Math.round(base * .25));
 }
 
 
@@ -1776,15 +1990,15 @@ function updateTimer() {
   if (!state.started || state.finished) return;
 
   const elapsed = (Date.now() - state.startTime) / 1000;
-  const remaining = Math.max(0, state.seconds - elapsed);
+  const remaining = Math.max(0,state.seconds - elapsed);
 
-  setHTML("timeLeft", `${Math.ceil(remaining)}<span>s</span>`);
+  setHTML("timeLeft",`${Math.ceil(remaining)}<span>s</span>`);
 
   updateLiveStats();
 
   if (remaining <= 0) {
     const success = isTargetComplete(getTyped());
-    finishMission(success, success ? "MISSION COMPLETE" : "TIME EXPIRED");
+    finishMission(success,success ? "MISSION COMPLETE" : "TIME EXPIRED");
   }
 }
 
@@ -1795,7 +2009,6 @@ function updateTimer() {
 
 function updateLiveStats() {
   const typed = getTyped();
-
   const wpm = getWpm();
   const accuracy = getAccuracy();
 
@@ -1803,15 +2016,15 @@ function updateLiveStats() {
     ? typed.trim().split(/\s+/).length
     : 0;
 
-  setHTML("wpm", `${wpm} <span>WPM</span>`);
-  setHTML("accuracy", `${accuracy}<span>%</span>`);
-  setHTML("mistakes", `${state.mistakes} <span>ERRORS</span>`);
+  setHTML("wpm",`${wpm} <span>WPM</span>`);
+  setHTML("accuracy",`${accuracy}<span>%</span>`);
+  setHTML("mistakes",`${state.mistakes} <span>ERRORS</span>`);
 
-  const liveScore = Math.max(0, Math.round(wpm * accuracy));
-  setText("score", String(liveScore));
+  const liveScore = Math.max(0,Math.round(wpm * accuracy));
+  setText("score",String(liveScore));
 
-  setText("charCount", String(typed.length));
-  setText("wordCount", `${Math.min(completedWords, state.words)} / ${state.words}`);
+  setText("charCount",String(typed.length));
+  setText("wordCount",`${Math.min(completedWords,state.words)} / ${state.words}`);
 }
 
 
@@ -1823,7 +2036,7 @@ function isInteractiveElement(element) {
   if (!element || !element.closest) return false;
 
   return Boolean(
-    element.closest("input, textarea, select, button, a, form, [contenteditable='true']")
+    element.closest("input,textarea,select,button,a,form,[contenteditable='true']")
   );
 }
 
@@ -1866,7 +2079,10 @@ function handleGameKeydown(event) {
 
     if (state.typed.length === 0) return;
 
-    state.typed = state.typed.slice(0, -1);
+    // Backspace counts as typing activity only when it removes a character.
+    recordDailyGoalTypingActivity();
+
+    state.typed = state.typed.slice(0,-1);
     state.lastTyped = state.typed;
 
     const newLength = state.typed.length;
@@ -1899,9 +2115,12 @@ function handleGameKeydown(event) {
 
   if (expectedChar === undefined) return;
 
+  // Every printable typing key counts, including incorrect attempts.
+  recordDailyGoalTypingActivity();
+
   state.totalKeys++;
 
-  if (!compareChars(enteredChar, expectedChar)) {
+  if (!compareChars(enteredChar,expectedChar)) {
     state.mistakes++;
     state.pendingErrorPositions.add(position);
 
@@ -1922,19 +2141,25 @@ function handleGameKeydown(event) {
   updateLiveStats();
 
   if (isTargetComplete(state.typed)) {
-    finishMission(true, "MISSION COMPLETE");
+    finishMission(true,"MISSION COMPLETE");
   }
 }
 
-document.addEventListener("keydown", handleGameKeydown, true);
+document.addEventListener("keydown",handleGameKeydown,true);
 
 
 /* ==========================================================
    28. FINISH MISSION
    ========================================================== */
 
-function finishMission(success, message) {
+function finishMission(success,message) {
   if (state.finished) return;
+
+  // Capture active typing time before stopping the mission.
+  updateDailyGoalActiveTime();
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+  persistDailyGoal(true);
 
   state.finished = true;
   state.endTime = Date.now();
@@ -1945,11 +2170,10 @@ function finishMission(success, message) {
   const typed = getTyped();
   const wpm = getWpm();
   const accuracy = getAccuracy();
-  const score = getScore(wpm, accuracy, success);
+  const score = getScore(wpm,accuracy,success);
 
-  const elapsed = Math.min(state.seconds, Math.round(elapsedSeconds()));
+  const elapsed = Math.min(state.seconds,Math.round(elapsedSeconds()));
 
-  // Capture the local best BEFORE adding this mission.
   const previousLocalBest = bestLocal("score");
 
   const input = $("typingInput");
@@ -1962,41 +2186,40 @@ function finishMission(success, message) {
 
   $("targetText")?.blur();
 
-  setText("inputStatus", "MISSION COMPLETE");
+  setText("inputStatus","MISSION COMPLETE");
 
   const overlay = $("resultOverlay");
-
   overlay?.classList.remove("hidden");
-  overlay?.classList.toggle("failed", !success);
+  overlay?.classList.toggle("failed",!success);
 
-  setText("resultWord", success ? "SUCCESS" : "FAILED");
-  setText("resultMessage", message);
+  setText("resultWord",success ? "SUCCESS" : "FAILED");
+  setText("resultMessage",message);
 
-  setText("finalWpm", `${wpm} WPM`);
-  setText("finalScore", String(score));
-  setText("finalMistakes", String(state.mistakes));
+  setText("finalWpm",`${wpm} WPM`);
+  setText("finalScore",String(score));
+  setText("finalMistakes",String(state.mistakes));
 
-  setText("score", String(score));
+  setText("score",String(score));
 
   updateKeyboardGuide();
 
   const record = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    date: new Date().toISOString(),
-    result: success ? "SUCCESS" : "FAILED",
-    words: state.words,
+    id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+    date:new Date().toISOString(),
+    result:success ? "SUCCESS" : "FAILED",
+    words:state.words,
     wpm,
     accuracy,
-    mistakes: state.mistakes,
+    mistakes:state.mistakes,
     score,
-    seconds: elapsed,
-    mode: state.mode,
-    typedLength: typed.length,
-    targetLength: state.target.length
+    seconds:elapsed,
+    mode:state.mode,
+    typedLength:typed.length,
+    targetLength:state.target.length
   };
 
   state.results.unshift(record);
-  state.results = state.results.slice(0, 100);
+  state.results = state.results.slice(0,100);
 
   writeLocalResults();
 
@@ -2004,11 +2227,11 @@ function finishMission(success, message) {
   renderHistory();
   updateTopStats();
 
-  setText("recordsStatus", "Mission record is being submitted...");
+  setText("recordsStatus","Mission record is being submitted...");
 
-  publishScore(record, previousLocalBest).catch(error => {
-    console.error("Score publishing error:", error);
-    setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
+  publishScore(record,previousLocalBest).catch(error => {
+    console.error("Score publishing error:",error);
+    setText("recordsStatus",`Record not saved: ${error.message || "Unknown error"}`);
   });
 }
 
@@ -2017,7 +2240,7 @@ function finishMission(success, message) {
    29. RESULT RETRY
    ========================================================== */
 
-on("overlayRetry", "click", () => {
+on("overlayRetry","click",() => {
   prepareMission();
   focusTypingTarget();
 });
@@ -2038,25 +2261,24 @@ function readLocalResults() {
 
 function writeLocalResults() {
   try {
-    localStorage.setItem("sigmaKeyResults", JSON.stringify(state.results));
+    localStorage.setItem("sigmaKeyResults",JSON.stringify(state.results));
   } catch (error) {
-    console.warn("Local history could not be saved.", error);
+    console.warn("Local history could not be saved.",error);
   }
 }
 
 function bestLocal(field) {
   return state.results.reduce(
-    (best, row) => Math.max(best, safeNumber(row[field])),
+    (best,row) => Math.max(best,safeNumber(row[field])),
     0
   );
 }
 
 function updateTopStats() {
-  setHTML("bestWpm", `${bestLocal("wpm")} <i>WPM</i>`);
-  setText("bestScore", String(bestLocal("score")));
-
-  setHTML("recordBestWpm", `${bestLocal("wpm")} <span>WPM</span>`);
-  setText("recordBestScore", String(bestLocal("score")));
+  setHTML("bestWpm",`${bestLocal("wpm")} <i>WPM</i>`);
+  setText("bestScore",String(bestLocal("score")));
+  setHTML("recordBestWpm",`${bestLocal("wpm")} <span>WPM</span>`);
+  setText("recordBestScore",String(bestLocal("score")));
 }
 
 
@@ -2085,29 +2307,15 @@ function renderHistory() {
 
   const latest = state.results[0];
 
-  setHTML("latestReport", `
+  setHTML("latestReport",`
     <p class="eyebrow">// LATEST MISSION REPORT</p>
     <h2>MISSION REPORT</h2>
-
     <div class="metrics">
-      <div class="metric">
-        <small>SPEED</small>
-        <strong>${safeNumber(latest.wpm)}<span> WPM</span></strong>
-      </div>
-      <div class="metric">
-        <small>SCORE</small>
-        <strong>${safeNumber(latest.score)}</strong>
-      </div>
-      <div class="metric">
-        <small>ACCURACY</small>
-        <strong>${safeNumber(latest.accuracy)}<span>%</span></strong>
-      </div>
-      <div class="metric">
-        <small>MISTAKES</small>
-        <strong>${safeNumber(latest.mistakes)}</strong>
-      </div>
+      <div class="metric"><small>SPEED</small><strong>${safeNumber(latest.wpm)}<span> WPM</span></strong></div>
+      <div class="metric"><small>SCORE</small><strong>${safeNumber(latest.score)}</strong></div>
+      <div class="metric"><small>ACCURACY</small><strong>${safeNumber(latest.accuracy)}<span>%</span></strong></div>
+      <div class="metric"><small>MISTAKES</small><strong>${safeNumber(latest.mistakes)}</strong></div>
     </div>
-
     <p class="muted small">
       Words configured: ${safeNumber(latest.words)}
       · Time used: ${safeNumber(latest.seconds)}s
@@ -2153,19 +2361,19 @@ function updateLearningScene() {
   }
 
   const activeKey = document.querySelector(
-    ".lesson-card.active, .lesson-card.selected, [data-lesson].active"
+    ".lesson-card.active,.lesson-card.selected,[data-lesson].active"
   );
 
   if (activeKey) {
     const lessonName = activeKey.dataset.lesson || activeKey.textContent.trim();
-    setText("learningVisualStatus", `TRAINING MODE // ${lessonName.toUpperCase()}`);
+    setText("learningVisualStatus",`TRAINING MODE // ${lessonName.toUpperCase()}`);
   }
 }
 
 document.querySelectorAll("[data-lesson]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click",() => {
     document.querySelectorAll("[data-lesson]").forEach(item => {
-      item.classList.remove("active", "selected");
+      item.classList.remove("active","selected");
     });
 
     button.classList.add("active");
@@ -2199,12 +2407,12 @@ function closeAuthModal() {
 function updateAuthModal() {
   const signedIn = Boolean(state.user);
 
-  $("nameLabel")?.classList.toggle("hidden", state.authMode !== "signup" || signedIn);
-  $("playerName")?.classList.toggle("hidden", state.authMode !== "signup" || signedIn);
-  $("authForm")?.classList.toggle("hidden", signedIn);
-  $("authModeBtn")?.classList.toggle("hidden", signedIn);
-  $("signOutBtn")?.classList.toggle("hidden", !signedIn);
-  $("googleSignInBtn")?.classList.toggle("hidden", signedIn);
+  $("nameLabel")?.classList.toggle("hidden",state.authMode !== "signup" || signedIn);
+  $("playerName")?.classList.toggle("hidden",state.authMode !== "signup" || signedIn);
+  $("authForm")?.classList.toggle("hidden",signedIn);
+  $("authModeBtn")?.classList.toggle("hidden",signedIn);
+  $("signOutBtn")?.classList.toggle("hidden",!signedIn);
+  $("googleSignInBtn")?.classList.toggle("hidden",signedIn);
 
   setHTML(
     "authTitle",
@@ -2215,7 +2423,7 @@ function updateAuthModal() {
         : `SIGN <span class="green">IN</span>`
   );
 
-  setText("authSubmitBtn", state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN");
+  setText("authSubmitBtn",state.authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN");
 
   let modalAvatar = $("modalProfileAvatar");
 
@@ -2224,10 +2432,10 @@ function updateAuthModal() {
       modalAvatar = document.createElement("div");
       modalAvatar.id = "modalProfileAvatar";
       modalAvatar.style.cssText = "display:flex;justify-content:center;margin:18px 0;";
-      $("authTitle")?.insertAdjacentElement("afterend", modalAvatar);
+      $("authTitle")?.insertAdjacentElement("afterend",modalAvatar);
     }
 
-    modalAvatar.replaceChildren(createAvatar(state.profileName, state.avatarUrl, 64));
+    modalAvatar.replaceChildren(createAvatar(state.profileName,state.avatarUrl,64));
   } else if (modalAvatar) {
     modalAvatar.remove();
   }
@@ -2240,16 +2448,16 @@ function updateAuthModal() {
   );
 }
 
-on("signInBtn", "click", openAuthModal);
-on("closeAuthBtn", "click", closeAuthModal);
+on("signInBtn","click",openAuthModal);
+on("closeAuthBtn","click",closeAuthModal);
 
-on("authModal", "click", event => {
+on("authModal","click",event => {
   if (event.target === $("authModal")) closeAuthModal();
 });
 
-on("authModeBtn", "click", () => {
+on("authModeBtn","click",() => {
   state.authMode = state.authMode === "signin" ? "signup" : "signin";
-  setText("authMessage", "");
+  setText("authMessage","");
   updateAuthModal();
 });
 
@@ -2258,9 +2466,9 @@ on("authModeBtn", "click", () => {
    34. GOOGLE SIGN IN
    ========================================================== */
 
-on("googleSignInBtn", "click", async () => {
+on("googleSignInBtn","click",async () => {
   if (!supabaseClient) {
-    setText("authMessage", "Supabase is not configured. Please check the project URL and public key.");
+    setText("authMessage","Supabase is not configured. Please check the project URL and public key.");
     return;
   }
 
@@ -2271,7 +2479,7 @@ on("googleSignInBtn", "click", async () => {
     googleButton.textContent = "CONNECTING TO GOOGLE...";
   }
 
-  setText("authMessage", "Redirecting to Google sign-in...");
+  setText("authMessage","Redirecting to Google sign-in...");
 
   try {
     const redirectTo = new URL(
@@ -2279,25 +2487,20 @@ on("googleSignInBtn", "click", async () => {
       window.location.origin
     ).toString();
 
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
+    const {error} = await supabaseClient.auth.signInWithOAuth({
+      provider:"google",
+      options:{
         redirectTo,
-        queryParams: {
-          prompt: "select_account"
-        }
+        queryParams:{prompt:"select_account"}
       }
     });
 
     if (error) throw error;
 
   } catch (error) {
-    console.error("Google sign-in error:", error);
+    console.error("Google sign-in error:",error);
 
-    setText(
-      "authMessage",
-      error.message || "Google sign-in could not be started."
-    );
+    setText("authMessage",error.message || "Google sign-in could not be started.");
 
     if (googleButton) {
       googleButton.disabled = false;
@@ -2311,11 +2514,11 @@ on("googleSignInBtn", "click", async () => {
    35. EMAIL AUTHENTICATION
    ========================================================== */
 
-on("authForm", "submit", async event => {
+on("authForm","submit",async event => {
   event.preventDefault();
 
   if (!supabaseClient) {
-    setText("authMessage", "Supabase is not configured yet. Add your project URL and public key.");
+    setText("authMessage","Supabase is not configured yet. Add your project URL and public key.");
     return;
   }
 
@@ -2326,14 +2529,14 @@ on("authForm", "submit", async event => {
   const submitButton = $("authSubmitBtn");
   if (submitButton) submitButton.disabled = true;
 
-  setText("authMessage", "Please wait...");
+  setText("authMessage","Please wait...");
 
   try {
     if (state.authMode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({
+      const {data,error} = await supabaseClient.auth.signUp({
         email,
         password,
-        options: { data: { display_name: displayName } }
+        options:{data:{display_name:displayName}}
       });
 
       if (error) throw error;
@@ -2346,15 +2549,16 @@ on("authForm", "submit", async event => {
         state.profileName = displayName;
 
         await loadAccountSettings(data.user);
+        await loadDailyGoal(data.user);
 
-        setText("authMessage", "Account created and signed in.");
+        setText("authMessage","Account created and signed in.");
       } else {
-        setText("authMessage", "Account request sent. Check your email to confirm, then sign in.");
+        setText("authMessage","Account request sent. Check your email to confirm, then sign in.");
         return;
       }
 
     } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
+      const {data,error} = await supabaseClient.auth.signInWithPassword({
         email,
         password
       });
@@ -2370,8 +2574,9 @@ on("authForm", "submit", async event => {
 
       await saveProfile(state.profileName);
       await loadAccountSettings(data.user);
+      await loadDailyGoal(data.user);
 
-      setText("authMessage", "Signed in successfully.");
+      setText("authMessage","Signed in successfully.");
     }
 
     updateAuthButton();
@@ -2379,7 +2584,7 @@ on("authForm", "submit", async event => {
     await loadLeaderboard();
 
   } catch (error) {
-    setText("authMessage", error.message || "Authentication failed.");
+    setText("authMessage",error.message || "Authentication failed.");
   } finally {
     if (submitButton) submitButton.disabled = false;
   }
@@ -2393,18 +2598,18 @@ on("authForm", "submit", async event => {
 async function saveProfile(displayName) {
   if (!supabaseClient || !state.user) return;
 
-  const safeName = String(displayName || "Player").trim().slice(0, 24) || "Player";
+  const safeName = String(displayName || "Player").trim().slice(0,24) || "Player";
   const avatarUrl = getUserAvatar(state.user) || state.avatarUrl || null;
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("sigma_profiles")
     .upsert({
-      user_id: state.user.id,
-      display_name: safeName,
-      avatar_url: avatarUrl,
-      updated_at: new Date().toISOString()
-    }, {
-      onConflict: "user_id"
+      user_id:state.user.id,
+      display_name:safeName,
+      avatar_url:avatarUrl,
+      updated_at:new Date().toISOString()
+    },{
+      onConflict:"user_id"
     });
 
   if (error) throw error;
@@ -2418,19 +2623,23 @@ async function saveProfile(displayName) {
    37. SIGN OUT
    ========================================================== */
 
-on("signOutBtn", "click", async () => {
+on("signOutBtn","click",async () => {
   if (supabaseClient) {
-    const { error } = await supabaseClient.auth.signOut();
+    const {error} = await supabaseClient.auth.signOut();
 
     if (error) {
-      setText("authMessage", error.message);
+      setText("authMessage",error.message);
       return;
     }
   }
 
+  pauseDailyGoalTracking();
+
   state.user = null;
   state.profileName = "";
   state.avatarUrl = "";
+
+  await loadDailyGoal(null);
 
   updateAuthButton();
   updateAuthModal();
@@ -2451,10 +2660,10 @@ function updateAuthButton() {
   if (state.user) {
     const name = state.profileName || state.user.email?.split("@")[0] || "Player";
 
-    button.appendChild(createAvatar(name, state.avatarUrl, 25));
+    button.appendChild(createAvatar(name,state.avatarUrl,25));
 
     const label = document.createElement("span");
-    label.textContent = `ACCOUNT: ${name.slice(0, 12)}`;
+    label.textContent = `ACCOUNT: ${name.slice(0,12)}`;
     button.appendChild(label);
 
     button.style.display = "inline-flex";
@@ -2476,7 +2685,7 @@ function updateAuthButton() {
 async function getCurrentUser() {
   if (!supabaseClient) throw new Error("Supabase client is not initialized.");
 
-  const { data, error } = await supabaseClient.auth.getSession();
+  const {data,error} = await supabaseClient.auth.getSession();
   if (error) throw error;
 
   const user = data?.session?.user || null;
@@ -2492,7 +2701,6 @@ async function getCurrentUser() {
       "Player";
 
     state.avatarUrl = getUserAvatar(user) || state.avatarUrl || "";
-
     updateAuthButton();
   }
 
@@ -2501,7 +2709,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   40. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
+   40. INITIALIZE AUTHENTICATION
    ========================================================== */
 
 async function initAuth() {
@@ -2550,30 +2758,20 @@ async function initAuth() {
     profileSyncUserId = user.id;
 
     try {
-      const { data: profile, error: profileError } =
-        await supabaseClient
-          .from("sigma_profiles")
-          .select("display_name, avatar_url")
-          .eq("user_id", user.id)
-          .maybeSingle();
+      const {data:profile,error:profileError} = await supabaseClient
+        .from("sigma_profiles")
+        .select("display_name,avatar_url")
+        .eq("user_id",user.id)
+        .maybeSingle();
 
       if (profileError) throw profileError;
       if (state.user?.id !== user.id) return;
 
-      if (profile?.display_name) {
-        state.profileName = profile.display_name;
-      }
+      if (profile?.display_name) state.profileName = profile.display_name;
 
-      state.avatarUrl =
-        profile?.avatar_url ||
-        getUserAvatar(user) ||
-        "";
+      state.avatarUrl = profile?.avatar_url || getUserAvatar(user) || "";
 
-      if (
-        !profile ||
-        !profile.display_name ||
-        !profile.avatar_url
-      ) {
+      if (!profile || !profile.display_name || !profile.avatar_url) {
         await saveProfile(state.profileName);
       }
 
@@ -2581,15 +2779,13 @@ async function initAuth() {
       updateAuthModal();
 
     } catch (error) {
-      console.error("Profile sync error:", error);
+      console.error("Profile sync error:",error);
     } finally {
-      if (profileSyncUserId === user.id) {
-        profileSyncUserId = null;
-      }
+      if (profileSyncUserId === user.id) profileSyncUserId = null;
     }
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
+  supabaseClient.auth.onAuthStateChange((event,session) => {
     const user = session?.user || null;
 
     if (user) {
@@ -2605,32 +2801,32 @@ async function initAuth() {
           if (state.user?.id !== user.id) return;
 
           await loadAccountSettings(user);
+          await loadDailyGoal(user);
           await syncUserProfile(user);
-        }, 0);
+        },0);
       }
 
       window.setTimeout(() => {
-        if (state.user?.id === user.id) {
-          loadLeaderboard();
-        }
-      }, 0);
+        if (state.user?.id === user.id) loadLeaderboard();
+      },0);
 
       return;
     }
 
     if (event === "SIGNED_OUT") {
+      pauseDailyGoalTracking();
       clearUserSession();
       profileSyncUserId = null;
 
-      window.setTimeout(() => {
+      window.setTimeout(async () => {
+        await loadDailyGoal(null);
         loadLeaderboard();
-      }, 0);
+      },0);
     }
   });
 
   try {
-    const { data, error } = await supabaseClient.auth.getSession();
-
+    const {data,error} = await supabaseClient.auth.getSession();
     if (error) throw error;
 
     const session = data?.session || null;
@@ -2640,9 +2836,10 @@ async function initAuth() {
 
       await syncUserProfile(session.user);
       await loadAccountSettings(session.user);
-
+      await loadDailyGoal(session.user);
     } else {
       console.info("SIGMA KEY: No active login session was found.");
+      await loadDailyGoal(null);
     }
 
     initializationComplete = true;
@@ -2653,7 +2850,7 @@ async function initAuth() {
     await loadLeaderboard();
 
   } catch (error) {
-    console.error("Authentication initialization error:", error);
+    console.error("Authentication initialization error:",error);
 
     setText(
       "recordsStatus",
@@ -2675,23 +2872,16 @@ async function initAuth() {
    + RANK #1 PRIORITY OVER PERSONAL BEST
    ========================================================== */
 
-async function publishScore(record, previousLocalBest = 0) {
-  // Supabase unavailable: use local comparison only.
+async function publishScore(record,previousLocalBest = 0) {
   if (!supabaseClient) {
-    if (Number(record.score) > Number(previousLocalBest)) {
-      showPersonalBestToast();
-    }
-
+    if (Number(record.score) > Number(previousLocalBest)) showPersonalBestToast();
     throw new Error("Supabase client is not initialized.");
   }
 
   const user = await getCurrentUser();
 
   if (!user) {
-    // Signed-out player: compare against local previous best.
-    if (Number(record.score) > Number(previousLocalBest)) {
-      showPersonalBestToast();
-    }
+    if (Number(record.score) > Number(previousLocalBest)) showPersonalBestToast();
 
     setText(
       "recordsStatus",
@@ -2711,39 +2901,37 @@ async function publishScore(record, previousLocalBest = 0) {
 
   const avatarUrl = getUserAvatar(user) || state.avatarUrl || null;
 
-  const { error: profileError } = await supabaseClient
+  const {error:profileError} = await supabaseClient
     .from("sigma_profiles")
     .upsert({
-      user_id: user.id,
-      display_name: displayName,
-      avatar_url: avatarUrl,
-      updated_at: new Date().toISOString()
-    }, {
-      onConflict: "user_id"
+      user_id:user.id,
+      display_name:displayName,
+      avatar_url:avatarUrl,
+      updated_at:new Date().toISOString()
+    },{
+      onConflict:"user_id"
     });
 
-  if (profileError) {
-    throw new Error(`Profile save failed: ${profileError.message}`);
-  }
+  if (profileError) throw new Error(`Profile save failed: ${profileError.message}`);
 
   state.avatarUrl = avatarUrl || "";
   state.profileName = displayName;
 
   const scorePayload = {
-    user_id: user.id,
-    result: record.result,
-    wpm: Number(record.wpm) || 0,
-    score: Number(record.score) || 0,
-    accuracy: Number(record.accuracy) || 0,
-    mistakes: Number(record.mistakes) || 0,
-    words: Number(record.words) || 0,
-    created_at: record.date || new Date().toISOString()
+    user_id:user.id,
+    result:record.result,
+    wpm:Number(record.wpm) || 0,
+    score:Number(record.score) || 0,
+    accuracy:Number(record.accuracy) || 0,
+    mistakes:Number(record.mistakes) || 0,
+    words:Number(record.words) || 0,
+    created_at:record.date || new Date().toISOString()
   };
 
-  const { data: existingRecord, error: fetchError } = await supabaseClient
+  const {data:existingRecord,error:fetchError} = await supabaseClient
     .from("sigma_scores")
-    .select("id, score, wpm")
-    .eq("user_id", user.id)
+    .select("id,score,wpm")
+    .eq("user_id",user.id)
     .maybeSingle();
 
   if (fetchError) {
@@ -2754,76 +2942,48 @@ async function publishScore(record, previousLocalBest = 0) {
   let achievedNewPersonalBest = false;
 
   if (!existingRecord) {
-    const { data, error } = await supabaseClient
+    const {data,error} = await supabaseClient
       .from("sigma_scores")
       .insert(scorePayload)
       .select()
       .single();
 
-    if (error) {
-      throw new Error(`Score insert failed: ${error.message}`);
-    }
+    if (error) throw new Error(`Score insert failed: ${error.message}`);
 
     savedRecord = data;
     achievedNewPersonalBest = scorePayload.score > 0;
 
-    setText("recordsStatus", "Your first leaderboard record has been saved!");
+    setText("recordsStatus","Your first leaderboard record has been saved!");
 
   } else {
     const oldScore = Number(existingRecord.score) || 0;
     const newScore = Number(scorePayload.score) || 0;
 
     if (newScore > oldScore) {
-      const { data, error } = await supabaseClient
+      const {data,error} = await supabaseClient
         .from("sigma_scores")
         .update(scorePayload)
-        .eq("id", existingRecord.id)
+        .eq("id",existingRecord.id)
         .select()
         .single();
 
-      if (error) {
-        throw new Error(`Best score update failed: ${error.message}`);
-      }
+      if (error) throw new Error(`Best score update failed: ${error.message}`);
 
       savedRecord = data;
       achievedNewPersonalBest = true;
 
-      setText(
-        "recordsStatus",
-        `New personal best! Your score improved from ${oldScore} to ${newScore}.`
-      );
+      setText("recordsStatus",`New personal best! Your score improved from ${oldScore} to ${newScore}.`);
 
     } else {
-      setText(
-        "recordsStatus",
-        `Your score was ${newScore}. Your personal best remains ${oldScore}.`
-      );
+      setText("recordsStatus",`Your score was ${newScore}. Your personal best remains ${oldScore}.`);
     }
   }
 
-  /*
-    IMPORTANT MESSAGE PRIORITY:
-
-    1. Refresh leaderboard first.
-    2. Check whether the user is currently Rank #1.
-    3. If Rank #1 was newly achieved, show Rank #1 message.
-    4. If user is Rank #1 already, do not show Personal Best.
-    5. If user is not Rank #1 and achieved a new personal best,
-       show Personal Best message.
-  */
-
   const leaderboardStatus = await loadLeaderboard();
+  const isCurrentlyRankOne = Boolean(leaderboardStatus?.isRankOne);
 
-  const isCurrentlyRankOne = Boolean(
-    leaderboardStatus?.isRankOne
-  );
-
-  // Rank #1 message has priority.
-  // Personal Best is suppressed whenever the user is Rank #1.
   if (isCurrentlyRankOne) {
-    if (leaderboardStatus.achievedRankOne) {
-      showGlobalRankOneToast();
-    }
+    if (leaderboardStatus.achievedRankOne) showGlobalRankOneToast();
   } else if (achievedNewPersonalBest) {
     showPersonalBestToast();
   }
@@ -2833,8 +2993,7 @@ async function publishScore(record, previousLocalBest = 0) {
 
 
 /* ==========================================================
-   42. SHARED TOP 100 RECORDS — ONE RECORD PER USER
-   + GLOBAL RANK #1 DETECTION
+   42. SHARED TOP 100 RECORDS
    ========================================================== */
 
 async function loadLeaderboard() {
@@ -2844,67 +3003,53 @@ async function loadLeaderboard() {
       "Supabase setup required. Local results are available in the Results tab."
     );
 
-    return {
-      isRankOne: false,
-      achievedRankOne: false
-    };
+    return {isRankOne:false,achievedRankOne:false};
   }
 
-  setText("recordsStatus", "Loading Top 100 players...");
+  setText("recordsStatus","Loading Top 100 players...");
 
   const tbody = $("recordsBody");
 
   if (tbody) {
-    tbody.innerHTML =
-      '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="muted">Loading records...</td></tr>';
   }
 
   try {
-    const { data: ranked, error: scoreError } = await supabaseClient
+    const {data:ranked,error:scoreError} = await supabaseClient
       .from("sigma_scores")
-      .select("user_id, result, wpm, score, accuracy, mistakes, words, created_at")
-      .order("score", { ascending: false })
-      .order("wpm", { ascending: false })
-      .order("created_at", { ascending: true })
+      .select("user_id,result,wpm,score,accuracy,mistakes,words,created_at")
+      .order("score",{ascending:false})
+      .order("wpm",{ascending:false})
+      .order("created_at",{ascending:true})
       .limit(100);
 
     if (scoreError) throw scoreError;
 
-    // Get current Rank #1 status and whether Rank #1 was newly achieved.
     const rankStatus = updateGlobalRankOneStatus(ranked || []);
 
-    setText("recordCount", String(ranked?.length || 0));
+    setText("recordCount",String(ranked?.length || 0));
 
     if (tbody) tbody.replaceChildren();
 
     if (!ranked || ranked.length === 0) {
       if (tbody) {
-        tbody.innerHTML =
-          '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">No shared records yet.</td></tr>';
       }
 
-      setText(
-        "recordsStatus",
-        "No shared records yet. Complete a mission while signed in."
-      );
-
+      setText("recordsStatus","No shared records yet. Complete a mission while signed in.");
       return rankStatus;
     }
 
-    const userIds = [
-      ...new Set(ranked.map(row => row.user_id).filter(Boolean))
-    ];
-
+    const userIds = [...new Set(ranked.map(row => row.user_id).filter(Boolean))];
     let profiles = [];
 
     if (userIds.length) {
-      const { data, error: profileError } = await supabaseClient
+      const {data,error:profileError} = await supabaseClient
         .from("sigma_profiles")
-        .select("user_id, display_name, avatar_url")
-        .in("user_id", userIds);
+        .select("user_id,display_name,avatar_url")
+        .in("user_id",userIds);
 
       if (profileError) throw profileError;
-
       profiles = data || [];
     }
 
@@ -2912,20 +3057,20 @@ async function loadLeaderboard() {
       profiles.map(profile => [
         profile.user_id,
         {
-          name: profile.display_name || "Player",
-          avatar: profile.avatar_url || ""
+          name:profile.display_name || "Player",
+          avatar:profile.avatar_url || ""
         }
       ])
     );
 
-    ranked.forEach((row, index) => {
+    ranked.forEach((row,index) => {
       if (!tbody) return;
 
       const tr = document.createElement("tr");
 
       const profile = profileMap.get(row.user_id) || {
-        name: "Player",
-        avatar: ""
+        name:"Player",
+        avatar:""
       };
 
       const rankCell = document.createElement("td");
@@ -2934,12 +3079,9 @@ async function loadLeaderboard() {
       const playerCell = document.createElement("td");
       const playerLayout = document.createElement("div");
 
-      playerLayout.style.cssText =
-        "display:flex;align-items:center;gap:10px;min-width:130px;";
+      playerLayout.style.cssText = "display:flex;align-items:center;gap:10px;min-width:130px;";
 
-      playerLayout.appendChild(
-        createAvatar(profile.name, profile.avatar, 30)
-      );
+      playerLayout.appendChild(createAvatar(profile.name,profile.avatar,30));
 
       const playerName = document.createElement("span");
       playerName.textContent = profile.name;
@@ -2958,14 +3100,7 @@ async function loadLeaderboard() {
       const accuracyCell = document.createElement("td");
       accuracyCell.textContent = `${safeNumber(row.accuracy)}%`;
 
-      tr.append(
-        rankCell,
-        playerCell,
-        wpmCell,
-        scoreCell,
-        accuracyCell
-      );
-
+      tr.append(rankCell,playerCell,wpmCell,scoreCell,accuracyCell);
       tbody.appendChild(tr);
     });
 
@@ -2974,11 +3109,10 @@ async function loadLeaderboard() {
       `Showing the Top ${ranked.length} players by personal best score.`
     );
 
-    // Return rank information to publishScore().
     return rankStatus;
 
   } catch (error) {
-    console.error("Leaderboard error:", error);
+    console.error("Leaderboard error:",error);
 
     setText(
       "recordsStatus",
@@ -2986,18 +3120,14 @@ async function loadLeaderboard() {
     );
 
     if (tbody) {
-      tbody.innerHTML =
-        '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
     }
 
-    return {
-      isRankOne: false,
-      achievedRankOne: false
-    };
+    return {isRankOne:false,achievedRankOne:false};
   }
 }
 
-on("refreshRecordsBtn", "click", loadLeaderboard);
+on("refreshRecordsBtn","click",loadLeaderboard);
 
 
 /* ==========================================================
@@ -3012,14 +3142,13 @@ function initialize() {
 
   state.mode = $("modeSetting")?.value || "words";
   state.caseMode = $("caseSetting")?.value || "strict";
-
   state.englishAlphabet = selectedEnglishAlphabet();
 
   const selectedTypes = selectedMixedCharacterTypes();
 
   state.mixedCharacterTypes = selectedTypes.length
     ? selectedTypes
-    : ["small", "big", "numbers", "symbols"];
+    : ["small","big","numbers","symbols"];
 
   updateModeOptionVisibility();
 
@@ -3040,12 +3169,16 @@ function initialize() {
   prepareKeyboardInputTarget();
   prepareCapsLockWarning();
 
+  // Daily Goal UI and guest progress.
+  prepareDailyGoalUI();
+  loadDailyGoal(null);
+  startDailyGoalTracking();
+
   updateCapsLockWarning(false);
 
   prepareMission();
 
   updateLastMissionStats();
-
   renderHistory();
   updateTopStats();
 
@@ -3061,7 +3194,7 @@ function initialize() {
    ========================================================== */
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  document.addEventListener("DOMContentLoaded",initialize,{once:true});
 } else {
   initialize();
 }
