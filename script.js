@@ -18,6 +18,8 @@
    + Mixed/Hacker selectable character categories
    + BLACK 3PX KEY MARKER BORDER
    + ACCOUNT-BASED SETTINGS SAVE AND RESTORE
+   + NEW PERSONAL BEST CONGRATULATIONS MESSAGE
+   + AUTOMATIC MESSAGE HIDE AFTER 6.5 SECONDS
    ========================================================== */
 
 
@@ -99,7 +101,192 @@ function escapeHTML(value) {
 
 
 /* ==========================================================
-   4. GAME STATE
+   4. NEW PERSONAL BEST CONGRATULATIONS MESSAGE
+   ========================================================== */
+
+let personalBestToastTimer = null;
+
+function preparePersonalBestToast() {
+  if ($("personalBestToast")) return;
+
+  const style = document.createElement("style");
+  style.id = "personalBestToastStyles";
+
+  style.textContent = `
+    #personalBestToast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      width: min(560px, calc(100% - 30px));
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      z-index: 999999;
+      padding: 26px 24px;
+      box-sizing: border-box;
+      text-align: center;
+      background: linear-gradient(145deg, #07170e, #020a06);
+      border: 1px solid rgba(32, 255, 130, 0.8);
+      border-radius: 14px;
+      box-shadow:
+        0 0 12px rgba(32, 255, 130, 0.28),
+        0 0 35px rgba(32, 255, 130, 0.16),
+        inset 0 0 22px rgba(32, 255, 130, 0.04);
+      color: #eafff1;
+      font-family: inherit;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.4s ease,
+        transform 0.4s ease,
+        visibility 0.4s ease;
+    }
+
+    #personalBestToast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    #personalBestToast .pb-trophy {
+      display: block;
+      font-size: 38px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 10px rgba(32, 255, 130, 0.6));
+    }
+
+    #personalBestToast .pb-heading {
+      color: #20ff82;
+      font-size: clamp(20px, 4vw, 27px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      margin: 0 0 15px;
+      text-shadow: 0 0 12px rgba(32, 255, 130, 0.35);
+    }
+
+    #personalBestToast .pb-congratulations {
+      color: #ffffff;
+      font-size: clamp(19px, 3.5vw, 24px);
+      font-weight: 900;
+      margin: 0 0 10px;
+      letter-spacing: 1px;
+    }
+
+    #personalBestToast .pb-beaten {
+      color: #20ff82;
+      font-size: clamp(13px, 2.5vw, 17px);
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 0 0 15px;
+    }
+
+    #personalBestToast .pb-description {
+      color: #c1d7c9;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 auto 20px;
+      max-width: 440px;
+    }
+
+    #personalBestToast .pb-motto {
+      color: #20ff82;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.7;
+      letter-spacing: 1px;
+      margin: 0 0 15px;
+    }
+
+    #personalBestToast .pb-footer {
+      color: #8aa995;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      border-top: 1px solid rgba(32, 255, 130, 0.2);
+      padding-top: 13px;
+      margin: 0;
+    }
+
+    @media (max-width: 480px) {
+      #personalBestToast {
+        top: 12px;
+        padding: 21px 16px;
+      }
+
+      #personalBestToast .pb-description {
+        font-size: 13px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const toast = document.createElement("div");
+  toast.id = "personalBestToast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+
+  toast.innerHTML = `
+    <span class="pb-trophy">🏆</span>
+
+    <h2 class="pb-heading">
+      NEW PERSONAL BEST!
+    </h2>
+
+    <h3 class="pb-congratulations">
+      CONGRATULATIONS!
+    </h3>
+
+    <p class="pb-beaten">
+      YOU'VE BEATEN YOUR BEST SCORE!
+    </p>
+
+    <p class="pb-description">
+      Your hard work is paying off. You've set a new personal record.
+      Keep pushing your limits and aim even higher!
+    </p>
+
+    <p class="pb-motto">
+      KEEP TYPING. KEEP IMPROVING. KEEP WINNING!
+    </p>
+
+    <p class="pb-footer">
+      SIGMA KEY // PERSONAL BEST UPDATED
+    </p>
+  `;
+
+  document.body.appendChild(toast);
+}
+
+function showPersonalBestToast() {
+  preparePersonalBestToast();
+
+  const toast = $("personalBestToast");
+  if (!toast) return;
+
+  if (personalBestToastTimer !== null) {
+    clearTimeout(personalBestToastTimer);
+    personalBestToastTimer = null;
+  }
+
+  toast.classList.remove("show");
+
+  // Restart the entrance animation.
+  void toast.offsetWidth;
+
+  toast.classList.add("show");
+
+  // Automatically hide after 6.5 seconds.
+  personalBestToastTimer = window.setTimeout(() => {
+    toast.classList.remove("show");
+    personalBestToastTimer = null;
+  }, 6500);
+}
+
+
+/* ==========================================================
+   5. GAME STATE
    ========================================================== */
 
 const state = {
@@ -142,7 +329,7 @@ let supabaseClient = null;
 
 
 /* ==========================================================
-   5. SUPABASE INITIALIZATION
+   6. SUPABASE INITIALIZATION
    ========================================================== */
 
 if (
@@ -165,7 +352,7 @@ if (
 
 
 /* ==========================================================
-   6. PROFILE AVATARS
+   7. PROFILE AVATARS
    ========================================================== */
 
 function getUserAvatar(user) {
@@ -234,7 +421,7 @@ function createAvatar(name, url, size = 32) {
 
 
 /* ==========================================================
-   7. MATRIX BACKGROUND
+   8. MATRIX BACKGROUND
    ========================================================== */
 
 (function initMatrix() {
@@ -296,7 +483,7 @@ function createAvatar(name, url, size = 32) {
 
 
 /* ==========================================================
-   8. KEYBOARD FINGER MAP
+   9. KEYBOARD FINGER MAP
    ========================================================== */
 
 const FINGER_INFO = {
@@ -369,7 +556,7 @@ function getFingerLabel(fingerName) {
 
 
 /* ==========================================================
-   9. IMAGE KEYBOARD POSITIONS
+   10. IMAGE KEYBOARD POSITIONS
    ========================================================== */
 
 const KEY_IMAGE_POSITIONS = {
@@ -429,7 +616,7 @@ const KEY_IMAGE_POSITIONS = {
 
 
 /* ==========================================================
-   10. IMAGE-BASED KEYBOARD GUIDE
+   11. IMAGE-BASED KEYBOARD GUIDE
    ========================================================== */
 
 let keyboardGuideElements = {
@@ -556,7 +743,7 @@ function setImageKeyMarker(character) {
 
 
 /* ==========================================================
-   11. LIVE GUIDE TEXT
+   12. LIVE GUIDE TEXT
    ========================================================== */
 
 function updateGuideText(character) {
@@ -615,7 +802,7 @@ function pressSceneKey() {
 
 
 /* ==========================================================
-   12. NAVIGATION
+   13. NAVIGATION
    ========================================================== */
 
 function switchPage(pageName) {
@@ -641,7 +828,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
 
 /* ==========================================================
-   13. SETTINGS — ACCOUNT-BASED PERSISTENCE
+   14. SETTINGS — ACCOUNT-BASED PERSISTENCE
    ========================================================== */
 
 function selectedWordCount() {
@@ -883,7 +1070,7 @@ on("saveSettingsBtn", "click", async () => {
 
 
 /* ==========================================================
-   14. MISSION GENERATION
+   15. MISSION GENERATION
    ========================================================== */
 
 function randomItem(array) {
@@ -971,7 +1158,7 @@ function makeTarget() {
 
 
 /* ==========================================================
-   15. KEYBOARD INPUT TARGET
+   16. KEYBOARD INPUT TARGET
    ========================================================== */
 
 function prepareKeyboardInputTarget() {
@@ -1028,7 +1215,7 @@ function focusTypingTarget() {
 
 
 /* ==========================================================
-   16. PREVIOUS MISSION STATISTICS
+   17. PREVIOUS MISSION STATISTICS
    ========================================================== */
 
 function updateLastMissionStats() {
@@ -1050,7 +1237,7 @@ function updateLastMissionStats() {
 
 
 /* ==========================================================
-   17. PREPARE MISSION
+   18. PREPARE MISSION
    ========================================================== */
 
 function prepareMission() {
@@ -1118,7 +1305,7 @@ function prepareMission() {
 
 
 /* ==========================================================
-   18. TARGET TEXT RENDERING
+   19. TARGET TEXT RENDERING
    ========================================================== */
 
 function renderTarget(typedText) {
@@ -1148,7 +1335,7 @@ function renderTarget(typedText) {
 
 
 /* ==========================================================
-   19. START MISSION — AUTOMATIC
+   20. START MISSION — AUTOMATIC
    ========================================================== */
 
 function startMission() {
@@ -1175,7 +1362,7 @@ function startMission() {
 
 
 /* ==========================================================
-   20. TIMER AND STAT HELPERS
+   21. TIMER AND STAT HELPERS
    ========================================================== */
 
 function stopTimer() {
@@ -1241,7 +1428,7 @@ function getScore(wpm, accuracy, won) {
 
 
 /* ==========================================================
-   21. TIMER UPDATE
+   22. TIMER UPDATE
    ========================================================== */
 
 function updateTimer() {
@@ -1262,7 +1449,7 @@ function updateTimer() {
 
 
 /* ==========================================================
-   22. LIVE STATISTICS
+   23. LIVE STATISTICS
    ========================================================== */
 
 function updateLiveStats() {
@@ -1288,7 +1475,7 @@ function updateLiveStats() {
 
 
 /* ==========================================================
-   23. KEYBOARD-ONLY TYPING ENGINE
+   24. KEYBOARD-ONLY TYPING ENGINE
    ========================================================== */
 
 function isInteractiveElement(element) {
@@ -1402,7 +1589,7 @@ document.addEventListener("keydown", handleGameKeydown, true);
 
 
 /* ==========================================================
-   24. FINISH MISSION
+   25. FINISH MISSION
    ========================================================== */
 
 function finishMission(success, message) {
@@ -1420,6 +1607,9 @@ function finishMission(success, message) {
   const score = getScore(wpm, accuracy, success);
 
   const elapsed = Math.min(state.seconds, Math.round(elapsedSeconds()));
+
+  // Capture the local best BEFORE adding this mission.
+  const previousLocalBest = bestLocal("score");
 
   const input = $("typingInput");
 
@@ -1475,7 +1665,9 @@ function finishMission(success, message) {
 
   setText("recordsStatus", "Mission record is being submitted...");
 
-  publishScore(record).catch(error => {
+  // Pass the previous local best separately.
+  // It is not stored inside the mission history record.
+  publishScore(record, previousLocalBest).catch(error => {
     console.error("Score publishing error:", error);
     setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
   });
@@ -1483,7 +1675,7 @@ function finishMission(success, message) {
 
 
 /* ==========================================================
-   25. RESULT RETRY
+   26. RESULT RETRY
    ========================================================== */
 
 on("overlayRetry", "click", () => {
@@ -1493,7 +1685,7 @@ on("overlayRetry", "click", () => {
 
 
 /* ==========================================================
-   26. LOCAL HISTORY
+   27. LOCAL HISTORY
    ========================================================== */
 
 function readLocalResults() {
@@ -1530,7 +1722,7 @@ function updateTopStats() {
 
 
 /* ==========================================================
-   27. RENDER LOCAL HISTORY
+   28. RENDER LOCAL HISTORY
    ========================================================== */
 
 function renderHistory() {
@@ -1604,7 +1796,7 @@ function renderHistory() {
 
 
 /* ==========================================================
-   28. LEARNING SCENE SUPPORT
+   29. LEARNING SCENE SUPPORT
    ========================================================== */
 
 function updateLearningScene() {
@@ -1653,7 +1845,7 @@ document.querySelectorAll("[data-lesson]").forEach(button => {
 
 
 /* ==========================================================
-   29. AUTHENTICATION MODAL
+   30. AUTHENTICATION MODAL
    ========================================================== */
 
 function openAuthModal() {
@@ -1724,7 +1916,7 @@ on("authModeBtn", "click", () => {
 
 
 /* ==========================================================
-   30. GOOGLE SIGN IN
+   31. GOOGLE SIGN IN
    ========================================================== */
 
 on("googleSignInBtn", "click", async () => {
@@ -1777,7 +1969,7 @@ on("googleSignInBtn", "click", async () => {
 
 
 /* ==========================================================
-   31. EMAIL AUTHENTICATION
+   32. EMAIL AUTHENTICATION
    ========================================================== */
 
 on("authForm", "submit", async event => {
@@ -1856,7 +2048,7 @@ on("authForm", "submit", async event => {
 
 
 /* ==========================================================
-   32. SAVE PLAYER PROFILE
+   33. SAVE PLAYER PROFILE
    ========================================================== */
 
 async function saveProfile(displayName) {
@@ -1884,7 +2076,7 @@ async function saveProfile(displayName) {
 
 
 /* ==========================================================
-   33. SIGN OUT
+   34. SIGN OUT
    ========================================================== */
 
 on("signOutBtn", "click", async () => {
@@ -1908,7 +2100,7 @@ on("signOutBtn", "click", async () => {
 
 
 /* ==========================================================
-   34. AUTH BUTTON DISPLAY
+   35. AUTH BUTTON DISPLAY
    ========================================================== */
 
 function updateAuthButton() {
@@ -1939,7 +2131,7 @@ function updateAuthButton() {
 
 
 /* ==========================================================
-   35. GET CURRENT SUPABASE USER
+   36. GET CURRENT SUPABASE USER
    ========================================================== */
 
 async function getCurrentUser() {
@@ -1970,7 +2162,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   36. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
+   37. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
    ========================================================== */
 
 async function initAuth() {
@@ -2140,17 +2332,28 @@ async function initAuth() {
 
 
 /* ==========================================================
-   37. SCORE PUBLISHING — ONE BEST SCORE PER USER
+   38. SCORE PUBLISHING — ONE BEST SCORE PER USER
+   + NEW PERSONAL BEST DETECTION
    ========================================================== */
 
-async function publishScore(record) {
+async function publishScore(record, previousLocalBest = 0) {
+  // If Supabase is unavailable, use local best comparison.
   if (!supabaseClient) {
+    if (Number(record.score) > Number(previousLocalBest)) {
+      showPersonalBestToast();
+    }
+
     throw new Error("Supabase client is not initialized.");
   }
 
   const user = await getCurrentUser();
 
   if (!user) {
+    // Signed-out player: compare against their local previous best.
+    if (Number(record.score) > Number(previousLocalBest)) {
+      showPersonalBestToast();
+    }
+
     setText(
       "recordsStatus",
       "Record saved locally, but you are not signed in. Please sign in."
@@ -2209,6 +2412,7 @@ async function publishScore(record) {
   }
 
   let savedRecord = existingRecord;
+  let achievedNewPersonalBest = false;
 
   if (!existingRecord) {
     const { data, error } = await supabaseClient
@@ -2222,6 +2426,9 @@ async function publishScore(record) {
     }
 
     savedRecord = data;
+
+    // First positive score is also a new personal best.
+    achievedNewPersonalBest = scorePayload.score > 0;
 
     setText("recordsStatus", "Your first leaderboard record has been saved!");
 
@@ -2242,6 +2449,7 @@ async function publishScore(record) {
       }
 
       savedRecord = data;
+      achievedNewPersonalBest = true;
 
       setText(
         "recordsStatus",
@@ -2256,6 +2464,12 @@ async function publishScore(record) {
     }
   }
 
+  // Show the congratulations message only once,
+  // and only when the account's previous best was beaten.
+  if (achievedNewPersonalBest) {
+    showPersonalBestToast();
+  }
+
   await loadLeaderboard();
 
   return savedRecord;
@@ -2263,7 +2477,7 @@ async function publishScore(record) {
 
 
 /* ==========================================================
-   38. SHARED TOP 100 RECORDS — ONE RECORD PER USER
+   39. SHARED TOP 100 RECORDS — ONE RECORD PER USER
    ========================================================== */
 
 async function loadLeaderboard() {
@@ -2415,7 +2629,7 @@ on("refreshRecordsBtn", "click", loadLeaderboard);
 
 
 /* ==========================================================
-   39. APPLICATION INITIALIZATION
+   40. APPLICATION INITIALIZATION
    ========================================================== */
 
 function initialize() {
@@ -2447,6 +2661,7 @@ function initialize() {
     $("timeSetting")?.value !== "custom"
   );
 
+  preparePersonalBestToast();
   prepareImageGuide();
   prepareKeyboardInputTarget();
   prepareMission();
@@ -2464,7 +2679,7 @@ function initialize() {
 
 
 /* ==========================================================
-   40. START APPLICATION
+   41. START APPLICATION
    ========================================================== */
 
 if (document.readyState === "loading") {
