@@ -17,9 +17,11 @@
    + Mixed/Hacker selectable character categories
    + BLACK 3PX KEY MARKER BORDER
    + ACCOUNT-BASED SETTINGS SAVE AND RESTORE
-   + NEW PERSONAL BEST CONGRATULATIONS MESSAGE
-   + GLOBAL RANK #1 CONGRATULATIONS MESSAGE
+   + PERSONAL BEST MESSAGE
+   + GLOBAL RANK #1 MESSAGE
+   + RANK #1 MESSAGE HAS PRIORITY OVER PERSONAL BEST
    + AUTOMATIC MESSAGE HIDE AFTER 6.5 SECONDS
+   + CAPS LOCK WARNING BELOW TYPING TEXT
    ========================================================== */
 
 
@@ -271,9 +273,7 @@ function showPersonalBestToast() {
   }
 
   toast.classList.remove("show");
-
   void toast.offsetWidth;
-
   toast.classList.add("show");
 
   personalBestToastTimer = window.setTimeout(() => {
@@ -455,9 +455,7 @@ function showGlobalRankOneToast() {
   }
 
   toast.classList.remove("show");
-
   void toast.offsetWidth;
-
   toast.classList.add("show");
 
   globalRankOneToastTimer = window.setTimeout(() => {
@@ -471,18 +469,33 @@ function showGlobalRankOneToast() {
    6. TRACK EACH ACCOUNT'S PREVIOUS LEADERBOARD RANK
    ========================================================== */
 
-// Each account has its own saved rank.
-// This prevents the message from appearing again
-// when the user refreshes the page or opens All Records.
-
 function getLeaderboardRankStorageKey(userId) {
   return `sigmaKeyLastLeaderboardRank_${userId}`;
 }
 
+/*
+  Returns:
+  {
+    isRankOne: true/false,
+    achievedRankOne: true/false
+  }
+
+  isRankOne:
+  User is currently Rank #1.
+
+  achievedRankOne:
+  User has newly moved to Rank #1 from another rank.
+*/
+
 function updateGlobalRankOneStatus(ranked) {
   const userId = state.user?.id;
 
-  if (!userId || !Array.isArray(ranked)) return;
+  if (!userId || !Array.isArray(ranked)) {
+    return {
+      isRankOne: false,
+      achievedRankOne: false
+    };
+  }
 
   const storageKey = getLeaderboardRankStorageKey(userId);
 
@@ -514,14 +527,13 @@ function updateGlobalRankOneStatus(ranked) {
     ? currentIndex + 1
     : null;
 
-  // Show only when a previously tracked rank changes to #1.
-  // The first leaderboard load establishes the baseline.
+  const isRankOne = currentRank === 1;
+
   const achievedRankOne =
     hasPreviousRank &&
     previousRank !== 1 &&
-    currentRank === 1;
+    isRankOne;
 
-  // Save the latest rank immediately to prevent duplicate messages.
   try {
     localStorage.setItem(
       storageKey,
@@ -531,9 +543,10 @@ function updateGlobalRankOneStatus(ranked) {
     console.warn("Leaderboard rank could not be saved.", error);
   }
 
-  if (achievedRankOne) {
-    showGlobalRankOneToast();
-  }
+  return {
+    isRankOne,
+    achievedRankOne
+  };
 }
 
 
@@ -1054,7 +1067,82 @@ function pressSceneKey() {
 
 
 /* ==========================================================
-   15. NAVIGATION
+   15. CAPS LOCK WARNING
+   ========================================================== */
+
+let capsLockWarningElement = null;
+let capsLockIsOn = false;
+
+function prepareCapsLockWarning() {
+  const target = $("targetText");
+  if (!target) return;
+
+  if ($("capsLockWarning")) {
+    capsLockWarningElement = $("capsLockWarning");
+    return;
+  }
+
+  const style = document.createElement("style");
+  style.id = "capsLockWarningStyles";
+
+  style.textContent = `
+    #capsLockWarning {
+      display: none;
+      width: 100%;
+      margin: 7px 0 0;
+      padding: 0;
+      color: #20ff82;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: 1.4px;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(32, 255, 130, 0.35);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #capsLockWarning.visible {
+      display: block;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const warning = document.createElement("div");
+  warning.id = "capsLockWarning";
+  warning.textContent = "CAP LOCK IS ON";
+  warning.setAttribute("role", "status");
+  warning.setAttribute("aria-live", "polite");
+
+  target.insertAdjacentElement("afterend", warning);
+
+  capsLockWarningElement = warning;
+}
+
+function updateCapsLockWarning(isOn) {
+  capsLockIsOn = Boolean(isOn);
+
+  const warning = capsLockWarningElement || $("capsLockWarning");
+  if (!warning) return;
+
+  warning.classList.toggle("visible", capsLockIsOn);
+}
+
+function handleCapsLockState(event) {
+  if (!event || typeof event.getModifierState !== "function") return;
+
+  updateCapsLockWarning(event.getModifierState("CapsLock"));
+}
+
+// Keyup is especially useful because Caps Lock has toggled by then.
+document.addEventListener("keydown", handleCapsLockState, true);
+document.addEventListener("keyup", handleCapsLockState, true);
+
+
+/* ==========================================================
+   16. NAVIGATION
    ========================================================== */
 
 function switchPage(pageName) {
@@ -1080,7 +1168,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
 
 /* ==========================================================
-   16. SETTINGS — ACCOUNT-BASED PERSISTENCE
+   17. SETTINGS — ACCOUNT-BASED PERSISTENCE
    ========================================================== */
 
 function selectedWordCount() {
@@ -1322,7 +1410,7 @@ on("saveSettingsBtn", "click", async () => {
 
 
 /* ==========================================================
-   17. MISSION GENERATION
+   18. MISSION GENERATION
    ========================================================== */
 
 function randomItem(array) {
@@ -1410,7 +1498,7 @@ function makeTarget() {
 
 
 /* ==========================================================
-   18. KEYBOARD INPUT TARGET
+   19. KEYBOARD INPUT TARGET
    ========================================================== */
 
 function prepareKeyboardInputTarget() {
@@ -1467,7 +1555,7 @@ function focusTypingTarget() {
 
 
 /* ==========================================================
-   19. PREVIOUS MISSION STATISTICS
+   20. PREVIOUS MISSION STATISTICS
    ========================================================== */
 
 function updateLastMissionStats() {
@@ -1489,7 +1577,7 @@ function updateLastMissionStats() {
 
 
 /* ==========================================================
-   20. PREPARE MISSION
+   21. PREPARE MISSION
    ========================================================== */
 
 function prepareMission() {
@@ -1532,6 +1620,7 @@ function prepareMission() {
   }
 
   prepareKeyboardInputTarget();
+  prepareCapsLockWarning();
   setKeyboardTypingImage(false);
 
   setText("inputStatus", "READY");
@@ -1557,7 +1646,7 @@ function prepareMission() {
 
 
 /* ==========================================================
-   21. TARGET TEXT RENDERING
+   22. TARGET TEXT RENDERING
    ========================================================== */
 
 function renderTarget(typedText) {
@@ -1587,7 +1676,7 @@ function renderTarget(typedText) {
 
 
 /* ==========================================================
-   22. START MISSION — AUTOMATIC
+   23. START MISSION — AUTOMATIC
    ========================================================== */
 
 function startMission() {
@@ -1614,7 +1703,7 @@ function startMission() {
 
 
 /* ==========================================================
-   23. TIMER AND STAT HELPERS
+   24. TIMER AND STAT HELPERS
    ========================================================== */
 
 function stopTimer() {
@@ -1680,7 +1769,7 @@ function getScore(wpm, accuracy, won) {
 
 
 /* ==========================================================
-   24. TIMER UPDATE
+   25. TIMER UPDATE
    ========================================================== */
 
 function updateTimer() {
@@ -1701,7 +1790,7 @@ function updateTimer() {
 
 
 /* ==========================================================
-   25. LIVE STATISTICS
+   26. LIVE STATISTICS
    ========================================================== */
 
 function updateLiveStats() {
@@ -1727,7 +1816,7 @@ function updateLiveStats() {
 
 
 /* ==========================================================
-   26. KEYBOARD-ONLY TYPING ENGINE
+   27. KEYBOARD-ONLY TYPING ENGINE
    ========================================================== */
 
 function isInteractiveElement(element) {
@@ -1841,7 +1930,7 @@ document.addEventListener("keydown", handleGameKeydown, true);
 
 
 /* ==========================================================
-   27. FINISH MISSION
+   28. FINISH MISSION
    ========================================================== */
 
 function finishMission(success, message) {
@@ -1925,7 +2014,7 @@ function finishMission(success, message) {
 
 
 /* ==========================================================
-   28. RESULT RETRY
+   29. RESULT RETRY
    ========================================================== */
 
 on("overlayRetry", "click", () => {
@@ -1935,7 +2024,7 @@ on("overlayRetry", "click", () => {
 
 
 /* ==========================================================
-   29. LOCAL HISTORY
+   30. LOCAL HISTORY
    ========================================================== */
 
 function readLocalResults() {
@@ -1972,7 +2061,7 @@ function updateTopStats() {
 
 
 /* ==========================================================
-   30. RENDER LOCAL HISTORY
+   31. RENDER LOCAL HISTORY
    ========================================================== */
 
 function renderHistory() {
@@ -2046,7 +2135,7 @@ function renderHistory() {
 
 
 /* ==========================================================
-   31. LEARNING SCENE SUPPORT
+   32. LEARNING SCENE SUPPORT
    ========================================================== */
 
 function updateLearningScene() {
@@ -2095,7 +2184,7 @@ document.querySelectorAll("[data-lesson]").forEach(button => {
 
 
 /* ==========================================================
-   32. AUTHENTICATION MODAL
+   33. AUTHENTICATION MODAL
    ========================================================== */
 
 function openAuthModal() {
@@ -2166,7 +2255,7 @@ on("authModeBtn", "click", () => {
 
 
 /* ==========================================================
-   33. GOOGLE SIGN IN
+   34. GOOGLE SIGN IN
    ========================================================== */
 
 on("googleSignInBtn", "click", async () => {
@@ -2219,7 +2308,7 @@ on("googleSignInBtn", "click", async () => {
 
 
 /* ==========================================================
-   34. EMAIL AUTHENTICATION
+   35. EMAIL AUTHENTICATION
    ========================================================== */
 
 on("authForm", "submit", async event => {
@@ -2298,7 +2387,7 @@ on("authForm", "submit", async event => {
 
 
 /* ==========================================================
-   35. SAVE PLAYER PROFILE
+   36. SAVE PLAYER PROFILE
    ========================================================== */
 
 async function saveProfile(displayName) {
@@ -2326,7 +2415,7 @@ async function saveProfile(displayName) {
 
 
 /* ==========================================================
-   36. SIGN OUT
+   37. SIGN OUT
    ========================================================== */
 
 on("signOutBtn", "click", async () => {
@@ -2350,7 +2439,7 @@ on("signOutBtn", "click", async () => {
 
 
 /* ==========================================================
-   37. AUTH BUTTON DISPLAY
+   38. AUTH BUTTON DISPLAY
    ========================================================== */
 
 function updateAuthButton() {
@@ -2381,7 +2470,7 @@ function updateAuthButton() {
 
 
 /* ==========================================================
-   38. GET CURRENT SUPABASE USER
+   39. GET CURRENT SUPABASE USER
    ========================================================== */
 
 async function getCurrentUser() {
@@ -2412,7 +2501,7 @@ async function getCurrentUser() {
 
 
 /* ==========================================================
-   39. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
+   40. INITIALIZE AUTHENTICATION — GOOGLE OAUTH + SETTINGS
    ========================================================== */
 
 async function initAuth() {
@@ -2582,12 +2671,12 @@ async function initAuth() {
 
 
 /* ==========================================================
-   40. SCORE PUBLISHING — ONE BEST SCORE PER USER
-   + NEW PERSONAL BEST DETECTION
+   41. SCORE PUBLISHING — ONE BEST SCORE PER USER
+   + RANK #1 PRIORITY OVER PERSONAL BEST
    ========================================================== */
 
 async function publishScore(record, previousLocalBest = 0) {
-  // If Supabase is unavailable, use local best comparison.
+  // Supabase unavailable: use local comparison only.
   if (!supabaseClient) {
     if (Number(record.score) > Number(previousLocalBest)) {
       showPersonalBestToast();
@@ -2599,7 +2688,7 @@ async function publishScore(record, previousLocalBest = 0) {
   const user = await getCurrentUser();
 
   if (!user) {
-    // Signed-out player: compare against their local previous best.
+    // Signed-out player: compare against local previous best.
     if (Number(record.score) > Number(previousLocalBest)) {
       showPersonalBestToast();
     }
@@ -2676,7 +2765,6 @@ async function publishScore(record, previousLocalBest = 0) {
     }
 
     savedRecord = data;
-
     achievedNewPersonalBest = scorePayload.score > 0;
 
     setText("recordsStatus", "Your first leaderboard record has been saved!");
@@ -2713,21 +2801,39 @@ async function publishScore(record, previousLocalBest = 0) {
     }
   }
 
-  // Show the personal best message only when the account's
-  // previous best score has actually been beaten.
-  if (achievedNewPersonalBest) {
+  /*
+    IMPORTANT MESSAGE PRIORITY:
+
+    1. Refresh leaderboard first.
+    2. Check whether the user is currently Rank #1.
+    3. If Rank #1 was newly achieved, show Rank #1 message.
+    4. If user is Rank #1 already, do not show Personal Best.
+    5. If user is not Rank #1 and achieved a new personal best,
+       show Personal Best message.
+  */
+
+  const leaderboardStatus = await loadLeaderboard();
+
+  const isCurrentlyRankOne = Boolean(
+    leaderboardStatus?.isRankOne
+  );
+
+  // Rank #1 message has priority.
+  // Personal Best is suppressed whenever the user is Rank #1.
+  if (isCurrentlyRankOne) {
+    if (leaderboardStatus.achievedRankOne) {
+      showGlobalRankOneToast();
+    }
+  } else if (achievedNewPersonalBest) {
     showPersonalBestToast();
   }
-
-  // Refresh leaderboard so a new Rank #1 can be detected.
-  await loadLeaderboard();
 
   return savedRecord;
 }
 
 
 /* ==========================================================
-   41. SHARED TOP 100 RECORDS — ONE RECORD PER USER
+   42. SHARED TOP 100 RECORDS — ONE RECORD PER USER
    + GLOBAL RANK #1 DETECTION
    ========================================================== */
 
@@ -2737,7 +2843,11 @@ async function loadLeaderboard() {
       "recordsStatus",
       "Supabase setup required. Local results are available in the Results tab."
     );
-    return;
+
+    return {
+      isRankOne: false,
+      achievedRankOne: false
+    };
   }
 
   setText("recordsStatus", "Loading Top 100 players...");
@@ -2760,9 +2870,8 @@ async function loadLeaderboard() {
 
     if (scoreError) throw scoreError;
 
-    // Detect whether the signed-in user has just achieved Rank #1.
-    // First load saves the current rank without showing a message.
-    updateGlobalRankOneStatus(ranked || []);
+    // Get current Rank #1 status and whether Rank #1 was newly achieved.
+    const rankStatus = updateGlobalRankOneStatus(ranked || []);
 
     setText("recordCount", String(ranked?.length || 0));
 
@@ -2779,7 +2888,7 @@ async function loadLeaderboard() {
         "No shared records yet. Complete a mission while signed in."
       );
 
-      return;
+      return rankStatus;
     }
 
     const userIds = [
@@ -2865,6 +2974,9 @@ async function loadLeaderboard() {
       `Showing the Top ${ranked.length} players by personal best score.`
     );
 
+    // Return rank information to publishScore().
+    return rankStatus;
+
   } catch (error) {
     console.error("Leaderboard error:", error);
 
@@ -2877,6 +2989,11 @@ async function loadLeaderboard() {
       tbody.innerHTML =
         '<tr><td colspan="5" class="muted">Records could not be loaded.</td></tr>';
     }
+
+    return {
+      isRankOne: false,
+      achievedRankOne: false
+    };
   }
 }
 
@@ -2884,7 +3001,7 @@ on("refreshRecordsBtn", "click", loadLeaderboard);
 
 
 /* ==========================================================
-   42. APPLICATION INITIALIZATION
+   43. APPLICATION INITIALIZATION
    ========================================================== */
 
 function initialize() {
@@ -2921,6 +3038,10 @@ function initialize() {
 
   prepareImageGuide();
   prepareKeyboardInputTarget();
+  prepareCapsLockWarning();
+
+  updateCapsLockWarning(false);
+
   prepareMission();
 
   updateLastMissionStats();
@@ -2936,7 +3057,7 @@ function initialize() {
 
 
 /* ==========================================================
-   43. START APPLICATION
+   44. START APPLICATION
    ========================================================== */
 
 if (document.readyState === "loading") {
