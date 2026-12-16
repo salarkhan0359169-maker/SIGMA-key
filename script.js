@@ -1340,11 +1340,14 @@ async function saveAccountSettings() {
   try {
     setText("settingsMessage", "Saving settings to your account...");
 
-    const { data, error } = await supabaseClient.auth.updateUser({
-      data: {
-        sigma_key_settings: settings
-      }
-    });
+    const metadata = state.user.user_metadata || {};
+
+const { data, error } = await supabaseClient.auth.updateUser({
+  data: {
+    ...metadata,
+    sigma_key_settings: settings
+  }
+});
 
     if (error) throw error;
 
@@ -1407,6 +1410,476 @@ on("saveSettingsBtn", "click", async () => {
 
   updateTopStats();
 });
+
+
+/* ==========================================================
+   DAILY GOAL — ACTIVE TYPING TIME TRACKER
+   ========================================================== */
+
+const DAILY_GOAL_STORAGE_KEY = "sigmaKeyDailyGoalGuest";
+const DAILY_GOAL_IDLE_LIMIT = 3000;
+const DAILY_GOAL_OPTIONS = [1800, 3600, 7200, 10800];
+
+let dailyGoalState = {
+  goalSeconds: 1800,
+  activeSeconds: 0,
+  localDate: "",
+  timeZone: "",
+  accountId: null
+};
+
+let dailyGoalLastActivityAt = 0;
+let dailyGoalLastTickAt = 0;
+let dailyGoalTrackingTimer = null;
+let dailyGoalSaveTimer = null;
+let dailyGoalLastSaveAt = 0;
+let dailyGoalSaving = false;
+
+function getLocalDateInfo() {
+  const timeZone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const values = {};
+  parts.forEach(part => {
+    values[part.type] = part.value;
+  });
+
+  return {
+    timeZone,
+    localDate: `${values.year}-${values.month}-${values.day}`
+  };
+}
+
+function normalizeDailyGoalData(data = {}) {
+  const goal = DAILY_GOAL_OPTIONS.includes(Number(data.goalSeconds))
+    ? Number(data.goalSeconds)
+    : 1800;
+
+  return {
+    goalSeconds: goal,
+    activeSeconds: Math.min(
+      goal,
+      Math.max(0, safeNumber(data.activeSeconds, 0))
+    ),
+    localDate: String(data.localDate || ""),
+    timeZone: String(data.timeZone || "")
+  };
+}
+
+function getGuestDailyGoal() {
+  try {
+    return normalizeDailyGoalData(
+      JSON.parse(localStorage.getItem(DAILY_GOAL_STORAGE_KEY) || "{}")
+    );
+  } catch {
+    return normalizeDailyGoalData();
+  }
+}
+
+function getDailyGoalStorageData() {
+  return {
+    goalSeconds: dailyGoalState.goalSeconds,
+    activeSeconds: dailyGoalState.activeSeconds,
+    localDate: dailyGoalState.localDate,
+    timeZone: dailyGoalState.timeZone,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function saveGuestDailyGoal() {
+  try {
+    localStorage.setItem(
+      DAILY_GOAL_STORAGE_KEY,
+      JSON.stringify(getDailyGoalStorageData())
+    );
+  } catch (error) {
+    console.warn("Guest Daily Goal could not be saved.", error);
+  }
+}
+
+function ensureDailyGoalDate() {
+  const localInfo = getLocalDateInfo();
+
+  if (dailyGoalState.localDate !== localInfo.localDate) {
+    dailyGoalState.activeSeconds = 0;
+    dailyGoalState.localDate = localInfo.localDate;
+  }
+
+  dailyGoalState.timeZone = localInfo.timeZone;
+}
+
+function formatDailyGoalTime(seconds) {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  }
+
+  if (minutes > 0) {
+    return `${minutes}m ${String(secs).padStart(2, "0")}s`;
+  }
+
+  return `${secs}s`;
+}
+
+function prepareDailyGoalUI() {
+  const panel = document.querySelector(".settings-panel");
+  const saveButton = $("saveSettingsBtn");
+
+  if (!panel || $("dailyGoalSection")) return;
+
+  const style = document.createElement("style");
+  style.id = "dailyGoalStyles";
+  style.textContent = `
+    #dailyGoalSection {
+      margin: 24px 0;
+      padding: 18px;
+      border: 1px solid rgba(32,255,130,.35);
+      border-radius: 10px;
+      background: rgba(5,25,14,.65);
+    }
+
+    #dailyGoalSection h3 {
+      margin: 0 0 15px;
+      color: #20ff82;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+    }
+
+    .daily-goal-options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .daily-goal-option {
+      padding: 10px 5px;
+      border: 1px solid rgba(32,255,130,.35);
+      border-radius: 6px;
+      color: #b9d9c5;
+      background: rgba(0,0,0,.35);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .daily-goal-option.active {
+      color: #031309;
+      background: #20ff82;
+      border-color: #20ff82;
+    }
+
+    .daily-goal-progress-track {
+      width: 100%;
+      height: 9px;
+      margin: 18px 0 10px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(255,255,255,.10);
+    }
+
+    #dailyGoalProgressBar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: #20ff82;
+      box-shadow: 0 0 12px rgba(32,255,130,.55);
+      transition: width .25s ease;
+    }
+
+    .daily-goal-details {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #b9d9c5;
+      font-size: 12px;
+    }
+
+    #dailyGoalStatus {
+      margin: 12px 0 0;
+      color: #20ff82;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    @media(max-width:480px) {
+      .daily-goal-options {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const section = document.createElement("section");
+  section.id = "dailyGoalSection";
+
+  section.innerHTML = `
+    <h3>SET DAILY GOAL</h3>
+
+    <div class="daily-goal-options">
+      <button type="button" class="daily-goal-option" data-goal-seconds="1800">30 MINUTES</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="3600">1 HOUR</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="7200">2 HOURS</button>
+      <button type="button" class="daily-goal-option" data-goal-seconds="10800">3 HOURS</button>
+    </div>
+
+    <div class="daily-goal-progress-track">
+      <div id="dailyGoalProgressBar"></div>
+    </div>
+
+    <div class="daily-goal-details">
+      <span id="dailyGoalElapsed">0s completed</span>
+      <span id="dailyGoalRemaining">30m remaining</span>
+    </div>
+
+    <p id="dailyGoalStatus" aria-live="polite">DAILY GOAL IN PROGRESS</p>
+  `;
+
+  if (saveButton) {
+    panel.insertBefore(section, saveButton);
+  } else {
+    panel.appendChild(section);
+  }
+
+  section.querySelectorAll("[data-goal-seconds]").forEach(button => {
+    button.addEventListener("click", () => {
+      const newGoal = Number(button.dataset.goalSeconds);
+
+      if (!DAILY_GOAL_OPTIONS.includes(newGoal)) return;
+
+      dailyGoalState.goalSeconds = newGoal;
+      dailyGoalState.activeSeconds = Math.min(
+        dailyGoalState.activeSeconds,
+        newGoal
+      );
+
+      ensureDailyGoalDate();
+      renderDailyGoal();
+      persistDailyGoal(true);
+    });
+  });
+
+  renderDailyGoal();
+}
+
+function renderDailyGoal() {
+  ensureDailyGoalDate();
+
+  const goal = dailyGoalState.goalSeconds;
+  const active = Math.min(dailyGoalState.activeSeconds, goal);
+  const remaining = Math.max(0, goal - active);
+  const percentage = goal > 0
+    ? Math.min(100, (active / goal) * 100)
+    : 0;
+
+  document.querySelectorAll("[data-goal-seconds]").forEach(button => {
+    const selected = Number(button.dataset.goalSeconds) === goal;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  const progressBar = $("dailyGoalProgressBar");
+  if (progressBar) {
+    progressBar.style.width = `${percentage}%`;
+  }
+
+  setText("dailyGoalElapsed", `${formatDailyGoalTime(active)} completed`);
+  setText("dailyGoalRemaining", `${formatDailyGoalTime(remaining)} remaining`);
+
+  setText(
+    "dailyGoalStatus",
+    active >= goal
+      ? "DAILY GOAL COMPLETED"
+      : `DAILY GOAL IN PROGRESS // ${Math.floor(percentage)}%`
+  );
+}
+
+async function persistDailyGoal(force = false) {
+  ensureDailyGoalDate();
+  saveGuestDailyGoal();
+  renderDailyGoal();
+
+  if (!supabaseClient || !state.user) return;
+
+ if (!force && Date.now() - dailyGoalLastSaveAt < 5000) {
+  if (dailyGoalSaveTimer === null) {
+    dailyGoalSaveTimer = window.setTimeout(() => {
+      dailyGoalSaveTimer = null;
+      persistDailyGoal(true);
+    }, 5000);
+  }
+
+  return;
+}
+
+  if (dailyGoalSaving) return;
+
+  const userId = state.user.id;
+  const metadata = state.user.user_metadata || {};
+  const goalData = getDailyGoalStorageData();
+
+  dailyGoalSaving = true;
+  dailyGoalLastSaveAt = Date.now();
+
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: {
+        ...metadata,
+        sigma_key_daily_goal: goalData
+      }
+    });
+
+    if (error) throw error;
+
+    if (data?.user && state.user?.id === userId) {
+      state.user = data.user;
+    }
+  } catch (error) {
+    console.warn("Daily Goal account save failed:", error);
+  } finally {
+    dailyGoalSaving = false;
+  }
+}
+
+async function loadDailyGoal(user) {
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+
+  if (user) {
+    dailyGoalState = normalizeDailyGoalData(
+      user.user_metadata?.sigma_key_daily_goal || {}
+    );
+    dailyGoalState.accountId = user.id;
+  } else {
+    dailyGoalState = getGuestDailyGoal();
+    dailyGoalState.accountId = null;
+  }
+
+  ensureDailyGoalDate();
+  renderDailyGoal();
+
+  if (user) {
+    await persistDailyGoal(true);
+  } else {
+    saveGuestDailyGoal();
+  }
+}
+
+function recordDailyGoalTypingActivity() {
+  ensureDailyGoalDate();
+
+  const now = Date.now();
+
+  if (
+    !dailyGoalLastActivityAt ||
+    now - dailyGoalLastActivityAt > DAILY_GOAL_IDLE_LIMIT
+  ) {
+    dailyGoalLastTickAt = now;
+  }
+
+  dailyGoalLastActivityAt = now;
+}
+
+function updateDailyGoalActiveTime() {
+  ensureDailyGoalDate();
+
+  const now = Date.now();
+
+  const canCount =
+    state.started &&
+    !state.finished &&
+    isArenaActive() &&
+    !document.hidden &&
+    document.hasFocus() &&
+    dailyGoalLastActivityAt > 0 &&
+    now - dailyGoalLastActivityAt <= DAILY_GOAL_IDLE_LIMIT;
+
+  if (!canCount) {
+    dailyGoalLastTickAt = now;
+    return;
+  }
+
+  if (!dailyGoalLastTickAt) {
+    dailyGoalLastTickAt = now;
+    return;
+  }
+
+  const countUntil = Math.min(
+    now,
+    dailyGoalLastActivityAt + DAILY_GOAL_IDLE_LIMIT
+  );
+
+  const elapsed = Math.max(
+    0,
+    (countUntil - dailyGoalLastTickAt) / 1000
+  );
+
+  dailyGoalLastTickAt = now;
+
+  if (elapsed <= 0) return;
+
+  const previous = dailyGoalState.activeSeconds;
+
+  dailyGoalState.activeSeconds = Math.min(
+    dailyGoalState.goalSeconds,
+    dailyGoalState.activeSeconds + elapsed
+  );
+
+  if (dailyGoalState.activeSeconds !== previous) {
+    renderDailyGoal();
+    persistDailyGoal(false);
+  }
+}
+
+function pauseDailyGoalTracking() {
+  updateDailyGoalActiveTime();
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+  persistDailyGoal(true);
+}
+
+function startDailyGoalTracking() {
+  if (dailyGoalTrackingTimer !== null) return;
+
+  dailyGoalTrackingTimer = window.setInterval(
+    updateDailyGoalActiveTime,
+    250
+  );
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pauseDailyGoalTracking();
+    } else {
+      dailyGoalLastActivityAt = 0;
+      dailyGoalLastTickAt = Date.now();
+    }
+  });
+
+  window.addEventListener("blur", pauseDailyGoalTracking);
+
+  window.addEventListener("focus", () => {
+    dailyGoalLastActivityAt = 0;
+    dailyGoalLastTickAt = Date.now();
+  });
+
+  window.addEventListener("pagehide", () => {
+    pauseDailyGoalTracking();
+  });
+}
 
 
 /* ==========================================================
@@ -1581,8 +2054,9 @@ function updateLastMissionStats() {
    ========================================================== */
 
 function prepareMission() {
+  pauseDailyGoalTracking();
   stopTimer();
-
+   
   state.words = selectedWordCount();
   state.seconds = selectedTime();
   state.mode = $("modeSetting")?.value || state.mode || "words";
@@ -1866,6 +2340,8 @@ function handleGameKeydown(event) {
 
     if (state.typed.length === 0) return;
 
+    recordDailyGoalTypingActivity();
+
     state.typed = state.typed.slice(0, -1);
     state.lastTyped = state.typed;
 
@@ -1892,6 +2368,8 @@ function handleGameKeydown(event) {
   if (event.key.length !== 1) return;
 
   event.preventDefault();
+
+  recordDailyGoalTypingActivity();
 
   const position = state.typed.length;
   const expectedChar = state.target[position];
@@ -1935,6 +2413,11 @@ document.addEventListener("keydown", handleGameKeydown, true);
 
 function finishMission(success, message) {
   if (state.finished) return;
+
+  updateDailyGoalActiveTime();
+  dailyGoalLastActivityAt = 0;
+  dailyGoalLastTickAt = 0;
+  persistDailyGoal(true);
 
   state.finished = true;
   state.endTime = Date.now();
@@ -2346,7 +2829,7 @@ on("authForm", "submit", async event => {
         state.profileName = displayName;
 
         await loadAccountSettings(data.user);
-
+        await loadDailyGoal(data.user);
         setText("authMessage", "Account created and signed in.");
       } else {
         setText("authMessage", "Account request sent. Check your email to confirm, then sign in.");
@@ -2370,7 +2853,7 @@ on("authForm", "submit", async event => {
 
       await saveProfile(state.profileName);
       await loadAccountSettings(data.user);
-
+      await loadDailyGoal(data.user);
       setText("authMessage", "Signed in successfully.");
     }
 
@@ -2431,7 +2914,8 @@ on("signOutBtn", "click", async () => {
   state.user = null;
   state.profileName = "";
   state.avatarUrl = "";
-
+  await loadDailyGoal(null);
+   
   updateAuthButton();
   updateAuthModal();
   await loadLeaderboard();
@@ -2605,6 +3089,7 @@ async function initAuth() {
           if (state.user?.id !== user.id) return;
 
           await loadAccountSettings(user);
+          await loadDailyGoal(user);
           await syncUserProfile(user);
         }, 0);
       }
@@ -2620,6 +3105,7 @@ async function initAuth() {
 
     if (event === "SIGNED_OUT") {
       clearUserSession();
+      loadDailyGoal(null);
       profileSyncUserId = null;
 
       window.setTimeout(() => {
@@ -2640,10 +3126,12 @@ async function initAuth() {
 
       await syncUserProfile(session.user);
       await loadAccountSettings(session.user);
+      await loadDailyGoal(user);
 
-    } else {
-      console.info("SIGMA KEY: No active login session was found.");
-    }
+   } else {
+  await loadDailyGoal(null);
+  console.info("SIGMA KEY: No active login session was found.");
+  } 
 
     initializationComplete = true;
 
@@ -3035,6 +3523,10 @@ function initialize() {
 
   preparePersonalBestToast();
   prepareGlobalRankOneToast();
+
+  prepareDailyGoalUI();
+  loadDailyGoal(null).catch(console.error);
+  startDailyGoalTracking();
 
   prepareImageGuide();
   prepareKeyboardInputTarget();
