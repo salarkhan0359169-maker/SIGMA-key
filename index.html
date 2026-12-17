@@ -525,6 +525,34 @@
     padding: 7px 9px;
   }
 }
+
+  /* DAILY GOAL — INCREASE WIDTH */
+
+.arena-heading-right {
+  width: 340px;
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.arena-heading-right .arena-daily-goal {
+  width: 100%;
+  max-width: 340px;
+  margin: 4px 0 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .arena-heading-right {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .arena-heading-right .arena-daily-goal {
+    max-width: 100%;
+  }
+}
     
   </style>
 </head>
