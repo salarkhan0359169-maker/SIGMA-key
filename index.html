@@ -576,44 +576,49 @@
 
     <!-- ARENA -->
     <section class="page active" id="page-arena">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">// SYSTEM READY</p>
-          <h1>CYBER <span class="green">ARENA</span></h1>
-          <p class="muted">Type accurately. Beat the clock. Prove your speed.</p>
+     
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">// SYSTEM READY</p>
+    <h1>CYBER <span class="green">ARENA</span></h1>
+    <p class="muted">Type accurately. Beat the clock. Prove your speed.</p>
+  </div>
+
+  <div class="arena-heading-right">
+    <div class="status-pill">
+      <span class="pulse"></span>
+      SYSTEM ONLINE
+    </div>
+
+    <!-- ARENA DAILY GOAL PROGRESS -->
+    <section class="arena-daily-goal" id="arenaDailyGoal">
+      <div class="arena-daily-goal-top">
+        <div class="arena-daily-goal-title">
+          <span class="arena-goal-icon">◈</span>
+          <span>DAILY GOAL</span>
         </div>
-        <div class="status-pill">
-          <span class="pulse"></span>
-          SYSTEM ONLINE
-        </div>
+
+        <span class="arena-daily-goal-status" id="arenaDailyGoalStatus">
+          IN PROGRESS // 0%
+        </span>
       </div>
 
-            <!-- ARENA DAILY GOAL PROGRESS -->
-      <section class="arena-daily-goal" id="arenaDailyGoal">
-        <div class="arena-daily-goal-top">
-          <div class="arena-daily-goal-title">
-            <span class="arena-goal-icon">◈</span>
-            <span>DAILY GOAL</span>
-          </div>
+      <div class="arena-daily-goal-track">
+        <div
+          class="arena-daily-goal-fill"
+          id="arenaDailyGoalBar"
+        ></div>
+      </div>
 
-          <span class="arena-daily-goal-status" id="arenaDailyGoalStatus">
-            IN PROGRESS // 0%
-          </span>
-        </div>
+      <div class="arena-daily-goal-details">
+        <span id="arenaDailyGoalElapsed">0m completed</span>
+        <span id="arenaDailyGoalRemaining">30m remaining</span>
+      </div>
+    </section>
+  </div>
+</div>
 
-        <div class="arena-daily-goal-track">
-          <div
-            class="arena-daily-goal-fill"
-            id="arenaDailyGoalBar"
-          ></div>
-        </div>
-
-        <div class="arena-daily-goal-details">
-          <span id="arenaDailyGoalElapsed">0m completed</span>
-          <span id="arenaDailyGoalRemaining">30m remaining</span>
-        </div>
-      </section>
-
+      
       <!-- TYPING TERMINAL -->
       <div class="terminal panel" id="terminal">
         <div class="terminal-top">
