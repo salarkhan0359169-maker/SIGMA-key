@@ -4085,6 +4085,7 @@ function initialize() {
   updateTopStats();
 
   updateAuthButton();
+  initHelpAcademy();
   updateLearningScene();
 
   initAuth();
