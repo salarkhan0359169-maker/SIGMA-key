@@ -3013,52 +3013,96 @@ const HELP_ACADEMY_LESSONS = [
       <div class="help-note"><strong>TIP:</strong> Reach the number keys with the assigned fingers and return to the Home Row.</div>
     `
   },
-  {
-    category: "SYMBOL TRAINING",
-    title: "Symbols & Punctuation",
-    description: "Understand how to type symbols and punctuation marks.",
-    body: `
-      <div class="help-info-card">
-        <h3>Common symbols</h3>
-        <p>! @ # $ % ^ &amp; * ( ) - _ + =</p>
-        <p>[ ] { } ; : ' " , . / ? \\ | &lt; &gt;</p>
-      </div>
-      <div class="help-info-card">
-        <h3>Using Shift</h3>
-        <p>Many symbols share a key with a number or punctuation mark. Hold Shift while pressing the corresponding key.</p>
-        <ul>
-          <li>Shift + 1 = !</li>
-          <li>Shift + 2 = @</li>
-          <li>Shift + 3 = #</li>
-          <li>Shift + / = ?</li>
-          <li>Shift + ; = :</li>
-        </ul>
-      </div>
-      <div class="help-note"><strong>TIP:</strong> Practise symbols slowly before trying to type them quickly.</div>
-    `
-  },
-  {
-    category: "SPECIAL KEYS",
-    title: "Special Keys",
-    description: "Learn the purpose of the important control and navigation keys.",
-    body: `
-      <div class="help-info-card">
-        <h3>Important keys</h3>
-        <ul>
-          <li><strong>Enter:</strong> Starts a new line or confirms an action.</li>
-          <li><strong>Spacebar:</strong> Adds a space.</li>
-          <li><strong>Backspace:</strong> Deletes the character before the cursor.</li>
-          <li><strong>Delete:</strong> Deletes the character after the cursor or a selected item.</li>
-          <li><strong>Tab:</strong> Moves to the next field or inserts indentation.</li>
-          <li><strong>Esc:</strong> Cancels or closes an operation.</li>
-          <li><strong>Shift:</strong> Types uppercase letters or alternate symbols.</li>
-          <li><strong>Ctrl:</strong> Used with other keys for shortcuts.</li>
-          <li><strong>Alt:</strong> Provides additional commands and shortcuts.</li>
-        </ul>
-      </div>
-      <div class="help-note"><strong>TIP:</strong> The effect of some special keys depends on the application you are using.</div>
-    `
-  },
+
+{
+  category: "SYMBOL TRAINING",
+  title: "Symbols & Punctuation",
+  description: "Learn which finger to use for symbols and how to type them with Shift.",
+  body: `
+    <div class="help-info-card">
+      <h3>How to type symbols</h3>
+      <p>Most symbols are typed by holding Shift with one hand and pressing the required key with the other hand. For symbols on the number row, use the same finger assigned to that number.</p>
+    </div>
+
+    <div class="help-info-card">
+      <h3>Number row symbols</h3>
+      <ul>
+        <li><strong>! — Shift + 1:</strong> Left pinky presses 1; use the opposite Shift hand.</li>
+        <li><strong>@ — Shift + 2:</strong> Left ring finger presses 2.</li>
+        <li><strong># — Shift + 3:</strong> Left middle finger presses 3.</li>
+        <li><strong>$ — Shift + 4:</strong> Left index finger presses 4.</li>
+        <li><strong>% — Shift + 5:</strong> Left index finger presses 5.</li>
+        <li><strong>^ — Shift + 6:</strong> Right index finger presses 6.</li>
+        <li><strong>&amp; — Shift + 7:</strong> Right index finger presses 7.</li>
+        <li><strong>* — Shift + 8:</strong> Right middle finger presses 8.</li>
+        <li><strong>( — Shift + 9:</strong> Right ring finger presses 9.</li>
+        <li><strong>) — Shift + 0:</strong> Right pinky presses 0.</li>
+      </ul>
+    </div>
+
+    <div class="help-info-card">
+      <h3>Punctuation keys</h3>
+      <ul>
+        <li><strong>;</strong> Right pinky presses the semicolon key.</li>
+        <li><strong>:</strong> Hold Shift and press the semicolon key.</li>
+        <li><strong>?</strong> Hold Shift and press the slash key.</li>
+        <li><strong>_</strong> Hold Shift and press the hyphen key.</li>
+        <li><strong>+</strong> Hold Shift and press the equals key.</li>
+        <li><strong>&lt; and &gt;:</strong> Hold Shift and press the comma or period key respectively.</li>
+      </ul>
+      <p>For punctuation keys, follow the finger positions shown in your original keyboard image.</p>
+    </div>
+
+    <div class="help-note">
+      <strong>IMPORTANT:</strong> Hold Shift first, press the symbol key, then release both keys.
+    </div>
+  `
+},
+
+
+{
+  category: "SPECIAL KEYS",
+  title: "Special Keys",
+  description: "Learn where important keys are located, which finger presses them, and what they do.",
+  body: `
+    <div class="help-info-card">
+      <h3>Important keys and finger positions</h3>
+      <ul>
+        <li><strong>Enter:</strong> Use your right pinky to press Enter. It confirms an action or starts a new line.</li>
+        <li><strong>Backspace:</strong> Use your right pinky. It deletes the character before the cursor.</li>
+        <li><strong>Delete:</strong> Use your right pinky to reach Delete. It removes the character after the cursor or a selected item.</li>
+        <li><strong>Esc:</strong> Use your left pinky to press Escape. It cancels or closes an operation.</li>
+        <li><strong>Tab:</strong> Use your left pinky. It moves to the next field or creates indentation.</li>
+        <li><strong>Caps Lock:</strong> Use your left pinky. It switches uppercase typing on or off.</li>
+        <li><strong>Left Shift:</strong> Use your left pinky.</li>
+        <li><strong>Right Shift:</strong> Use your right pinky.</li>
+        <li><strong>Left Ctrl / Right Ctrl:</strong> Use the pinky of the corresponding hand.</li>
+        <li><strong>Alt:</strong> Usually press it with your thumb.</li>
+        <li><strong>Spacebar:</strong> Press with either thumb, whichever is comfortable.</li>
+      </ul>
+    </div>
+
+    <div class="help-info-card">
+      <h3>How to press these keys</h3>
+      <p><strong>Enter:</strong> Reach to the right side of the keyboard with your right pinky and press Enter once.</p>
+      <p><strong>Backspace:</strong> Reach the top-right area with your right pinky and press Backspace.</p>
+      <p><strong>Esc:</strong> Reach the top-left corner with your left pinky.</p>
+      <p><strong>Tab:</strong> Reach the left side above Caps Lock with your left pinky.</p>
+      <p><strong>Ctrl:</strong> Reach the bottom-left or bottom-right corner with the corresponding pinky.</p>
+      <p><strong>Caps Lock:</strong> Reach the left side of the Home Row with your left pinky.</p>
+    </div>
+
+    <div class="help-info-card">
+      <h3>Important practice rule</h3>
+      <p>After pressing a key, return your fingers to the Home Row whenever possible. Keep your wrist relaxed and avoid stretching your hand unnecessarily.</p>
+    </div>
+
+    <div class="help-note">
+      <strong>TIP:</strong> Special keys may be in slightly different positions on laptops and different keyboard layouts. Follow the actual key positions on your keyboard.
+    </div>
+  `
+},
+
   {
     category: "FUNCTION KEYS",
     title: "Function Keys F1–F12",
@@ -3081,29 +3125,45 @@ const HELP_ACADEMY_LESSONS = [
       <div class="help-note"><strong>TIP:</strong> Function key behaviour can vary by computer, operating system and application. Some laptops require the Fn key.</div>
     `
   },
-  {
-    category: "PRODUCTIVITY",
-    title: "Keyboard Shortcuts",
-    description: "Use key combinations to work faster and more efficiently.",
-    body: `
-      <div class="help-info-card">
-        <h3>Common Windows shortcuts</h3>
-        <ul>
-          <li><strong>Ctrl + C:</strong> Copy</li>
-          <li><strong>Ctrl + V:</strong> Paste</li>
-          <li><strong>Ctrl + X:</strong> Cut</li>
-          <li><strong>Ctrl + Z:</strong> Undo</li>
-          <li><strong>Ctrl + Y:</strong> Redo</li>
-          <li><strong>Ctrl + A:</strong> Select all</li>
-          <li><strong>Ctrl + S:</strong> Save</li>
-          <li><strong>Ctrl + P:</strong> Print</li>
-          <li><strong>Alt + Tab:</strong> Switch between open windows</li>
-          <li><strong>Win + D:</strong> Show desktop</li>
-        </ul>
-      </div>
-      <div class="help-note"><strong>TIP:</strong> Hold the first key, press the second key, and then release both.</div>
-    `
-  },
+ 
+{
+  category: "PRODUCTIVITY",
+  title: "Keyboard Shortcuts",
+  description: "Learn how to press two or more keys together using the correct fingers.",
+  body: `
+    <div class="help-info-card">
+      <h3>How to use a keyboard shortcut</h3>
+      <p>Press and hold the modifier key first, then press the second key. Release the second key and then release the modifier key.</p>
+      <p>For example, to copy something, hold Ctrl, press C, then release both.</p>
+    </div>
+
+    <div class="help-info-card">
+      <h3>Common Windows shortcuts</h3>
+      <ul>
+        <li><strong>Ctrl + C — Copy:</strong> Hold left Ctrl with left pinky and press C with left middle finger.</li>
+        <li><strong>Ctrl + V — Paste:</strong> Hold left Ctrl with left pinky and press V with left index finger.</li>
+        <li><strong>Ctrl + X — Cut:</strong> Hold left Ctrl with left pinky and press X with left ring finger.</li>
+        <li><strong>Ctrl + Z — Undo:</strong> Hold left Ctrl with left pinky and press Z with left pinky.</li>
+        <li><strong>Ctrl + A — Select All:</strong> Hold left Ctrl with left pinky and press A with left pinky.</li>
+        <li><strong>Ctrl + S — Save:</strong> Hold left Ctrl with left pinky and press S with left ring finger.</li>
+        <li><strong>Ctrl + P — Print:</strong> Hold left Ctrl with left pinky and press P with right pinky.</li>
+        <li><strong>Alt + Tab — Switch Windows:</strong> Hold Alt with your thumb and press Tab with your left pinky.</li>
+        <li><strong>Alt + F4 — Close Window:</strong> Hold Alt with your thumb and press F4 with the appropriate finger for that function-key position.</li>
+        <li><strong>Win + D — Show Desktop:</strong> Hold the Windows key with your thumb and press D with your left middle finger.</li>
+      </ul>
+    </div>
+
+    <div class="help-info-card">
+      <h3>Two-hand shortcuts</h3>
+      <p>For shortcuts that use keys on opposite sides of the keyboard, use the assigned finger for each key. Keep the modifier key held while pressing the second key.</p>
+    </div>
+
+    <div class="help-note">
+      <strong>IMPORTANT:</strong> For Ctrl + Z and Ctrl + A, use the most comfortable finger technique without twisting your hand. The goal is comfortable, controlled typing.
+    </div>
+  `
+},
+
   {
     category: "PRACTICE TIME",
     title: "Typing Practice",
