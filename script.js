@@ -2890,6 +2890,326 @@ document.querySelectorAll("[data-lesson]").forEach(button => {
 
 
 /* ==========================================================
+   SIGMA KEY — HELP ACADEMY LESSON NAVIGATION
+========================================================== */
+
+const HELP_ACADEMY_LESSONS = [
+  {
+    category: "GETTING STARTED",
+    title: "Keyboard Introduction",
+    description: "Understand your keyboard and learn the basic layout before you begin typing.",
+    body: `
+      <div class="help-info-card">
+        <h3>What is a keyboard?</h3>
+        <p>A keyboard is an input device used to enter letters, numbers, symbols and commands into a computer.</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Main keyboard sections</h3>
+        <ul>
+          <li><strong>Alphabet keys:</strong> Letters A–Z.</li>
+          <li><strong>Number keys:</strong> Numbers 0–9.</li>
+          <li><strong>Function keys:</strong> F1 through F12.</li>
+          <li><strong>Special keys:</strong> Enter, Shift, Ctrl, Alt and more.</li>
+          <li><strong>Spacebar:</strong> Inserts spaces between words.</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Keep your keyboard comfortable to reach and your hands relaxed.</div>
+    `
+  },
+  {
+    category: "FINGER POSITION",
+    title: "Home Row Position",
+    description: "Learn where your fingers should rest before typing.",
+    body: `
+      <div class="help-info-card">
+        <h3>What is the Home Row?</h3>
+        <p>The Home Row is the middle row of alphabet keys. It is the starting position for touch typing.</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Place your fingers</h3>
+        <ul>
+          <li><strong>Left pinky:</strong> A</li>
+          <li><strong>Left ring:</strong> S</li>
+          <li><strong>Left middle:</strong> D</li>
+          <li><strong>Left index:</strong> F and G</li>
+          <li><strong>Right index:</strong> H and J</li>
+          <li><strong>Right middle:</strong> K</li>
+          <li><strong>Right ring:</strong> L</li>
+          <li><strong>Right pinky:</strong> ;</li>
+          <li><strong>Thumbs:</strong> Spacebar</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Keep your fingers relaxed and return them to the Home Row after reaching other keys.</div>
+    `
+  },
+  {
+    category: "ALPHABET TRAINING",
+    title: "Alphabet Keys A–Z",
+    description: "Learn which finger operates each alphabet key.",
+    body: `
+      <div class="help-info-card">
+        <h3>Left hand</h3>
+        <ul>
+          <li><strong>Left pinky:</strong> Q, A, Z</li>
+          <li><strong>Left ring:</strong> W, S, X</li>
+          <li><strong>Left middle:</strong> E, D, C</li>
+          <li><strong>Left index:</strong> R, F, V, T, G, B</li>
+        </ul>
+      </div>
+      <div class="help-info-card">
+        <h3>Right hand</h3>
+        <ul>
+          <li><strong>Right index:</strong> Y, U, H, J, N, M</li>
+          <li><strong>Right middle:</strong> I, K</li>
+          <li><strong>Right ring:</strong> O, L</li>
+          <li><strong>Right pinky:</strong> P</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Follow the matching finger colors in your keyboard image. Avoid looking down at your keyboard while practising.</div>
+    `
+  },
+  {
+    category: "CAPITAL LETTERS",
+    title: "Capital Letters",
+    description: "Learn how to type uppercase letters using Shift and Caps Lock.",
+    body: `
+      <div class="help-info-card">
+        <h3>Using Shift</h3>
+        <p>Hold Shift with one hand and press the required letter with the opposite hand. For example, hold Left Shift and press A with your left pinky only when using the opposite Shift is more comfortable; generally use the Shift key opposite to the typing hand.</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Using Caps Lock</h3>
+        <p>Press Caps Lock once to turn uppercase typing on. Press it again to return to lowercase typing.</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Practice examples</h3>
+        <p>HELLO &nbsp; SIGMA &nbsp; KEYBOARD &nbsp; ARENA</p>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Use Shift for a single capital letter and Caps Lock when you need several uppercase letters.</div>
+    `
+  },
+  {
+    category: "NUMBER TRAINING",
+    title: "Number Keys 0–9",
+    description: "Learn to reach the number row while keeping your hands controlled.",
+    body: `
+      <div class="help-info-card">
+        <h3>Number row</h3>
+        <p>The number row is located above the alphabet keys. It contains 1, 2, 3, 4, 5, 6, 7, 8, 9 and 0.</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Finger assignments</h3>
+        <ul>
+          <li><strong>Left pinky:</strong> 1</li>
+          <li><strong>Left ring:</strong> 2</li>
+          <li><strong>Left middle:</strong> 3</li>
+          <li><strong>Left index:</strong> 4 and 5</li>
+          <li><strong>Right index:</strong> 6 and 7</li>
+          <li><strong>Right middle:</strong> 8</li>
+          <li><strong>Right ring:</strong> 9</li>
+          <li><strong>Right pinky:</strong> 0</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Reach the number keys with the assigned fingers and return to the Home Row.</div>
+    `
+  },
+  {
+    category: "SYMBOL TRAINING",
+    title: "Symbols & Punctuation",
+    description: "Understand how to type symbols and punctuation marks.",
+    body: `
+      <div class="help-info-card">
+        <h3>Common symbols</h3>
+        <p>! @ # $ % ^ &amp; * ( ) - _ + =</p>
+        <p>[ ] { } ; : ' " , . / ? \\ | &lt; &gt;</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Using Shift</h3>
+        <p>Many symbols share a key with a number or punctuation mark. Hold Shift while pressing the corresponding key.</p>
+        <ul>
+          <li>Shift + 1 = !</li>
+          <li>Shift + 2 = @</li>
+          <li>Shift + 3 = #</li>
+          <li>Shift + / = ?</li>
+          <li>Shift + ; = :</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Practise symbols slowly before trying to type them quickly.</div>
+    `
+  },
+  {
+    category: "SPECIAL KEYS",
+    title: "Special Keys",
+    description: "Learn the purpose of the important control and navigation keys.",
+    body: `
+      <div class="help-info-card">
+        <h3>Important keys</h3>
+        <ul>
+          <li><strong>Enter:</strong> Starts a new line or confirms an action.</li>
+          <li><strong>Spacebar:</strong> Adds a space.</li>
+          <li><strong>Backspace:</strong> Deletes the character before the cursor.</li>
+          <li><strong>Delete:</strong> Deletes the character after the cursor or a selected item.</li>
+          <li><strong>Tab:</strong> Moves to the next field or inserts indentation.</li>
+          <li><strong>Esc:</strong> Cancels or closes an operation.</li>
+          <li><strong>Shift:</strong> Types uppercase letters or alternate symbols.</li>
+          <li><strong>Ctrl:</strong> Used with other keys for shortcuts.</li>
+          <li><strong>Alt:</strong> Provides additional commands and shortcuts.</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> The effect of some special keys depends on the application you are using.</div>
+    `
+  },
+  {
+    category: "FUNCTION KEYS",
+    title: "Function Keys F1–F12",
+    description: "Discover the function row and its common uses.",
+    body: `
+      <div class="help-info-card">
+        <h3>Function key examples</h3>
+        <ul>
+          <li><strong>F1:</strong> Commonly opens Help.</li>
+          <li><strong>F2:</strong> Commonly renames a selected file in Windows.</li>
+          <li><strong>F3:</strong> Commonly opens Search in some applications.</li>
+          <li><strong>F4:</strong> Often used with Alt to close a window in Windows.</li>
+          <li><strong>F5:</strong> Commonly refreshes a page or window.</li>
+          <li><strong>F6:</strong> Moves focus between interface areas in some applications.</li>
+          <li><strong>F7:</strong> May start spelling or grammar checking.</li>
+          <li><strong>F8:</strong> Has special startup or selection uses in some systems.</li>
+          <li><strong>F9–F12:</strong> Have different functions depending on the application.</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Function key behaviour can vary by computer, operating system and application. Some laptops require the Fn key.</div>
+    `
+  },
+  {
+    category: "PRODUCTIVITY",
+    title: "Keyboard Shortcuts",
+    description: "Use key combinations to work faster and more efficiently.",
+    body: `
+      <div class="help-info-card">
+        <h3>Common Windows shortcuts</h3>
+        <ul>
+          <li><strong>Ctrl + C:</strong> Copy</li>
+          <li><strong>Ctrl + V:</strong> Paste</li>
+          <li><strong>Ctrl + X:</strong> Cut</li>
+          <li><strong>Ctrl + Z:</strong> Undo</li>
+          <li><strong>Ctrl + Y:</strong> Redo</li>
+          <li><strong>Ctrl + A:</strong> Select all</li>
+          <li><strong>Ctrl + S:</strong> Save</li>
+          <li><strong>Ctrl + P:</strong> Print</li>
+          <li><strong>Alt + Tab:</strong> Switch between open windows</li>
+          <li><strong>Win + D:</strong> Show desktop</li>
+        </ul>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Hold the first key, press the second key, and then release both.</div>
+    `
+  },
+  {
+    category: "PRACTICE TIME",
+    title: "Typing Practice",
+    description: "Put your keyboard knowledge into practice with simple exercises.",
+    body: `
+      <div class="help-info-card">
+        <h3>Exercise 1 — Home Row</h3>
+        <p>asdf jkl; &nbsp; asdf jkl; &nbsp; fdsa ;lkj</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Exercise 2 — Alphabet</h3>
+        <p>the quick brown fox jumps over the lazy dog</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Exercise 3 — Numbers</h3>
+        <p>12345 67890 &nbsp; 90876 54321</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Exercise 4 — Symbols</h3>
+        <p>! @ # $ % &amp; * ( ) ? / + =</p>
+      </div>
+      <div class="help-info-card">
+        <h3>Exercise 5 — Full practice</h3>
+        <p>SIGMA KEY is my typing arena. I practise every day to improve my speed and accuracy.</p>
+      </div>
+      <div class="help-note"><strong>TIP:</strong> Focus on accuracy first. Speed will improve with regular practice.</div>
+    `
+  }
+];
+
+function initHelpAcademy() {
+  const buttons = [...document.querySelectorAll("[data-help-lesson]")];
+
+  const category = $("helpLessonCategory");
+  const position = $("helpLessonPosition");
+  const title = $("helpLessonTitle");
+  const description = $("helpLessonDescription");
+  const body = $("helpLessonBody");
+  const navigationStatus = $("helpNavigationStatus");
+  const previousButton = $("helpPreviousLesson");
+  const nextButton = $("helpNextLesson");
+
+  if (
+    !buttons.length ||
+    !category ||
+    !position ||
+    !title ||
+    !description ||
+    !body ||
+    !navigationStatus ||
+    !previousButton ||
+    !nextButton
+  ) {
+    console.warn("SIGMA KEY: Help Academy elements were not found.");
+    return;
+  }
+
+  let currentLesson = 0;
+
+  function showLesson(index) {
+    currentLesson = Math.max(
+      0,
+      Math.min(HELP_ACADEMY_LESSONS.length - 1, index)
+    );
+
+    const lesson = HELP_ACADEMY_LESSONS[currentLesson];
+    const lessonNumber = String(currentLesson + 1).padStart(2, "0");
+    const total = String(HELP_ACADEMY_LESSONS.length).padStart(2, "0");
+
+    category.textContent = lesson.category;
+    position.textContent = `LESSON ${lessonNumber} / ${total}`;
+    title.textContent = lesson.title;
+    description.textContent = lesson.description;
+    body.innerHTML = lesson.body;
+    navigationStatus.textContent = `${lessonNumber} / ${total}`;
+
+    buttons.forEach(button => {
+      const selected = Number(button.dataset.helpLesson) === currentLesson;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-current", selected ? "step" : "false");
+    });
+
+    previousButton.disabled = currentLesson === 0;
+    nextButton.disabled = currentLesson === HELP_ACADEMY_LESSONS.length - 1;
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      showLesson(Number(button.dataset.helpLesson));
+    });
+  });
+
+  previousButton.addEventListener("click", () => {
+    showLesson(currentLesson - 1);
+  });
+
+  nextButton.addEventListener("click", () => {
+    showLesson(currentLesson + 1);
+  });
+
+  showLesson(0);
+}
+
+
+
+/* ==========================================================
    33. AUTHENTICATION MODAL
    ========================================================== */
 
