@@ -3782,6 +3782,371 @@ if (document.readyState === "loading") {
 }
 
 
+/* =====================================================
+   SIGMA KEY — KEYBOARD ACADEMY HELP CENTER
+===================================================== */
+
+.page.help-page {
+  width: 100%;
+}
+
+.help-center {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #d9e9df;
+}
+
+.help-center-header {
+  padding: 28px;
+  border: 1px solid rgba(101, 255, 56, 0.2);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #07150e, #091d12);
+}
+
+.help-center-eyebrow {
+  color: #65ff38;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.help-center-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: 2px;
+  color: #eaffed;
+}
+
+.help-center-header h1 span {
+  color: #65ff38;
+}
+
+.help-center-header p {
+  margin: 0;
+  color: #91a99a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.help-center-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.help-lesson-sidebar,
+.help-lesson-content {
+  min-width: 0;
+  border: 1px solid rgba(101, 255, 56, 0.15);
+  border-radius: 13px;
+  background: #08130d;
+}
+
+.help-lesson-sidebar {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.help-sidebar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px 13px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #b9d1bf;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.help-lesson-count {
+  color: #65ff38;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.help-lesson-btn {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #a9bcb0;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.help-lesson-btn:hover {
+  background: rgba(101,255,56,0.07);
+  color: #eaffed;
+}
+
+.help-lesson-btn.active {
+  background: rgba(101,255,56,0.11);
+  border-color: rgba(101,255,56,0.35);
+  color: #65ff38;
+}
+
+.help-lesson-number {
+  flex-shrink: 0;
+  color: #65ff38;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.help-lesson-name {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.help-lesson-arrow {
+  color: #65ff38;
+  font-size: 18px;
+}
+
+.help-lesson-content {
+  padding: 23px;
+}
+
+.help-lesson-topline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: #65ff38;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.help-lesson-heading {
+  padding: 22px 0 18px;
+}
+
+.help-lesson-heading h2 {
+  margin: 0 0 9px;
+  color: #eaffed;
+  font-size: clamp(21px, 3vw, 28px);
+}
+
+.help-lesson-heading p {
+  margin: 0;
+  color: #91a99a;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.help-keyboard-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 5px 0 20px;
+}
+
+.help-keyboard-image-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(101,255,56,0.17);
+  border-radius: 9px;
+  background: #050d08;
+}
+
+.help-image-label {
+  margin-bottom: 11px;
+  color: #65ff38;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+.help-keyboard-image-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 5px;
+}
+
+.help-lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.help-info-card {
+  padding: 17px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 9px;
+  background: rgba(255,255,255,0.025);
+}
+
+.help-info-card h3 {
+  margin: 0 0 10px;
+  color: #65ff38;
+  font-size: 14px;
+}
+
+.help-info-card p,
+.help-info-card li {
+  color: #b3c5b8;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.help-info-card p {
+  margin: 0;
+}
+
+.help-info-card ul {
+  margin: 0;
+  padding-left: 19px;
+}
+
+.help-info-card li {
+  margin-bottom: 5px;
+}
+
+.help-info-card strong {
+  color: #e5f5e9;
+}
+
+.help-note {
+  padding: 13px 15px;
+  border-left: 3px solid #65ff38;
+  border-radius: 5px;
+  background: rgba(101,255,56,0.07);
+  color: #b9d1bf;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.help-note strong {
+  color: #65ff38;
+}
+
+.help-lesson-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 23px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.help-lesson-navigation button {
+  padding: 11px 15px;
+  border: 1px solid rgba(101,255,56,0.35);
+  border-radius: 6px;
+  background: rgba(101,255,56,0.08);
+  color: #65ff38;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.help-lesson-navigation button:hover:not(:disabled) {
+  background: #65ff38;
+  color: #061008;
+}
+
+.help-lesson-navigation button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+#helpNavigationStatus {
+  color: #91a99a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.help-center-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 3px;
+  border-top: 1px solid rgba(101,255,56,0.15);
+  color: #789080;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.help-center-footer span:first-child {
+  color: #65ff38;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+  .help-center-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .help-lesson-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .help-sidebar-heading {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .help-center-header,
+  .help-lesson-content {
+    padding: 16px;
+  }
+
+  .help-lesson-sidebar {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .help-lesson-btn {
+    padding: 8px 5px;
+    gap: 6px;
+  }
+
+  .help-lesson-name {
+    font-size: 10px;
+  }
+
+  .help-keyboard-images {
+    grid-template-columns: 1fr;
+  }
+
+  .help-lesson-navigation button {
+    padding: 10px 9px;
+    font-size: 9px;
+  }
+}
+
+
+
 /* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
