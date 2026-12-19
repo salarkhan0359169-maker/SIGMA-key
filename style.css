@@ -967,15 +967,31 @@ footer span:first-child {
   margin: 0 auto;
 }
 
+/* Leaderboard player list */
 #recordsBody .sigma-avatar {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 
 #recordsBody td {
   vertical-align: middle;
+  font-size: 15px;
+  padding: 13px 12px;
+  font-weight: 500;
 }
 
+/* Player names */
+#recordsBody td:nth-child(2) {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Speed and score */
+#recordsBody .wpm-cell,
+#recordsBody .score-cell {
+  font-size: 16px;
+  font-weight: 800;
+}
 /* ==========================================================
    IMAGE-BASED KEYBOARD GUIDE
    ========================================================== */
