@@ -1392,7 +1392,10 @@ async function loadAccountSettings(user) {
     applyAccountSettings(settings);
   }
 
- prepareMission();
+  if (!state.started && !state.finished) {
+   prepareMission();
+ }
+
  updateTopStats();
 
   setText(
