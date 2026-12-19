@@ -2047,3 +2047,73 @@ footer span:first-child {
   }
 }
 
+
+/* =====================================================
+   SIGMA KEY — SETTINGS ICON BESIDE MENU
+   ===================================================== */
+
+.menubar {
+  justify-content: space-between !important;
+  align-items: center !important;
+  min-height: 58px;
+  overflow: visible !important;
+}
+
+.quick-settings-btn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-left: auto;
+  padding: 4px;
+
+  color: #00ff9c;
+  background: transparent;
+  border: 1px solid #00ff9c;
+  border-radius: 2px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.quick-settings-btn svg {
+  width: 27px;
+  height: 27px;
+  display: block;
+}
+
+.quick-settings-btn:hover {
+  color: #030907;
+  background: #00ff9c;
+  box-shadow: 0 0 12px rgba(0, 255, 156, 0.4);
+}
+
+.quick-settings-btn:active {
+  transform: scale(0.94);
+}
+
+@media (max-width: 600px) {
+  .menubar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px;
+  }
+
+  .menu-dropdown {
+    width: auto !important;
+    flex: 0 0 auto;
+  }
+
+  .quick-settings-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+
