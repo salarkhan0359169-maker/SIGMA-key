@@ -2858,7 +2858,8 @@ function finishMission(success, message) {
    ========================================================== */
 
 on("overlayRetry", "click", () => {
-  setText("overlayRetry", "PRESS ESC FOR NEW MISSION");
+  prepareMission();
+  focusTypingTarget();
 });
 
 
