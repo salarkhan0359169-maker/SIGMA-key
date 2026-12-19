@@ -1311,10 +1311,7 @@ async function loadAccountSettings(user) {
     applyAccountSettings(settings);
   }
 
-  if (!state.started) {
-    prepareMission();
-    updateTopStats();
-  }
+  updateTopStats();
 
   setText(
     "settingsMessage",
@@ -1403,10 +1400,6 @@ on("saveSettingsBtn", "click", async () => {
   const saved = await saveAccountSettings();
 
   if (!saved) return;
-
-  if (!state.started) {
-    prepareMission();
-  }
 
   updateTopStats();
 });
@@ -2188,10 +2181,70 @@ function makeToken() {
   return randomEnglishWord();
 }
 
-function makeTarget() {
-  return Array.from({ length: state.words }, makeToken).join(" ");
+let previousMissionWords = new Set();
+
+function shuffleArray(array) {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
 }
 
+function makeTarget() {
+  // Words mode: no repeated words in the same mission
+  const uniqueWords = [...new Set(
+    WORDS.map(word => word.toLowerCase())
+  )];
+
+  if (state.mode !== "words") {
+    return Array.from({ length: state.words }, makeToken).join(" ");
+  }
+
+  // First use words that were not used in the previous mission
+  let freshWords = uniqueWords.filter(
+    word => !previousMissionWords.has(word)
+  );
+
+  // If fresh words are insufficient, start using the full dictionary again
+  if (freshWords.length < state.words) {
+    freshWords = uniqueWords;
+  }
+
+  const shuffledWords = shuffleArray(freshWords);
+  const selectedWords = [];
+
+  while (selectedWords.length < state.words) {
+    if (shuffledWords.length === 0) {
+      shuffledWords.push(...shuffleArray(uniqueWords));
+    }
+
+    selectedWords.push(shuffledWords.pop());
+  }
+
+  previousMissionWords = new Set(selectedWords);
+
+  // Apply mixed uppercase/lowercase setting
+  const finalWords = selectedWords.map(word => {
+    if (state.englishAlphabet === "mix") {
+      return word
+        .split("")
+        .map(character =>
+          Math.random() < 0.5
+            ? character.toLowerCase()
+            : character.toUpperCase()
+        )
+        .join("");
+    }
+
+    return word;
+  });
+
+  return finalWords.join(" ");
+}
 
 /* ==========================================================
    19. KEYBOARD INPUT TARGET
@@ -2724,8 +2777,7 @@ function finishMission(success, message) {
    ========================================================== */
 
 on("overlayRetry", "click", () => {
-  prepareMission();
-  focusTypingTarget();
+  setText("overlayRetry", "PRESS ESC FOR NEW MISSION");
 });
 
 
