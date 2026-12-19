@@ -1992,6 +1992,7 @@ footer span:first-child {
   margin-left: auto;
 }
 
+
 /* Settings button */
 .menubar .quick-settings-btn {
   width: 48px;
@@ -2005,7 +2006,6 @@ footer span:first-child {
   margin: 0 0 0 auto;
   padding: 5px;
 
-  color: #00ff4c;
   background: transparent;
   border: 0;
   border-radius: 50%;
@@ -2013,53 +2013,33 @@ footer span:first-child {
   cursor: pointer;
   outline: none;
 
-  transition:
-    color .2s ease,
-    filter .2s ease,
-    transform .2s ease;
+  transition: filter .2s ease, transform .2s ease;
 }
 
-/* Gear shape */
-.menubar .quick-settings-btn svg {
+/* Settings image */
+.menubar .quick-settings-btn img {
   display: block;
-  width: 42px;
-  height: 42px;
-  max-width: 100%;
-  max-height: 100%;
-
-  color: #00ff4c;
-  stroke: currentColor;
-  stroke-width: 1.8;
-
-  fill: none;
-  overflow: visible;
-
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
   flex-shrink: 0;
+
+  filter: none;
   transform: none;
 }
 
-/* Neon glow */
-.menubar .quick-settings-btn:hover {
-  color: #00ff4c;
-  background: transparent;
-  filter:
-    drop-shadow(0 0 3px #00ff4c)
-    drop-shadow(0 0 8px rgba(0, 255, 76, .75));
-  transform: rotate(15deg);
+/* Very light glow on hover */
+.menubar .quick-settings-btn:hover img {
+  filter: drop-shadow(0 0 2px rgba(0, 255, 76, .25));
 }
 
 .menubar .quick-settings-btn:active {
-  transform: scale(.94);
+  transform: scale(.96);
 }
 
 .menubar .quick-settings-btn:focus-visible {
   outline: 1px solid #00ff4c;
   outline-offset: 4px;
-}
-
-/* Keep icon straight when not hovering */
-.menubar .quick-settings-btn svg {
-  transform: none;
 }
 
 /* Mobile */
@@ -2084,8 +2064,9 @@ footer span:first-child {
     flex-basis: 44px;
   }
 
-  .menubar .quick-settings-btn svg {
-    width: 39px;
-    height: 39px;
+  .menubar .quick-settings-btn img {
+    width: 32px;
+    height: 32px;
   }
 }
+
