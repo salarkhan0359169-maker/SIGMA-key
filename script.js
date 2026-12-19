@@ -4093,8 +4093,7 @@ async function loadLeaderboard() {
     };
   }
 
-  setText("recordsStatus", "Loading Top 100 players...");
-
+setText("recordsStatus", "Loading Top 10 players...");
   const tbody = $("recordsBody");
 
   if (tbody) {
@@ -4109,8 +4108,7 @@ async function loadLeaderboard() {
       .order("score", { ascending: false })
       .order("wpm", { ascending: false })
       .order("created_at", { ascending: true })
-      .limit(100);
-
+      .limit(10);
     if (scoreError) throw scoreError;
 
     // Get current Rank #1 status and whether Rank #1 was newly achieved.
@@ -4214,8 +4212,7 @@ async function loadLeaderboard() {
 
     setText(
       "recordsStatus",
-      `Showing the Top ${ranked.length} players by personal best score.`
-    );
+      `Showing the Top ${ranked.length} players by personal best score.`    );
 
     // Return rank information to publishScore().
     return rankStatus;
