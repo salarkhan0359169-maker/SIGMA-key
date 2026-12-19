@@ -38,8 +38,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_a0W_ZQpe1wXPCN0QnVfsOQ_Xr3neDUB";
    ========================================================== */
 
 const WORDS = [
- 
-const WORDS = [
   "access", "admin", "algorithm", "analyze", "anonymous",
   "archive", "artificial", "backup", "binary", "breach",
   "browser", "buffer", "cipher", "client", "cloud",
