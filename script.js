@@ -1484,12 +1484,14 @@ on("saveSettingsBtn", "click", async () => {
 
   const saved = await saveAccountSettings();
 
-  if (!saved) return;
+    if (!saved) return;
 
-  prepareMission();
+  if (!state.started && !state.finished) {
+    prepareMission();
+  }
+
   updateTopStats();
 });
-
 
 /* ==========================================================
    DAILY GOAL — ACTIVE TYPING TIME TRACKER
@@ -2671,15 +2673,16 @@ function isArenaActive() {
 function handleGameKeydown(event) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
 
-  if (event.key === "Escape") {
-    if (!isArenaActive()) return;
-    if (!$("authModal")?.classList.contains("hidden")) return;
+if (event.key === "Escape") {
+  if (!isArenaActive()) return;
+  if (!$("authModal")?.classList.contains("hidden")) return;
 
-    event.preventDefault();
-    prepareMission();
-    focusTypingTarget();
-    return;
-  }
+  event.preventDefault();
+
+  // Never replace the current typing target with Escape.
+  focusTypingTarget();
+  return;
+}
 
   if (!isArenaActive() || state.finished) return;
   if (isInteractiveElement(event.target)) return;
