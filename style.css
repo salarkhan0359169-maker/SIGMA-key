@@ -980,6 +980,14 @@ footer span:first-child {
   font-weight: 500;
 }
 
+/* Leaderboard column headings */
+.table-panel thead th {
+  font-size: 15px;
+  font-weight: 800;
+  padding: 15px 12px;
+  letter-spacing: 1px;
+}
+
 /* Player names */
 #recordsBody td:nth-child(2) {
   font-size: 15px;
