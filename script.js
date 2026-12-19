@@ -1383,6 +1383,8 @@ function applyAccountSettings(settings) {
   updateModeOptionVisibility();
 }
 
+let accountSettingsMissionUserId = null;
+
 async function loadAccountSettings(user) {
   if (!user) return;
 
@@ -2417,7 +2419,7 @@ function updateLastMissionStats() {
    21. PREPARE MISSION
    ========================================================== */
 
-function prepareMission() {
+function prepareMission(keepTarget = false) {
   pauseDailyGoalTracking();
   stopTimer();
    
@@ -2434,7 +2436,9 @@ function prepareMission() {
     ? selectedTypes
     : ["small", "big", "numbers", "symbols"];
 
+  if (!keepTarget || !state.target) {
   state.target = makeTarget();
+}
   state.typed = "";
 
   state.started = false;
@@ -2679,11 +2683,11 @@ if (event.key === "Escape") {
 
   event.preventDefault();
 
-  // Never replace the current typing target with Escape.
+  // Restart the same mission without generating a new target.
+  prepareMission(true);
   focusTypingTarget();
   return;
 }
-
   if (!isArenaActive() || state.finished) return;
   if (isInteractiveElement(event.target)) return;
 
