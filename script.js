@@ -1243,10 +1243,30 @@ function switchPage(pageName) {
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", event => {
     event.preventDefault();
+
     switchPage(button.dataset.page);
+
+    // Close MENU after selecting a page
+    const menuDropdown = document.querySelector(".menu-dropdown");
+
+    if (menuDropdown) {
+      menuDropdown.removeAttribute("open");
+    }
   });
 });
 
+// Close MENU when clicking anywhere outside it
+document.addEventListener("click", event => {
+  const menuDropdown = document.querySelector(".menu-dropdown");
+
+  if (
+    menuDropdown &&
+    menuDropdown.open &&
+    !menuDropdown.contains(event.target)
+  ) {
+    menuDropdown.removeAttribute("open");
+  }
+});
 
 /* ==========================================================
    17. SETTINGS — ACCOUNT-BASED PERSISTENCE
