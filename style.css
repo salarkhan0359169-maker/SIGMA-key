@@ -1979,7 +1979,7 @@ footer span:first-child {
 }
 
 /* =====================================================
-   SIGMA KEY — QUICK SETTINGS BUTTON
+   SIGMA KEY — NEON GEAR SETTINGS BUTTON
    ===================================================== */
 
 .topbar-actions {
@@ -1992,111 +1992,78 @@ footer span:first-child {
   margin-left: auto;
 }
 
-.quick-settings-btn {
-  width: 46px;
-  height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Settings button */
+.menubar .quick-settings-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  flex: 0 0 48px;
 
-  padding: 0;
-  color: #00ff9c;
-  background: rgba(0, 255, 156, 0.06);
-  border: 1px solid #00ff9c;
-  border-radius: 2px;
+  display: grid;
+  place-items: center;
 
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
+  margin: 0 0 0 auto;
+  padding: 5px;
 
-.quick-settings-btn svg {
-  display: block;
-  color: inherit;
-}
-
-.quick-settings-btn:hover {
-  color: #030907;
-  background: #00ff9c;
-  box-shadow: 0 0 14px rgba(0, 255, 156, 0.35);
-}
-
-.quick-settings-btn:active {
-  transform: scale(0.95);
-}
-
-.quick-settings-btn:focus-visible {
-  outline: 2px solid #00ff9c;
-  outline-offset: 3px;
-}
-
-/* MOBILE */
-
-@media (max-width: 720px) {
-  .topbar-actions {
-    order: 2;
-    gap: 6px;
-  }
-
-  .quick-settings-btn {
-    width: 42px;
-    height: 42px;
-  }
-
-  .top-stats {
-    order: 3;
-  }
-}
-
-
-/* =====================================================
-   SIGMA KEY — SETTINGS ICON BESIDE MENU
-   ===================================================== */
-
-.menubar {
-  justify-content: space-between !important;
-  align-items: center !important;
-  min-height: 58px;
-  overflow: visible !important;
-}
-
-.quick-settings-btn {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-left: auto;
-  padding: 4px;
-
-  color: #00ff9c;
+  color: #00ff4c;
   background: transparent;
-  border: 1px solid #00ff9c;
-  border-radius: 2px;
+  border: 0;
+  border-radius: 50%;
 
   cursor: pointer;
-  transition: 0.2s ease;
+  outline: none;
+
+  transition:
+    color .2s ease,
+    filter .2s ease,
+    transform .2s ease;
 }
 
-.quick-settings-btn svg {
-  width: 27px;
-  height: 27px;
+/* Gear shape */
+.menubar .quick-settings-btn svg {
   display: block;
+  width: 42px;
+  height: 42px;
+  max-width: 100%;
+  max-height: 100%;
+
+  color: #00ff4c;
+  stroke: currentColor;
+  stroke-width: 1.8;
+
+  fill: none;
+  overflow: visible;
+
+  flex-shrink: 0;
+  transform: none;
 }
 
-.quick-settings-btn:hover {
-  color: #030907;
-  background: #00ff9c;
-  box-shadow: 0 0 12px rgba(0, 255, 156, 0.4);
+/* Neon glow */
+.menubar .quick-settings-btn:hover {
+  color: #00ff4c;
+  background: transparent;
+  filter:
+    drop-shadow(0 0 3px #00ff4c)
+    drop-shadow(0 0 8px rgba(0, 255, 76, .75));
+  transform: rotate(15deg);
 }
 
-.quick-settings-btn:active {
-  transform: scale(0.94);
+.menubar .quick-settings-btn:active {
+  transform: scale(.94);
 }
 
-@media (max-width: 600px) {
+.menubar .quick-settings-btn:focus-visible {
+  outline: 1px solid #00ff4c;
+  outline-offset: 4px;
+}
+
+/* Keep icon straight when not hovering */
+.menubar .quick-settings-btn svg {
+  transform: none;
+}
+
+/* Mobile */
+@media (max-width: 720px) {
   .menubar {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -2110,10 +2077,15 @@ footer span:first-child {
     flex: 0 0 auto;
   }
 
-  .quick-settings-btn {
-    margin-left: auto;
-    flex-shrink: 0;
+  .menubar .quick-settings-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex-basis: 44px;
+  }
+
+  .menubar .quick-settings-btn svg {
+    width: 39px;
+    height: 39px;
   }
 }
-
-
