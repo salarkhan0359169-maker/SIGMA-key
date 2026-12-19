@@ -1,6 +1,6 @@
    /* ==========================================================
    SIGMA KEY — CYBER TYPING ARENA
-   COMPLETE UPDATED script.js
+   COMstate.results.unshift(record);PLETE UPDATED script.js
 
    + Automatic mission start
    + Direct keyboard input engine
@@ -2851,20 +2851,23 @@ function finishMission(success, message) {
     targetLength: state.target.length
   };
 
-  state.results.unshift(record);
+state.results.unshift(record);
+
+// Keep only the latest 20 results
 state.results = state.results.slice(0, 20);
-  writeLocalResults();
 
-  updateLastMissionStats();
-  renderHistory();
-  updateTopStats();
+writeLocalResults();
 
-  setText("recordsStatus", "Mission record is being submitted...");
+updateLastMissionStats();
+renderHistory();
+updateTopStats();
 
-  publishScore(record, previousLocalBest).catch(error => {
-    console.error("Score publishing error:", error);
-    setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
-  });
+setText("recordsStatus", "Mission record is being submitted...");
+
+publishScore(record, previousLocalBest).catch(error => {
+  console.error("Score publishing error:", error);
+  setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
+});
 }
 
 
