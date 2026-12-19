@@ -791,6 +791,12 @@ td.wpm-cell {
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* All Records metric headings */
+.leaderboard-metrics .metric small {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
 /* ==========================================================
    FOOTER
    ========================================================== */
