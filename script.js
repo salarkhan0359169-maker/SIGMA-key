@@ -1478,10 +1478,9 @@ on("saveSettingsBtn", "click", async () => {
     return;
   }
 
-  const saved = await saveAccountSettings();
+   if (!saved) return;
 
-  if (!saved) return;
-
+  prepareMission();
   updateTopStats();
 });
 
