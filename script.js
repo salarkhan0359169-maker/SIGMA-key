@@ -1392,7 +1392,8 @@ async function loadAccountSettings(user) {
     applyAccountSettings(settings);
   }
 
-  updateTopStats();
+ prepareMission();
+ updateTopStats();
 
   setText(
     "settingsMessage",
