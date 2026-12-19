@@ -2852,8 +2852,7 @@ function finishMission(success, message) {
   };
 
   state.results.unshift(record);
-  state.results = state.results.slice(0, 100);
-
+state.results = state.results.slice(0, 20);
   writeLocalResults();
 
   updateLastMissionStats();
