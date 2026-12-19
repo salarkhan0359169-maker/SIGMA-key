@@ -1394,9 +1394,13 @@ async function loadAccountSettings(user) {
     applyAccountSettings(settings);
   }
 
+ if (accountSettingsMissionUserId !== user.id) {
   if (!state.started && !state.finished) {
-   prepareMission();
- }
+    prepareMission();
+  }
+
+  accountSettingsMissionUserId = user.id;
+}
 
  updateTopStats();
 
