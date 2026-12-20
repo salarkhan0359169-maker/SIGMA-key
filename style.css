@@ -2277,17 +2277,3 @@ footer span:first-child {
   user-select: none !important;
 }
 
-.battle-reference-image {
-  pointer-events: none !important;
-  -webkit-user-drag: none !important;
-  user-drag: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
-}
-
-/* Keep battle buttons clickable */
-
-.battle-hotspot {
-  pointer-events: auto !important;
-}
-
