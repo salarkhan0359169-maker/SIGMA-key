@@ -2277,3 +2277,171 @@ footer span:first-child {
   user-select: none !important;
 }
 
+
+/* ==========================================================
+   ONLINE BATTLE — SELECTABLE NEON TEXT
+   ========================================================== */
+
+.battle-reference-wrapper {
+  position: relative;
+}
+
+.battle-text-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.bt-text {
+  position: absolute;
+  display: block;
+  color: #00ff88;
+  font-family: monospace;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px rgba(0, 255, 136, 0.8),
+    0 0 5px rgba(0, 255, 136, 0.35);
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  cursor: text;
+}
+
+/* Main heading */
+
+.bt-protocol {
+  left: 5%;
+  top: 9.2%;
+  font-size: clamp(7px, 1.15vw, 12px);
+}
+
+.bt-main-heading {
+  left: 4.2%;
+  top: 15.2%;
+  font-size: clamp(13px, 2.1vw, 22px);
+}
+
+.bt-intro {
+  left: 4.2%;
+  top: 20.2%;
+  font-size: clamp(7px, 1.15vw, 12px);
+}
+
+/* Computer card */
+
+.bt-mode01 {
+  left: 15.5%;
+  top: 31.1%;
+  font-size: clamp(8px, 1.2vw, 13px);
+}
+
+.bt-computer-title {
+  left: 15.5%;
+  top: 35.1%;
+  font-size: clamp(11px, 1.9vw, 20px);
+}
+
+.bt-computer-description {
+  left: 15.5%;
+  top: 40.4%;
+  font-size: clamp(7px, 1.15vw, 12px);
+}
+
+.bt-ai-label {
+  left: 6.3%;
+  top: 50.1%;
+  font-size: clamp(7px, 1vw, 11px);
+  cursor: pointer;
+}
+
+/* Player card */
+
+.bt-mode02 {
+  left: 61.5%;
+  top: 31.1%;
+  font-size: clamp(8px, 1.2vw, 13px);
+}
+
+.bt-player-title {
+  left: 61.5%;
+  top: 35.1%;
+  font-size: clamp(11px, 1.9vw, 20px);
+}
+
+.bt-player-description {
+  left: 61.5%;
+  top: 40.4%;
+  font-size: clamp(7px, 1.15vw, 12px);
+}
+
+.bt-find-label {
+  left: 52.5%;
+  top: 50.1%;
+  font-size: clamp(7px, 1vw, 11px);
+  cursor: pointer;
+}
+
+/* Difficulty heading */
+
+.bt-challenge {
+  left: 4.2%;
+  top: 62.7%;
+  font-size: clamp(7px, 1vw, 11px);
+}
+
+.bt-difficulty-heading {
+  left: 4.2%;
+  top: 66.1%;
+  font-size: clamp(11px, 1.8vw, 19px);
+}
+
+/* Beginner */
+
+.bt-beginner {
+  left: 11.4%;
+  top: 74.1%;
+  font-size: clamp(9px, 1.45vw, 15px);
+  cursor: pointer;
+}
+
+.bt-beginner-sub {
+  left: 11.4%;
+  top: 78%;
+  font-size: clamp(6px, 0.95vw, 10px);
+  cursor: pointer;
+}
+
+/* Intermediate */
+
+.bt-intermediate {
+  left: 41.5%;
+  top: 74.1%;
+  font-size: clamp(9px, 1.4vw, 15px);
+  cursor: pointer;
+}
+
+.bt-intermediate-sub {
+  left: 41.5%;
+  top: 78%;
+  font-size: clamp(6px, 0.95vw, 10px);
+  cursor: pointer;
+}
+
+/* Advanced */
+
+.bt-advanced {
+  left: 72%;
+  top: 74.1%;
+  font-size: clamp(9px, 1.45vw, 15px);
+  cursor: pointer;
+}
+
+.bt-advanced-sub {
+  left: 72%;
+  top: 78%;
+  font-size: clamp(6px, 0.95vw, 10px);
+  cursor: pointer;
+}
