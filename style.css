@@ -2208,3 +2208,23 @@ footer span:first-child {
   }
 }
 
+/* Prevent image dragging */
+.battle-reference-image {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Selected battle mode — green neon glow */
+.battle-hotspot.selected,
+.battle-hotspot.active {
+  border: 2px solid #00ff88 !important;
+  background: rgba(0, 255, 136, 0.12) !important;
+
+  box-shadow:
+    inset 0 0 18px rgba(0, 255, 136, 0.20),
+    0 0 10px rgba(0, 255, 136, 0.55),
+    0 0 22px rgba(0, 255, 136, 0.30);
+}
+
