@@ -2445,3 +2445,70 @@ footer span:first-child {
   font-size: clamp(6px, 0.95vw, 10px);
   cursor: pointer;
 }
+
+/* ==========================================================
+   ONLINE BATTLE — BIGGER READABLE TEXT
+   ========================================================== */
+
+.bt-protocol {
+  font-size: clamp(12px, 1.5vw, 17px);
+}
+
+.bt-main-heading {
+  font-size: clamp(23px, 3vw, 34px);
+}
+
+.bt-intro {
+  font-size: clamp(12px, 1.5vw, 16px);
+}
+
+.bt-mode01,
+.bt-mode02 {
+  font-size: clamp(13px, 1.6vw, 17px);
+}
+
+.bt-computer-title,
+.bt-player-title {
+  font-size: clamp(18px, 2.4vw, 25px);
+}
+
+.bt-computer-description,
+.bt-player-description {
+  font-size: clamp(12px, 1.5vw, 16px);
+}
+
+.bt-ai-label,
+.bt-find-label {
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 900;
+}
+
+.bt-challenge {
+  font-size: clamp(12px, 1.4vw, 15px);
+}
+
+.bt-difficulty-heading {
+  font-size: clamp(19px, 2.3vw, 25px);
+}
+
+.bt-beginner,
+.bt-intermediate,
+.bt-advanced {
+  font-size: clamp(15px, 1.9vw, 20px);
+  font-weight: 900;
+}
+
+.bt-beginner-sub,
+.bt-intermediate-sub,
+.bt-advanced-sub {
+  font-size: clamp(10px, 1.25vw, 13px);
+  font-weight: 800;
+}
+
+/* Stronger but soft neon glow */
+
+.bt-text {
+  text-shadow:
+    0 0 3px rgba(0, 255, 136, 0.9),
+    0 0 8px rgba(0, 255, 136, 0.55);
+}
