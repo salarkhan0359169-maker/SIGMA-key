@@ -2888,6 +2888,13 @@ publishScore(record, previousLocalBest).catch(error => {
   console.error("Score publishing error:", error);
   setText("recordsStatus", `Record not saved: ${error.message || "Unknown error"}`);
 });
+
+// Generate the next mission only after successful completion
+if (success) {
+  state.target = makeTarget();
+  state.nextMissionPrepared = true;
+  renderTarget("");
+}
 }
 
 
@@ -2896,10 +2903,13 @@ publishScore(record, previousLocalBest).catch(error => {
    ========================================================== */
 
 on("overlayRetry", "click", () => {
-  prepareMission();
+  const keepPreparedTarget = state.nextMissionPrepared === true;
+
+  state.nextMissionPrepared = false;
+
+  prepareMission(keepPreparedTarget);
   focusTypingTarget();
 });
-
 
 /* ==========================================================
    30. LOCAL HISTORY
