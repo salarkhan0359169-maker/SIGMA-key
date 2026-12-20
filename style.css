@@ -2512,3 +2512,23 @@ footer span:first-child {
     0 0 3px rgba(0, 255, 136, 0.9),
     0 0 8px rgba(0, 255, 136, 0.55);
 }
+
+/* FIX — ACTION TEXT INSIDE BUTTON BOXES */
+
+.bt-ai-label {
+  left: 6.3%;
+  top: 49.2%;
+  width: 14%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.2vw, 13px);
+}
+
+.bt-find-label {
+  left: 52.5%;
+  top: 49.2%;
+  width: 13%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.2vw, 13px);
+}
