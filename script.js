@@ -4342,5 +4342,88 @@ if (document.readyState === "loading") {
 }
 
 /* ==========================================================
+   45. ONLINE BATTLE — MODE & DIFFICULTY SELECTION
+   ========================================================== */
+
+(() => {
+  let selectedBattleMode = null;
+  let selectedBattleDifficulty = "beginner";
+
+  const computerBtn = document.getElementById("computerModeBtn");
+  const playerBtn = document.getElementById("playerModeBtn");
+  const status = document.getElementById("battleSelectionStatus");
+
+  const difficultyButtons = document.querySelectorAll(
+    ".difficulty-btn"
+  );
+
+  function updateBattleStatus() {
+    if (!status) return;
+
+    const modeName =
+      selectedBattleMode === "computer"
+        ? "PLAY WITH COMPUTER"
+        : selectedBattleMode === "player"
+        ? "PLAY WITH PLAYER"
+        : null;
+
+    const difficultyName = selectedBattleDifficulty.toUpperCase();
+
+    if (!modeName) {
+      status.textContent =
+        `DIFFICULTY SELECTED: ${difficultyName} // SELECT A BATTLE MODE.`;
+
+      return;
+    }
+
+    status.textContent =
+      `${modeName} // ${difficultyName} // MODE SELECTED.`;
+  }
+
+  computerBtn?.addEventListener("click", () => {
+    selectedBattleMode = "computer";
+
+    computerBtn.classList.add("selected");
+    playerBtn?.classList.remove("selected");
+
+    updateBattleStatus();
+
+    console.log("Battle Mode:", selectedBattleMode);
+    console.log("Difficulty:", selectedBattleDifficulty);
+  });
+
+  playerBtn?.addEventListener("click", () => {
+    selectedBattleMode = "player";
+
+    playerBtn.classList.add("selected");
+    computerBtn?.classList.remove("selected");
+
+    updateBattleStatus();
+
+    console.log("Battle Mode:", selectedBattleMode);
+    console.log("Difficulty:", selectedBattleDifficulty);
+  });
+
+  difficultyButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      selectedBattleDifficulty = button.dataset.difficulty;
+
+      difficultyButtons.forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      updateBattleStatus();
+
+      console.log("Difficulty:", selectedBattleDifficulty);
+    });
+  });
+
+  updateBattleStatus();
+
+})();
+
+/* ==========================================================
    SIGMA KEY — END OF SCRIPT
    ========================================================== */
