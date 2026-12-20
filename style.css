@@ -2129,19 +2129,19 @@ footer span:first-child {
 /* PLAY WITH COMPUTER — ENTER AI ARENA button */
 
 .battle-mode-computer {
-  left: 6.2%;
-  top: 48.5%;
-  width: 14%;
-  height: 5%;
+  left: 4.2%;
+  top: 27%;
+  width: 44%;
+  height: 29%;
 }
 
 /* PLAY WITH PLAYER — FIND PLAYERS button */
 
 .battle-mode-player {
-  left: 52.6%;
-  top: 48.5%;
-  width: 13%;
-  height: 5%;
+  left: 50.5%;
+  top: 27%;
+  width: 45%;
+  height: 29%;
 }
 
 /* BEGINNER */
