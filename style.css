@@ -2257,3 +2257,15 @@ footer span:first-child {
     0 0 22px rgba(0, 255, 136, 0.30);
 }
 
+.battle-reference-wrapper,
+.battle-reference-image {
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.battle-reference-image {
+  pointer-events: none;
+}
+
