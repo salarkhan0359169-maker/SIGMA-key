@@ -1024,27 +1024,85 @@
       </div>
     </section>
 
-    <!-- ONLINE -->
-    <section class="page" id="page-online">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">// MULTIPLAYER ARENA</p>
-          <h1>ONLINE <span class="green">BATTLE</span></h1>
-          <p class="muted">Prepare for a four-player typing competition.</p>
-        </div>
+   
+<!-- ONLINE BATTLE -->
+<section class="page" id="page-online">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">// SIGMA KEY MULTIPLAYER SYSTEM</p>
+      <h1>ONLINE <span class="green">BATTLE</span></h1>
+      <p class="muted">Choose your battle mode and prepare to race.</p>
+    </div>
+  </div>
+
+  <div class="battle-menu">
+
+    <div class="battle-menu-header">
+      <span class="battle-menu-tag">Σ BATTLE PROTOCOL</span>
+      <h2>SELECT YOUR <span class="green">BATTLE MODE</span></h2>
+      <p>Challenge artificial intelligence or compete against real players.</p>
+    </div>
+
+    <div class="battle-mode-grid">
+
+      <button type="button" class="battle-mode-card" id="computerModeBtn">
+        <span class="battle-mode-icon">◈</span>
+        <span class="battle-mode-number">MODE 01</span>
+        <strong>PLAY WITH COMPUTER</strong>
+        <span class="battle-mode-description">
+          Challenge intelligent computer opponents and improve your typing speed.
+        </span>
+        <span class="battle-mode-action">ENTER AI ARENA →</span>
+      </button>
+
+      <button type="button" class="battle-mode-card" id="playerModeBtn">
+        <span class="battle-mode-icon">⌘</span>
+        <span class="battle-mode-number">MODE 02</span>
+        <strong>PLAY WITH PLAYER</strong>
+        <span class="battle-mode-description">
+          Find real players and compete in a live four-player typing battle.
+        </span>
+        <span class="battle-mode-action">FIND PLAYERS →</span>
+      </button>
+
+    </div>
+
+    <div class="battle-difficulty">
+      <div class="battle-difficulty-heading">
+        <span class="eyebrow">// CHALLENGE LEVEL</span>
+        <h3>SELECT <span class="green">DIFFICULTY</span></h3>
       </div>
 
-      <div class="panel online-panel">
-        <div class="online-symbol">⌘</div>
-        <h2>4-PLAYER COMPETITION</h2>
-        <p class="muted">
-          The live multiplayer match room is not enabled yet.
-          The shared All Records leaderboard works once Supabase is configured.
-        </p>
-        <p class="small muted">Live matchmaking requires an additional realtime room and match-state setup.</p>
-        <button class="btn btn-outline" data-page="records">VIEW ALL RECORDS</button>
+      <div class="battle-difficulty-grid">
+
+        <button type="button" class="difficulty-btn active" data-difficulty="beginner">
+          <strong>BEGINNER</strong>
+          <span>START YOUR JOURNEY</span>
+        </button>
+
+        <button type="button" class="difficulty-btn" data-difficulty="intermediate">
+          <strong>INTERMEDIATE</strong>
+          <span>TEST YOUR SKILLS</span>
+        </button>
+
+        <button type="button" class="difficulty-btn" data-difficulty="advanced">
+          <strong>ADVANCED</strong>
+          <span>ELITE CHALLENGE</span>
+        </button>
+
       </div>
-    </section>
+    </div>
+
+    <p class="battle-selection-status" id="battleSelectionStatus">
+      SELECT A BATTLE MODE TO CONTINUE.
+    </p>
+
+  </div>
+
+</section>
+<!-- END ONLINE BATTLE -->
+
 
     <!-- ===================================================
          HELP PAGE
