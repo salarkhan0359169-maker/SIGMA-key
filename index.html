@@ -1026,15 +1026,14 @@
 
    
 
+
 <!-- ONLINE BATTLE -->
 <section class="page" id="page-online">
 
   <div class="section-heading">
     <div>
       <p class="eyebrow">// SIGMA KEY MULTIPLAYER SYSTEM</p>
-
       <h1>ONLINE <span class="green">BATTLE</span></h1>
-
       <p class="muted">
         Explore SIGMA KEY battle modes and prepare for competitive typing challenges.
         Challenge AI opponents or compete against real players.
@@ -1042,21 +1041,69 @@
     </div>
   </div>
 
-  <img
-    src="./battle-mode-reference.png"
-    alt="SIGMA KEY online typing battle mode selection screen"
-    style="
-      display: block;
-      width: 100%;
-      height: auto;
-      max-width: 100%;
-      margin: 0 auto;
-    "
-    loading="lazy"
-  >
+  <div class="battle-reference-wrapper">
+
+    <img
+      src="./battle-mode-reference.png"
+      alt="SIGMA KEY online battle mode selection"
+      class="battle-reference-image"
+      loading="lazy"
+    >
+
+    <!-- BATTLE MODE BUTTONS -->
+    <button
+      type="button"
+      id="computerModeBtn"
+      class="battle-hotspot battle-mode-computer"
+      aria-label="Play with computer and enter AI arena"
+      title="Play with Computer"
+    ></button>
+
+    <button
+      type="button"
+      id="playerModeBtn"
+      class="battle-hotspot battle-mode-player"
+      aria-label="Play with player and find players"
+      title="Play with Player"
+    ></button>
+
+    <!-- DIFFICULTY BUTTONS -->
+    <button
+      type="button"
+      class="battle-hotspot difficulty-btn difficulty-beginner"
+      data-difficulty="beginner"
+      aria-label="Beginner difficulty"
+      title="Beginner"
+    ></button>
+
+    <button
+      type="button"
+      class="battle-hotspot difficulty-btn difficulty-intermediate"
+      data-difficulty="intermediate"
+      aria-label="Intermediate difficulty"
+      title="Intermediate"
+    ></button>
+
+    <button
+      type="button"
+      class="battle-hotspot difficulty-btn difficulty-advanced"
+      data-difficulty="advanced"
+      aria-label="Advanced difficulty"
+      title="Advanced"
+    ></button>
+
+    <!-- LIVE SELECTION STATUS -->
+    <div
+      id="battleSelectionStatus"
+      class="battle-status-overlay"
+      aria-live="polite"
+    ></div>
+
+  </div>
 
 </section>
 <!-- END ONLINE BATTLE -->
+>
 
 
 
