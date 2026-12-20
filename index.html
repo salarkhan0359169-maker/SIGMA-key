@@ -1052,7 +1052,74 @@
   draggable="false"
   ondragstart="return false;"
 >
+  
+<!-- SELECTABLE HTML TEXT LAYER -->
+<div class="battle-text-layer">
 
+  <span class="bt-text bt-protocol">Σ BATTLE PROTOCOL</span>
+
+  <span class="bt-text bt-main-heading">SELECT YOUR BATTLE MODE</span>
+
+  <span class="bt-text bt-intro">
+    Challenge artificial intelligence or compete against real players.
+  </span>
+
+  <span class="bt-text bt-mode01">MODE 01</span>
+  <span class="bt-text bt-computer-title">PLAY WITH COMPUTER</span>
+  <span class="bt-text bt-computer-description">
+    Challenge intelligent computer opponents<br>
+    and improve your typing speed.
+  </span>
+  <span class="bt-text bt-ai-label"
+    onclick="document.getElementById('computerModeBtn').click()">
+    ENTER AI ARENA →
+  </span>
+
+  <span class="bt-text bt-mode02">MODE 02</span>
+  <span class="bt-text bt-player-title">PLAY WITH PLAYER</span>
+  <span class="bt-text bt-player-description">
+    Find real players and compete in a live<br>
+    four-player typing battle.
+  </span>
+  <span class="bt-text bt-find-label"
+    onclick="document.getElementById('playerModeBtn').click()">
+    FIND PLAYERS →
+  </span>
+
+  <span class="bt-text bt-challenge">// CHALLENGE LEVEL</span>
+  <span class="bt-text bt-difficulty-heading">SELECT DIFFICULTY</span>
+
+  <span class="bt-text bt-beginner"
+    onclick="document.querySelector('.difficulty-beginner').click()">
+    BEGINNER
+  </span>
+  <span class="bt-text bt-beginner-sub"
+    onclick="document.querySelector('.difficulty-beginner').click()">
+    START YOUR JOURNEY
+  </span>
+
+  <span class="bt-text bt-intermediate"
+    onclick="document.querySelector('.difficulty-intermediate').click()">
+    INTERMEDIATE
+  </span>
+  <span class="bt-text bt-intermediate-sub"
+    onclick="document.querySelector('.difficulty-intermediate').click()">
+    TEST YOUR SKILLS
+  </span>
+
+  <span class="bt-text bt-advanced"
+    onclick="document.querySelector('.difficulty-advanced').click()">
+    ADVANCED
+  </span>
+  <span class="bt-text bt-advanced-sub"
+    onclick="document.querySelector('.difficulty-advanced').click()">
+    ELITE CHALLENGE
+  </span>
+
+</div>
+<!-- END SELECTABLE HTML TEXT LAYER -->
+
+    
     <!-- BATTLE MODE BUTTONS -->
     <button
       type="button"
