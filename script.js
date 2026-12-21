@@ -4392,7 +4392,7 @@ if (document.readyState === "loading") {
     console.log("Difficulty:", selectedBattleDifficulty);
   });
 
-  playerBtn?.addEventListener("click", () => {
+playerBtn?.addEventListener("click", () => {
     selectedBattleMode = "player";
 
     playerBtn.classList.add("selected");
@@ -4402,9 +4402,6 @@ if (document.readyState === "loading") {
 
     console.log("Battle Mode:", selectedBattleMode);
     console.log("Difficulty:", selectedBattleDifficulty);
-
-    // OPEN PLAYER BATTLE PAGE
-    switchPage("player-battle");
 });
    
   difficultyButtons.forEach(button => {
