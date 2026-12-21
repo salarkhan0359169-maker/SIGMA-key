@@ -2616,5 +2616,9 @@ footer span:first-child {
 .bt-intro {
   top: 19.5% !important;
 }
-
+/* Make button text clicks pass through to the button */
+.bt-ai-label,
+.bt-find-label {
+  pointer-events: none !important;
+}
 
