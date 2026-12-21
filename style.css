@@ -2621,4 +2621,27 @@ footer span:first-child {
 .bt-find-label {
   pointer-events: none !important;
 }
+/* ==========================================================
+   PLAYER BATTLE REFERENCE PAGE
+   ========================================================== */
+
+.player-battle-panel {
+  width: 100%;
+  max-width: 1140px;
+  margin: 22px auto;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.player-battle-reference {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 
