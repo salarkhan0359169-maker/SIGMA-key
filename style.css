@@ -2580,3 +2580,30 @@ footer span:first-child {
     border-radius: 7px;
   }
 }
+
+/* TOP TEXT — POSITION AND SPACING FIX */
+
+.bt-protocol {
+  left: 5%;
+  top: 9.2%;
+  font-size: clamp(10px, 1.25vw, 14px);
+  letter-spacing: 0.5px;
+  white-space: normal;
+}
+
+/* Main heading */
+.bt-main-heading {
+  left: 4.2%;
+  top: 15.5%;
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1.3;
+}
+
+/* Description */
+.bt-intro {
+  left: 4.2%;
+  top: 22%;
+  font-size: clamp(12px, 1.5vw, 16px);
+  line-height: 1.5;
+}
+
