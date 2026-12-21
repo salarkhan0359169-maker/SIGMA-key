@@ -1201,14 +1201,576 @@
 <!-- PLAYER BATTLE PAGE -->
 <section class="page" id="page-player-battle">
 
-  <div class="player-battle-panel">
+  <div class="sk-battle-page">
 
-    <img
-      src="./player-battle-reference.png"
-      alt="SIGMA KEY Four Player Online Battle"
-      class="player-battle-reference"
-      draggable="false"
-    >
+    <body class="sk-battle-page">
+    <!-- Hidden SVG symbol definitions (reusable crisp vector artwork) -->
+    <svg class="sk-battle-svg-defs" aria-hidden="true" focusable="false">
+        <defs>
+            <!-- Soft green neon glow filter for HUD lines & borders -->
+            <filter id="sk-battle-glow-green" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.6" result="blur1" />
+                <feGaussianBlur stdDeviation="6.5" result="blur2" />
+                <feMerge>
+                    <feMergeNode in="blur2" />
+                    <feMergeNode in="blur1" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <filter id="sk-battle-glow-soft" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <filter id="sk-battle-glow-runner" x="-50%" y="-40%" width="200%" height="180%">
+                <feGaussianBlur stdDeviation="3.4" result="blur1" />
+                <feGaussianBlur stdDeviation="8" result="blur2" />
+                <feMerge>
+                    <feMergeNode in="blur2" />
+                    <feMergeNode in="blur1" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <!-- Lane 1 gold-to-green left edge gradient -->
+            <linearGradient id="sk-battle-lane1-stroke" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe724" />
+                <stop offset="18%" stop-color="#d2ff26" />
+                <stop offset="55%" stop-color="#48ff4e" />
+                <stop offset="100%" stop-color="#2ee857" />
+            </linearGradient>
+
+            <!-- Sigma logo gradient -->
+            <linearGradient id="sk-battle-sigma-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7cffad" />
+                <stop offset="50%" stop-color="#35f076" />
+                <stop offset="100%" stop-color="#19b854" />
+            </linearGradient>
+
+            <!-- Crossed swords metallic neon gradient -->
+            <linearGradient id="sk-battle-sword-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b4ffd0" />
+                <stop offset="45%" stop-color="#48ff83" />
+                <stop offset="100%" stop-color="#1cc457" />
+            </linearGradient>
+
+            <!-- Gold crown gradient (Player 1) -->
+            <linearGradient id="sk-battle-crown-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff86b" />
+                <stop offset="52%" stop-color="#ffe41a" />
+                <stop offset="100%" stop-color="#ebb400" />
+            </linearGradient>
+
+            <!-- Silver trophy gradient (Player 2) -->
+            <linearGradient id="sk-battle-silver-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5fbff" />
+                <stop offset="40%" stop-color="#cfdce3" />
+                <stop offset="78%" stop-color="#9fb1ba" />
+                <stop offset="100%" stop-color="#e3eef2" />
+            </linearGradient>
+            <linearGradient id="sk-battle-silver-inner" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#879aa3" />
+                <stop offset="100%" stop-color="#dce7ec" />
+            </linearGradient>
+
+            <!-- Bronze trophy gradient (Player 3) -->
+            <linearGradient id="sk-battle-bronze-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd28e" />
+                <stop offset="42%" stop-color="#f59a3d" />
+                <stop offset="78%" stop-color="#c96b1c" />
+                <stop offset="100%" stop-color="#f09a42" />
+            </linearGradient>
+            <linearGradient id="sk-battle-bronze-inner" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#a85012" />
+                <stop offset="100%" stop-color="#f7b060" />
+            </linearGradient>
+
+            <!-- Player runner fill gradients -->
+            <linearGradient id="sk-battle-runner-p1" x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stop-color="#fffca0" />
+                <stop offset="38%" stop-color="#ffea32" />
+                <stop offset="82%" stop-color="#ffb808" />
+                <stop offset="100%" stop-color="#ff8c00" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-runner-p2" x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="42%" stop-color="#daf6ff" />
+                <stop offset="76%" stop-color="#5ec9ff" />
+                <stop offset="100%" stop-color="#0b86ff" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-runner-p3" x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stop-color="#fff5ff" />
+                <stop offset="40%" stop-color="#f6c7ff" />
+                <stop offset="74%" stop-color="#b84bff" />
+                <stop offset="100%" stop-color="#7614ff" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-runner-p4" x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stop-color="#e8ff8c" />
+                <stop offset="38%" stop-color="#9eff3b" />
+                <stop offset="78%" stop-color="#2ef24a" />
+                <stop offset="100%" stop-color="#04c92c" />
+            </linearGradient>
+
+            <!-- Speed streak fade gradients -->
+            <linearGradient id="sk-battle-trail-p1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff9900" stop-opacity="0" />
+                <stop offset="55%" stop-color="#ffbe1a" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#fff37a" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-trail-p2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0066ff" stop-opacity="0" />
+                <stop offset="55%" stop-color="#1cb0ff" stop-opacity="0.75" />
+                <stop offset="100%" stop-color="#b8f0ff" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-trail-p3" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6e00ff" stop-opacity="0" />
+                <stop offset="55%" stop-color="#ae38ff" stop-opacity="0.78" />
+                <stop offset="100%" stop-color="#ffd9ff" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="sk-battle-trail-p4" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00b32a" stop-opacity="0" />
+                <stop offset="55%" stop-color="#2bff50" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#d8ff8a" stop-opacity="1" />
+            </linearGradient>
+
+            <filter id="sk-battle-glow-trail" x="-35%" y="-60%" width="170%" height="220%">
+                <feGaussianBlur stdDeviation="2.6" />
+            </filter>
+
+            <!-- Reusable dynamic sprinter figure (athletic mid-stride sprint facing right) -->
+            <g id="sk-battle-sprinter-shape">
+                <!-- Detached head tilted forward -->
+                <circle cx="51.5" cy="9.8" r="6.7" />
+                <!-- Torso, forward/rear bent arms, high front knee, trailing rear leg -->
+                <path d="M39.5 17.8
+                         C43.2 16.5, 48.2 18.2, 50.8 22.0
+                         L53.4 26.2
+                         L60.2 26.2
+                         L64.6 21.8
+                         C66.4 20.0, 69.2 22.2, 67.6 24.4
+                         L62.0 31.2
+                         C60.9 32.5, 59.3 33.1, 57.6 33.0
+                         L48.6 32.0
+                         L45.2 40.4
+                         L55.2 47.0
+                         C57.1 48.3, 57.8 50.7, 57.1 53.0
+                         L52.6 67.6
+                         C51.6 70.6, 47.2 69.6, 47.6 66.5
+                         L49.4 53.2
+                         L39.8 46.8
+                         L32.8 54.6
+                         L21.0 66.4
+                         C18.8 68.6, 15.1 65.8, 17.1 63.2
+                         L28.0 49.4
+                         L35.0 38.0
+                         L37.0 26.6
+                         L30.2 26.8
+                         L23.4 31.8
+                         C21.2 33.4, 18.4 30.6, 20.2 28.4
+                         L26.8 20.8
+                         C28.4 19.0, 30.6 18.0, 33.2 18.0
+                         Z" />
+                <!-- Forward shoe cap -->
+                <path d="M49.6 65.4 L54.6 67.6 C56.2 68.4, 55.2 71.0, 53.1 70.5 L47.6 69.0 Z" />
+                <!-- Rear shoe cap -->
+                <path d="M18.2 62.6 L13.8 67.0 C12.4 68.4, 14.2 70.4, 16.0 69.4 L21.4 66.0 Z" />
+            </g>
+
+            <!-- Reusable feathered horizontal speed streaks (taper smoothly into runner) -->
+            <g id="sk-battle-speed-trails" filter="url(#sk-battle-glow-trail)">
+                <ellipse cx="42" cy="11" rx="22" ry="2.2" opacity="0.65" />
+                <ellipse cx="34" cy="22" rx="31" ry="3.2" opacity="0.9" />
+                <ellipse cx="40" cy="31" rx="24" ry="2.4" opacity="0.68" />
+                <ellipse cx="30" cy="43" rx="30" ry="3.4" opacity="0.88" />
+                <ellipse cx="36" cy="54" rx="25" ry="2.8" opacity="0.72" />
+                <ellipse cx="26" cy="65" rx="24" ry="2.8" opacity="0.82" />
+            </g>
+        </defs>
+    </svg>
+
+
+       <main class="sk-battle-stage" aria-label="SIGMA KEY Online Battle Scoreboard">
+        <!-- Atmospheric smoke / neon emerald backdrop -->
+        <div class="sk-battle-atmosphere" aria-hidden="true"></div>
+
+        <!-- Outer decorative HUD wireframe tech frame -->
+        <svg class="sk-battle-hud-frame" viewBox="0 0 1200 675" fill="none" aria-hidden="true">
+            <g filter="url(#sk-battle-glow-green)" stroke-linecap="square" stroke-linejoin="miter">
+                <!-- Top outer rail -->
+                <path d="M90 66 L90 43 L1116 43 L1116 66" stroke="#28e867" stroke-width="2" />
+                <!-- Top inner drop accent -->
+                <path d="M358 43 L370 55 L884 55" stroke="#22cc5a" stroke-width="1.4" opacity="0.8" />
+                <!-- Top-left 5 angled parallelogram vents -->
+                <g fill="rgba(48, 255, 120, 0.24)" stroke="#48ff84" stroke-width="1.6">
+                    <polygon points="103,55 123,33 141,33 121,55" />
+                    <polygon points="131,55 151,33 169,33 149,55" />
+                    <polygon points="159,55 179,33 197,33 177,55" />
+                    <polygon points="187,55 207,33 225,33 205,55" />
+                    <polygon points="215,55 235,33 253,33 233,55" />
+                </g>
+                <!-- Top-right '+' crosshair reticle -->
+                <g stroke="#78ff9f" stroke-width="1.8">
+                    <line x1="905" y1="34" x2="905" y2="52" />
+                    <line x1="896" y1="43" x2="914" y2="43" />
+                </g>
+
+                <!-- Left & right outer wing rails -->
+                <path d="M52 240 L37 256 L37 458 L52 474" stroke="#22d45a" stroke-width="1.5" opacity="0.65" />
+                <path d="M1148 228 L1164 244 L1164 468 L1148 484" stroke="#22d45a" stroke-width="1.5" opacity="0.65" />
+
+                <!-- Bottom outer rail -->
+                <path d="M84 606 L112 632 L322 632 L338 616 L710 616 L732 632 L1068 632 L1116 594"
+                      stroke="#2ef06f" stroke-width="2" />
+                <!-- Bottom-left inner notch line -->
+                <path d="M150 606 L168 622 L286 622" stroke="#26d961" stroke-width="1.4" opacity="0.78" />
+                <!-- Bottom-left '+' crosshair reticle -->
+                <g stroke="#78ff9f" stroke-width="1.8">
+                    <line x1="176" y1="600" x2="176" y2="618" />
+                    <line x1="167" y1="609" x2="185" y2="609" />
+                </g>
+                <!-- Bottom-center-left 5 angled parallelogram vents -->
+                <g fill="rgba(48, 255, 120, 0.2)" stroke="#4cff86" stroke-width="1.6">
+                    <polygon points="366,623 386,645 404,645 384,623" />
+                    <polygon points="394,623 414,645 432,645 412,623" />
+                    <polygon points="422,623 442,645 460,645 440,623" />
+                    <polygon points="450,623 470,645 488,645 468,623" />
+                    <polygon points="478,623 498,645 516,645 496,623" />
+                </g>
+                <!-- Bottom-right circuit trace & nodes -->
+                <path d="M784 624 L824 646 L944 646 L972 622" stroke="#34f274" stroke-width="1.6" />
+                <circle cx="784" cy="624" r="3.8" fill="#7dffab" stroke="none" />
+                <circle cx="972" cy="622" r="3.8" fill="#7dffab" stroke="none" />
+                <path d="M988 648 L1038 648 L1068 626" stroke="#28e065" stroke-width="1.5" opacity="0.85" />
+            </g>
+        </svg>
+
+        <!-- Main dark rounded battle arena board -->
+        <section class="sk-battle-board" aria-label="Online Battle Live Standings">
+            <!-- Internal localized emerald smoke highlights -->
+            <div class="sk-battle-board-glow" aria-hidden="true"></div>
+
+            <!-- Header Zone -->
+            <header class="sk-battle-header">
+                <!-- Left: SIGMA KEY Branding -->
+                <div class="sk-battle-brand">
+                    <svg class="sk-battle-logo-mark" viewBox="0 0 64 72" fill="none" aria-hidden="true">
+                        <g filter="url(#sk-battle-glow-green)">
+                            <path d="M56 17 L56 6 L6 6 L31 36 L6 66 L56 66 L56 54 L47 54 L47 58 L20 58 L41 36 L20 14 L47 14 L47 17 Z"
+                                  fill="url(#sk-battle-sigma-grad)" />
+                            <path d="M12 9 L53 9 M12 63 L53 63" stroke="#b9ffd4" stroke-width="1.2" opacity="0.7" />
+                        </g>
+                    </svg>
+                    <div class="sk-battle-brand-text">
+                        <h1 class="sk-battle-brand-title">SIGMA KEY</h1>
+                        <p class="sk-battle-brand-sub">Cyber Typing Arena</p>
+                    </div>
+                </div>
+
+                <!-- Center: Crossed Swords & ONLINE BATTLE Heading -->
+                <div class="sk-battle-heading">
+                    <svg class="sk-battle-swords" viewBox="0 0 76 72" fill="none" aria-hidden="true">
+                        <g filter="url(#sk-battle-glow-green)">
+                            <!-- Sword 1 (bottom-left to top-right) -->
+                            <g transform="rotate(44 38 36)">
+                                <path d="M38 2 L43 12 L42 46 L34 46 L33 12 Z" fill="url(#sk-battle-sword-grad)" />
+                                <line x1="38" y1="6" x2="38" y2="44" stroke="#e4ffed" stroke-width="1.5" />
+                                <rect x="27" y="45" width="22" height="5" rx="1.5" fill="#46ff82" />
+                                <rect x="35.5" y="50" width="5" height="12" rx="1" fill="#2bd965" />
+                                <circle cx="38" cy="64" r="3.6" fill="#7dffab" />
+                            </g>
+                            <!-- Sword 2 (bottom-right to top-left) -->
+                            <g transform="rotate(-44 38 36)">
+                                <path d="M38 2 L43 12 L42 46 L34 46 L33 12 Z" fill="url(#sk-battle-sword-grad)" />
+                                <line x1="38" y1="6" x2="38" y2="44" stroke="#e4ffed" stroke-width="1.5" />
+                                <rect x="27" y="45" width="22" height="5" rx="1.5" fill="#46ff82" />
+                                <rect x="35.5" y="50" width="5" height="12" rx="1" fill="#2bd965" />
+                                <circle cx="38" cy="64" r="3.6" fill="#7dffab" />
+                            </g>
+                        </g>
+                    </svg>
+                    <div class="sk-battle-heading-text">
+                        <h2 class="sk-battle-title">ONLINE BATTLE</h2>
+                        <p class="sk-battle-subtitle">Type Faster <span class="sk-battle-dot">•</span> Beat Your Opponents</p>
+                    </div>
+                </div>
+
+                <!-- Right: Chamfered Countdown Timer Box -->
+                <div class="sk-battle-timer" aria-label="Time Left 00:20">
+                    <svg class="sk-battle-timer-frame" viewBox="0 0 222 78" preserveAspectRatio="none" aria-hidden="true">
+                        <polygon points="18,2 204,2 220,18 220,60 204,76 18,76 2,60 2,18"
+                                 fill="rgba(3, 18, 9, 0.9)"
+                                 stroke="#3bf26e"
+                                 stroke-width="2.4"
+                                 filter="url(#sk-battle-glow-soft)" />
+                    </svg>
+                    <svg class="sk-battle-stopwatch" viewBox="0 0 56 62" fill="none" aria-hidden="true">
+                        <g filter="url(#sk-battle-glow-soft)" stroke="#62ff8e" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Crown & side button -->
+                            <rect x="22" y="3" width="12" height="4.5" rx="1.5" fill="#62ff8e" stroke="none" />
+                            <line x1="28" y1="7.5" x2="28" y2="12" stroke-width="3.6" />
+                            <line x1="43" y1="15" x2="47" y2="11" stroke-width="3.4" />
+                            <!-- Watch dial -->
+                            <circle cx="28" cy="34" r="20" stroke-width="4.4" fill="rgba(4, 24, 11, 0.72)" />
+                            <!-- Hands (pointing ~12:00 and ~4:00) -->
+                            <polyline points="28,21 28,34 38,40" stroke-width="4" />
+                            <circle cx="28" cy="34" r="2.2" fill="#b8ffd0" stroke="none" />
+                        </g>
+                    </svg>
+                    <div class="sk-battle-timer-readout">
+                        <span class="sk-battle-timer-label">Time Left</span>
+                        <span class="sk-battle-timer-value" data-sk-timer>00:20</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Racing Lanes Container -->
+            <div class="sk-battle-lanes-wrap">
+                <!-- Continuous chamfered glowing border overlay matching reference geometry -->
+                <svg class="sk-battle-lanes-frame" viewBox="0 0 1056 392" preserveAspectRatio="none" aria-hidden="true">
+                    <g filter="url(#sk-battle-glow-soft)" fill="none" stroke-linejoin="miter" stroke-linecap="square">
+                        <!-- Outer continuous notched frame around all 4 lanes -->
+                        <path d="M22 2 L1034 2 L1054 22 L1054 84 L1041 97 L1054 110 L1054 182 L1041 195 L1054 208 L1054 280 L1041 293 L1054 306 L1054 370 L1034 390 L22 390 L2 370 L2 306 L15 293 L2 280 L2 208 L15 195 L2 182 L2 110 L15 97 L2 84 L2 22 Z"
+                              stroke="#2ee85f" stroke-width="2.2" />
+
+                        <!-- Horizontal divider rails between lanes -->
+                        <line x1="15" y1="97" x2="1041" y2="97" stroke="#36f062" stroke-width="1.8" />
+                        <line x1="15" y1="195" x2="1041" y2="195" stroke="#36f062" stroke-width="1.8" />
+                        <line x1="15" y1="293" x2="1041" y2="293" stroke="#36f062" stroke-width="1.8" />
+
+                        <!-- Lane 1 warm gold-to-green left accent highlight -->
+                        <path d="M260 2 L22 2 L2 22 L2 84 L15 97 L260 97"
+                              stroke="url(#sk-battle-lane1-stroke)" stroke-width="2.8" />
+
+                        <!-- Subtle right edge lime accent on Lane 1 -->
+                        <path d="M1034 2 L1054 22 L1054 84" stroke="#85ff3d" stroke-width="2.4" opacity="0.7" />
+                    </g>
+                </svg>
+
+                <!-- 4 Racing Lane Rows -->
+                <div class="sk-battle-lanes" role="list">
+                    <!-- PLAYER 1 -->
+                    <article class="sk-battle-lane sk-battle-lane--p1" role="listitem" data-player="1" style="--sk-progress: 0%;">
+                        <div class="sk-battle-rank" aria-label="1st place crown">
+                            <svg class="sk-battle-badge-icon sk-battle-badge-icon--crown" viewBox="0 0 60 48" fill="none" aria-hidden="true">
+                                <g filter="url(#sk-battle-glow-soft)">
+                                    <path d="M7 35 L4 14 L19 25 L30 9 L41 25 L56 14 L53 35 Z" fill="url(#sk-battle-crown-grad)" />
+                                    <circle cx="4" cy="12" r="3.4" fill="#fff670" />
+                                    <circle cx="30" cy="7" r="3.8" fill="#fff985" />
+                                    <circle cx="56" cy="12" r="3.4" fill="#fff670" />
+                                    <rect x="7" y="38.5" width="46" height="5.5" rx="2.4" fill="#ffe621" />
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="sk-battle-name">Player 1</div>
+
+                        <div class="sk-battle-track-zone">
+                            <div class="sk-battle-track" aria-hidden="true">
+                                <div class="sk-battle-track-fill"></div>
+                            </div>
+                            <div class="sk-battle-runner sk-battle-runner--p1" aria-hidden="true">
+                                <svg class="sk-battle-runner-svg" viewBox="0 0 112 76" fill="none">
+                                    <use href="#sk-battle-speed-trails" x="-4" y="4" fill="url(#sk-battle-trail-p1)" />
+                                    <g filter="url(#sk-battle-glow-runner)" transform="translate(36, 3)">
+                                        <use href="#sk-battle-sprinter-shape" fill="url(#sk-battle-runner-p1)" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="sk-battle-stats">
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Position</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--pos-p1" data-sk-pos>1st</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Progress</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--prog-p1" data-sk-progress>0%</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Speed</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--spd-p1" data-sk-speed>
+                                    <span class="sk-battle-stat-num">0</span><span class="sk-battle-stat-unit">WPM</span>
+                                </span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Errors</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--err-p1" data-sk-errors>0</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PLAYER 2 -->
+                    <article class="sk-battle-lane sk-battle-lane--p2" role="listitem" data-player="2" style="--sk-progress: 0%;">
+                        <div class="sk-battle-rank" aria-label="2nd place silver trophy">
+                            <svg class="sk-battle-badge-icon sk-battle-badge-icon--trophy" viewBox="0 0 60 58" fill="none" aria-hidden="true">
+                                <!-- Left & right handles -->
+                                <path d="M16 14 C6 14, 6 29, 18 31" stroke="#b9cbd4" stroke-width="3.6" fill="none" stroke-linecap="round" />
+                                <path d="M44 14 C54 14, 54 29, 42 31" stroke="#b9cbd4" stroke-width="3.6" fill="none" stroke-linecap="round" />
+                                <!-- Cup bowl -->
+                                <path d="M14 9 L46 9 L43 26 C42 34, 37 38, 30 38 C23 38, 18 34, 17 26 Z" fill="url(#sk-battle-silver-grad)" />
+                                <ellipse cx="30" cy="9.5" rx="16" ry="3.2" fill="url(#sk-battle-silver-inner)" />
+                                <!-- Stem & base -->
+                                <rect x="26.5" y="37" width="7" height="8.5" fill="#bfd0d9" />
+                                <path d="M21 45.5 L39 45.5 L42 50 L18 50 Z" fill="#d9e5eb" />
+                                <rect x="16" y="49.5" width="28" height="4.2" rx="1.4" fill="#a2b4bd" />
+                                <!-- Engraved numeral 2 -->
+                                <text x="30" y="29" text-anchor="middle" fill="#172329" font-family="Rajdhani, sans-serif" font-size="16" font-weight="700">2</text>
+                            </svg>
+                        </div>
+
+                        <div class="sk-battle-name">Player 2</div>
+
+                        <div class="sk-battle-track-zone">
+                            <div class="sk-battle-track" aria-hidden="true">
+                                <div class="sk-battle-track-fill"></div>
+                            </div>
+                            <div class="sk-battle-runner sk-battle-runner--p2" aria-hidden="true">
+                                <svg class="sk-battle-runner-svg" viewBox="0 0 112 76" fill="none">
+                                    <use href="#sk-battle-speed-trails" x="-4" y="4" fill="url(#sk-battle-trail-p2)" />
+                                    <g filter="url(#sk-battle-glow-runner)" transform="translate(36, 3)">
+                                        <use href="#sk-battle-sprinter-shape" fill="url(#sk-battle-runner-p2)" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="sk-battle-stats">
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Position</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--pos-p2" data-sk-pos>2nd</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Progress</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--prog-p2" data-sk-progress>0%</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Speed</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--spd-p2" data-sk-speed>
+                                    <span class="sk-battle-stat-num">65</span><span class="sk-battle-stat-unit">WPM</span>
+                                </span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Errors</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--err-p2" data-sk-errors>0</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PLAYER 3 -->
+                    <article class="sk-battle-lane sk-battle-lane--p3" role="listitem" data-player="3" style="--sk-progress: 0%;">
+                        <div class="sk-battle-rank" aria-label="3rd place bronze trophy">
+                            <svg class="sk-battle-badge-icon sk-battle-badge-icon--trophy" viewBox="0 0 60 58" fill="none" aria-hidden="true">
+                                <!-- Left & right handles -->
+                                <path d="M16 14 C6 14, 6 29, 18 31" stroke="#dc8535" stroke-width="3.6" fill="none" stroke-linecap="round" />
+                                <path d="M44 14 C54 14, 54 29, 42 31" stroke="#dc8535" stroke-width="3.6" fill="none" stroke-linecap="round" />
+                                <!-- Cup bowl -->
+                                <path d="M14 9 L46 9 L43 26 C42 34, 37 38, 30 38 C23 38, 18 34, 17 26 Z" fill="url(#sk-battle-bronze-grad)" />
+                                <ellipse cx="30" cy="9.5" rx="16" ry="3.2" fill="url(#sk-battle-bronze-inner)" />
+                                <!-- Stem & base -->
+                                <rect x="26.5" y="37" width="7" height="8.5" fill="#d97b28" />
+                                <path d="M21 45.5 L39 45.5 L42 50 L18 50 Z" fill="#f09c48" />
+                                <rect x="16" y="49.5" width="28" height="4.2" rx="1.4" fill="#b86018" />
+                                <!-- Engraved numeral 3 -->
+                                <text x="30" y="29" text-anchor="middle" fill="#2e1505" font-family="Rajdhani, sans-serif" font-size="16" font-weight="700">3</text>
+                            </svg>
+                        </div>
+
+                        <div class="sk-battle-name">Player 3</div>
+
+                        <div class="sk-battle-track-zone">
+                            <div class="sk-battle-track" aria-hidden="true">
+                                <div class="sk-battle-track-fill"></div>
+                            </div>
+                            <div class="sk-battle-runner sk-battle-runner--p3" aria-hidden="true">
+                                <svg class="sk-battle-runner-svg" viewBox="0 0 112 76" fill="none">
+                                    <use href="#sk-battle-speed-trails" x="-4" y="4" fill="url(#sk-battle-trail-p3)" />
+                                    <g filter="url(#sk-battle-glow-runner)" transform="translate(36, 3)">
+                                        <use href="#sk-battle-sprinter-shape" fill="url(#sk-battle-runner-p3)" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="sk-battle-stats">
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Position</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--pos-p3" data-sk-pos>3rd</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Progress</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--prog-p3" data-sk-progress>50%</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Speed</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--spd-p3" data-sk-speed>
+                                    <span class="sk-battle-stat-num">58</span><span class="sk-battle-stat-unit">WPM</span>
+                                </span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Errors</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--err-p3" data-sk-errors>0</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- PLAYER 4 -->
+                    <article class="sk-battle-lane sk-battle-lane--p4" role="listitem" data-player="4" style="--sk-progress: 0%;">
+                        <div class="sk-battle-rank" aria-label="4th place">
+                            <span class="sk-battle-rank-text">4th</span>
+                        </div>
+
+                        <div class="sk-battle-name">Player 4</div>
+
+                        <div class="sk-battle-track-zone">
+                            <div class="sk-battle-track" aria-hidden="true">
+                                <div class="sk-battle-track-fill"></div>
+                            </div>
+                            <div class="sk-battle-runner sk-battle-runner--p4" aria-hidden="true">
+                                <svg class="sk-battle-runner-svg" viewBox="0 0 112 76" fill="none">
+                                    <use href="#sk-battle-speed-trails" x="-4" y="4" fill="url(#sk-battle-trail-p4)" />
+                                    <g filter="url(#sk-battle-glow-runner)" transform="translate(36, 3)">
+                                        <use href="#sk-battle-sprinter-shape" fill="url(#sk-battle-runner-p4)" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="sk-battle-stats">
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Position</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--pos-p4" data-sk-pos>4th</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Progress</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--prog-p4" data-sk-progress>25%</span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Speed</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--spd-p4" data-sk-speed>
+                                    <span class="sk-battle-stat-num">52</span><span class="sk-battle-stat-unit">WPM</span>
+                                </span>
+                            </div>
+                            <div class="sk-battle-stat">
+                                <span class="sk-battle-stat-label">Errors</span>
+                                <span class="sk-battle-stat-value sk-battle-stat-value--err-p4" data-sk-errors>3</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+   </main> 
 
   </div>
 
