@@ -4404,21 +4404,23 @@ playerBtn?.addEventListener("click", () => {
     console.log("Difficulty:", selectedBattleDifficulty);
 });
    
-  difficultyButtons.forEach(button => {
+ difficultyButtons.forEach(button => {
     button.addEventListener("click", () => {
-      selectedBattleDifficulty = button.dataset.difficulty;
+        selectedBattleDifficulty = button.dataset.difficulty;
 
-      difficultyButtons.forEach(item => {
-        item.classList.remove("active");
-      });
+        difficultyButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
 
-      button.classList.add("active");
+        updateBattleStatus();
 
-      updateBattleStatus();
+        console.log("Difficulty:", selectedBattleDifficulty);
 
-      console.log("Difficulty:", selectedBattleDifficulty);
+        // OPEN PLAYER BATTLE AFTER DIFFICULTY SELECTION
+        if (selectedBattleMode === "player") {
+            switchPage("player-battle");
+        }
     });
-  });
+});
 
   updateBattleStatus();
 
