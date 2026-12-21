@@ -2607,3 +2607,14 @@ footer span:first-child {
   line-height: 1.5;
 }
 
+/* TOP HEADING — FINAL POSITION ADJUSTMENT */
+
+.bt-main-heading {
+  top: 13.5% !important;
+}
+
+.bt-intro {
+  top: 19.5% !important;
+}
+
+
