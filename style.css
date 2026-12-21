@@ -2532,3 +2532,51 @@ footer span:first-child {
   white-space: nowrap;
   font-size: clamp(10px, 1.2vw, 13px);
 }
+
+/* ==========================================================
+   SIGMA KEY — ONLINE BATTLE CYBER PANEL
+   ========================================================== */
+
+.battle-panel-box {
+  position: relative;
+  width: 100%;
+  max-width: 1140px;
+  box-sizing: border-box;
+  margin: 22px auto;
+  padding: 12px;
+
+  border: 1px solid rgba(141, 234, 255, 0.25);
+  border-radius: 12px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(0, 180, 190, 0.10),
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      #0a1927,
+      #030a12
+    );
+
+  box-shadow:
+    0 0 0 1px rgba(141, 234, 255, 0.06),
+    0 12px 30px rgba(0, 0, 0, 0.42),
+    0 0 30px rgba(0, 220, 235, 0.09);
+}
+
+.battle-reference-wrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+  .battle-panel-box {
+    max-width: 100%;
+    padding: 7px;
+    margin: 14px auto;
+    border-radius: 7px;
+  }
+}
