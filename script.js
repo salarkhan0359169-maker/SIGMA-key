@@ -4402,8 +4402,11 @@ if (document.readyState === "loading") {
 
     console.log("Battle Mode:", selectedBattleMode);
     console.log("Difficulty:", selectedBattleDifficulty);
-  });
 
+    // OPEN PLAYER BATTLE PAGE
+    switchPage("player-battle");
+});
+   
   difficultyButtons.forEach(button => {
     button.addEventListener("click", () => {
       selectedBattleDifficulty = button.dataset.difficulty;
